@@ -1611,6 +1611,38 @@ EP-1 only, one run, with the on-screen check the run above couldn't do. `get_doc
 
 ---
 
+### TC-MD516: A strike inside emphasis right after a URL strikes; a mismatched tilde attempt leaves its row literal (#1670) ⚠️ destructive
+**Prompt**
+**Playwright: required**
+> Render each line below as its own paragraph through EP-1:
+> `www.a.com/*~~x~~*`
+> `www.a.com/*~x~*`
+> `**www.a.com**~b~`
+> `www.a.com/a_b~~c~~`
+> `~~a *b~ c*`
+> `[see https://x.com/~a~/b](http://u.com)`
+> `https://example.com/docs/_build/~x~/y`
+> `www.a.com/*https://b.com/~x~*`
+> `www.a.com/a*b~~c~~`
+
+**Checks**
+- Line 1: `www.a.com/` linked (to `https://www.a.com/`), then `x` italic and struck; no tildes or asterisks left.
+- Line 2: the same as line 1, with the single-tilde pair.
+- Line 3: `www.a.com` bold and linked, then `b` struck; no tildes left.
+- Line 4: one link covering `www.a.com/a_b~~c`, then a literal `~~`; nothing struck.
+- Line 5: the whole line literal, `~~a *b~ c*`: no italic, nothing struck.
+- Line 6: one link to `http://u.com` whose text reads `see https://x.com/a/b`, with `a` struck.
+- Line 7: one link covering the whole URL, `https://example.com/docs/_build/~x~/y`; nothing struck.
+- Line 8: `www.a.com/` linked, then in italics `https://b.com/~x` linked and a literal `~`; nothing struck.
+- Line 9: one link covering `www.a.com/a*b~~c`, then a literal `~~`; nothing struck.
+- Out of scope: the paired shape of line 1 still differs from GitHub, which links `www.a.com/*~~x` (a documented limitation).
+
+**Result (2026-11-29, PR #1675 QA round 1 @ 3b7d8868, Sky) ✅ PASS — EP-1, lines 1–6, one run.** The export is `[www.a.com/](https://www.a.com/)*~~x~~*`, the same for line 2, `[**www.a.com**](https://www.a.com)~~b~~`, `[www.a.com/a\_b\~\~c](https://www.a.com/a_b~~c)\~\~`, `\~\~a \*b\~ c\*`, and `[see https://x.com/](http://u.com)[~~a~~](http://u.com)[/b](http://u.com)`. The screenshot (URL-verified) shows lines 1 and 3–6 as the checks say; a link popup covered line 2, which the export confirms. The same Doc also showed two inputs outside this case regressing against develop: `https://example.com/docs/_build/~x~/y` links only `https://example.com/docs/_build/` and strikes `x`, and `www.a.com/*https://b.com/~x~*` links `https://b.com/` and strikes `x`. Both are round 1's send-backs. Doc trashed.
+
+**Result (2026-11-29, PR #1675 QA round 2 @ 49d05958, Sky) ✅ PASS — EP-1, lines 1–9, one run.** Lines 1–6 export as in round 1. Line 7 is `[https://example.com/docs/\_build/\~x\~/y](https://example.com/docs/_build/~x~/y)`, line 8 `[www.a.com/](https://www.a.com/)[*https://b.com/\~x*](https://b.com/~x)*\~*`, and line 9 `[www.a.com/a\*b\~\~c](https://www.a.com/a*b~~c)\~\~`. The screenshot (URL-verified) shows lines 1 and 3–9 as the checks say; a link popup covered line 2, which the export confirms. Doc trashed.
+
+---
+
 ## Line breaks
 
 How our converter (EP-1 to EP-4 and EP-8) renders a soft break (a space) and a hard break or `<br>` (a line break inside the paragraph, `\v`) in the blocks that keep a paragraph style (#1230). TC-MD114's BR-01 to BR-03 and TC-MD116's HT-03 cover them in a plain paragraph.
