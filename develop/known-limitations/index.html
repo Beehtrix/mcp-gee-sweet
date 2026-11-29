@@ -1469,6 +1469,17 @@ constructs.</p>
 real Docs footnotes is #149), a definition list as <code>**Term**: definition</code> lines, and put HTML that
 needs Markdown inside it as HTML instead.</p>
 <hr />
+<h3 id="tildes-inside-words-and-cjk-text-strike-through-the-text-between-them">Tildes inside words and CJK text strike through the text between them<a class="headerlink" href="#tildes-inside-words-and-cjk-text-strike-through-the-text-between-them" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> GFM puts no word-boundary rule on strikethrough delimiters, so tildes inside words and
+CJK text pair across them: <code>100~200 and 300~400</code> strikes <code>200 and 300</code>, and <code>間~テ~書</code> strikes
+<code>テ</code>. Rows that mix <code>~</code> and <code>~~</code> runs do the opposite — they render as literal text, as GitHub
+does (<code>~a ~~b~ c~~</code>, <code>~~was ~5 ms~~</code>).</p>
+<p><strong>Why:</strong> GitHub's own renderer behaves exactly this way (measured live on both shapes, #1612): a
+tilde run between two non-space characters can open and close, so it takes part in the pairing,
+and a mixed-width attempt consumes the runs it tries without striking.</p>
+<p><strong>Workaround:</strong> Escape the tilde (<code>100\~200</code>) or wrap the text in an inline code span
+(<code>`100~200`</code>) when the strike is not wanted.</p>
+<hr />
 <h3 id="a-github-anchor-for-an-underlined-heading-with-a-soft-break-doesnt-resolve">A GitHub <code>#anchor</code> for an underlined heading with a soft break doesn't resolve<a class="headerlink" href="#a-github-anchor-for-an-underlined-heading-with-a-soft-break-doesnt-resolve" title="Permanent link">&para;</a></h3>
 <p><strong>What:</strong> A Markdown setext (<code>===</code>/<code>---</code>) heading split across a soft break — <code>Heading one</code> on
 one line, <code>heading two</code> on the next, underline under it — written by <code>create_doc</code>,
