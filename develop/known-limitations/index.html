@@ -1683,6 +1683,21 @@ traversal; (2) is inherent to how Drive serves inline image bytes.</p>
 <p><strong>Workaround:</strong> For full fidelity on any of these three cases, use <code>get_doc_structure</code> (or the
 raw Docs API via <code>batch_update</code> passthrough) instead. Related: docs/design/doc-to-markdown.md.</p>
 <hr />
+<h3 id="get_doc_as_markdown-an-image-in-a-styled-span-beside-an-emoji-loses-its-style-on-re-import"><code>get_doc_as_markdown</code> — an image in a styled span beside an emoji loses its style on re-import<a class="headerlink" href="#get_doc_as_markdown-an-image-in-a-styled-span-beside-an-emoji-loses-its-style-on-re-import" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> A styled span whose edge sits beside an emoji or a symbol — <code>👍</code> directly before a bold
+image and its text — exports in the split rendering (<code>👍![logo](u) **b**</code>), so the image itself
+comes back unstyled when the exported Markdown is re-imported through <code>update_doc_from_file</code> or
+any other Markdown-writing tool.</p>
+<p><strong>Why:</strong> GitHub's renderer (cmark-gfm) breaks an emphasis marker's flanking rule beside a
+character in the S categories — an emoji or a symbol is neither whitespace nor punctuation
+there — so the grouped form <code>👍**![logo](u) b**</code> renders as literal asterisks on GitHub.
+markdown-it-py 4.3 (CommonMark 0.31.2, this server's re-import side) counts those same
+categories as punctuation and would keep the span, but the export targets GitHub's rendering
+(#1610, #1644): the round trip is the accepted trade-off, and a unit test parses the grouped
+form to keep the choice visible.</p>
+<p><strong>Workaround:</strong> Keep a space between the emoji and the styled span — <code>👍 **![logo](u) b**</code>
+round-trips with the image's style intact.</p>
+<hr />
 <h3 id="export_revision-on-a-google-doc-links-images-and-vanishing-revision-ids"><code>export_revision</code> on a Google Doc — links, images, and vanishing revision IDs<a class="headerlink" href="#export_revision-on-a-google-doc-links-images-and-vanishing-revision-ids" title="Permanent link">&para;</a></h3>
 <p><strong>What:</strong> <code>export_revision</code> (#959) returns a Doc revision as Markdown through the same converter
 as <code>get_doc_as_markdown</code>, with these differences and gaps:</p>
