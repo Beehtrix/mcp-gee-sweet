@@ -1472,13 +1472,32 @@ needs Markdown inside it as HTML instead.</p>
 <h3 id="tildes-inside-words-and-cjk-text-strike-through-the-text-between-them">Tildes inside words and CJK text strike through the text between them<a class="headerlink" href="#tildes-inside-words-and-cjk-text-strike-through-the-text-between-them" title="Permanent link">&para;</a></h3>
 <p><strong>What:</strong> GFM puts no word-boundary rule on strikethrough delimiters, so tildes inside words and
 CJK text pair across them: <code>100~200 and 300~400</code> strikes <code>200 and 300</code>, and <code>間~テ~書</code> strikes
-<code>テ</code>. Rows that mix <code>~</code> and <code>~~</code> runs do the opposite — they render as literal text, as GitHub
-does (<code>~a ~~b~ c~~</code>, <code>~~was ~5 ms~~</code>).</p>
-<p><strong>Why:</strong> GitHub's own renderer behaves exactly this way (measured live on both shapes, #1612): a
-tilde run between two non-space characters can open and close, so it takes part in the pairing,
-and a mixed-width attempt consumes the runs it tries without striking.</p>
+<code>テ</code>. A <code>~</code> run and a <code>~~</code> run never pair with each other: an attempt to pair them leaves both
+runs, and the text between them, literal, as GitHub does (<code>~a ~~b~ c~~</code> and <code>~~was ~5 ms~~</code> stay
+text). A clean pair elsewhere in the row still strikes: <code>~a~~b~~</code> strikes <code>b</code>, and
+<code>~gone~~ text ~gone2~</code> strikes <code>gone2</code>.</p>
+<p><strong>Why:</strong> GitHub's own renderer behaves exactly this way (measured live on these shapes, #1612): a
+tilde run inside a word, between letters, digits or CJK characters, can open and close, so it
+takes part in the pairing, and a mixed-width attempt consumes the runs it tries without striking.
+Next to punctuation a run can only do one of the two: <code>.~a</code> can only open, and <code>a~.</code> can only
+close.</p>
 <p><strong>Workaround:</strong> Escape the tilde (<code>100\~200</code>) or wrap the text in an inline code span
 (<code>`100~200`</code>) when the strike is not wanted.</p>
+<hr />
+<h3 id="a-url-ends-where-emphasis-that-pairs-inside-it-begins">A URL ends where emphasis that pairs inside it begins<a class="headerlink" href="#a-url-ends-where-emphasis-that-pairs-inside-it-begins" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> A tilde inside a GFM extended autolink is part of the URL and never strikes
+(<code>see https://x.com/~~a~~/b</code> links the whole URL). A URL holding a <code>*</code> or <code>_</code> that pairs as
+emphasis ends at that delimiter instead: <code>www.a.com/*~~x~~*</code> links <code>www.a.com/</code> and strikes <code>x</code> in
+italics, where GitHub links <code>www.a.com/*~~x</code> and shows the rest as text. A <code>*</code> or <code>_</code> that never
+pairs stays part of the URL (<code>https://example.com/docs/_build/~x~/y</code> links whole), unless a strike
+that crosses the delimiter consumes it: <code>www.a.com/~~*b~~c*</code> links <code>www.a.com/</code> and strikes <code>*b</code>,
+leaving <code>c*</code> as text, where GitHub links <code>www.a.com/~~*b~~c</code>.</p>
+<p><strong>Why:</strong> The extended autolinks are made after emphasis pairs, so a paired delimiter splits the URL
+text, and the tildes past it are outside the link the reader sees (#1670). Which delimiters pair
+is predicted before the tildes pair, so a strike that crosses a predicted delimiter can still
+consume it (PR #1675 QA round 2). GitHub matches the URL first and leaves the <code>*</code> in it literal.</p>
+<p><strong>Workaround:</strong> Escape the <code>*</code> (<code>www.a.com/\*~~x~~\*</code>) or wrap the URL in angle brackets
+(<code>&lt;https://www.a.com/*~~x~~*&gt;</code>).</p>
 <hr />
 <h3 id="a-github-anchor-for-an-underlined-heading-with-a-soft-break-doesnt-resolve">A GitHub <code>#anchor</code> for an underlined heading with a soft break doesn't resolve<a class="headerlink" href="#a-github-anchor-for-an-underlined-heading-with-a-soft-break-doesnt-resolve" title="Permanent link">&para;</a></h3>
 <p><strong>What:</strong> A Markdown setext (<code>===</code>/<code>---</code>) heading split across a soft break — <code>Heading one</code> on

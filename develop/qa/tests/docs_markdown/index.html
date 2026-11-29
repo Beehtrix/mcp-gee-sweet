@@ -5154,6 +5154,35 @@ Then, through EP-1 with <code>autolink_urls=False</code>: <code>https://example.
 <p><strong>Result (2026-11-29) ✅ PASS — Rio, QA round 1 on PR #1672, <code>mcp-gee-sweet-rio</code> (OAuth, Shared Drive default folder) at <code>840233f5</code> (on <code>develop</code> <code>1f2d703</code>)</strong>
 EP-1 only, one run, with the on-screen check the run above couldn't do. <code>get_doc_structure</code>: every line reads exactly as the run above records it, L1 to L13 and the autolinks-off line. On screen (URL-verified, both docs): L1 and L2 plain with every tilde shown; L3 <code>b</code> struck; L4 only <code>gone2</code> struck; L5 <code>x a ~b c</code> struck with <code>a ~b</code> italic; L6 one link over <code>https://x.com/~~a~~/b</code>, nothing struck; L7 <code>see https://x.com/a/b</code> linked with <code>a</code> struck; L8 <code>v</code>, L9 <code>x</code> struck; L10 <code>a ~~b</code> italic, <code>c~~</code> plain; L11 and L12 one link over the whole URL; L13 <code>https://x.com/a</code> linked and struck; autolinks off shows plain unlinked text. EP-2 to EP-4 and EP-8 rest on the run above. Docs trashed.</p>
 <hr />
+<h3 id="tc-md516-a-strike-inside-emphasis-right-after-a-url-strikes-a-mismatched-tilde-attempt-leaves-its-row-literal-1670-destructive">TC-MD516: A strike inside emphasis right after a URL strikes; a mismatched tilde attempt leaves its row literal (#1670) ⚠️ destructive<a class="headerlink" href="#tc-md516-a-strike-inside-emphasis-right-after-a-url-strikes-a-mismatched-tilde-attempt-leaves-its-row-literal-1670-destructive" title="Permanent link">&para;</a></h3>
+<p><strong>Prompt</strong>
+<strong>Playwright: required</strong></p>
+<blockquote>
+<p>Render each line below as its own paragraph through EP-1:
+<code>www.a.com/*~~x~~*</code>
+<code>www.a.com/*~x~*</code>
+<code>**www.a.com**~b~</code>
+<code>www.a.com/a_b~~c~~</code>
+<code>~~a *b~ c*</code>
+<code>[see https://x.com/~a~/b](http://u.com)</code>
+<code>https://example.com/docs/_build/~x~/y</code>
+<code>www.a.com/*https://b.com/~x~*</code>
+<code>www.a.com/a*b~~c~~</code></p>
+</blockquote>
+<p><strong>Checks</strong>
+- Line 1: <code>www.a.com/</code> linked (to <code>https://www.a.com/</code>), then <code>x</code> italic and struck; no tildes or asterisks left.
+- Line 2: the same as line 1, with the single-tilde pair.
+- Line 3: <code>www.a.com</code> bold and linked, then <code>b</code> struck; no tildes left.
+- Line 4: one link covering <code>www.a.com/a_b~~c</code>, then a literal <code>~~</code>; nothing struck.
+- Line 5: the whole line literal, <code>~~a *b~ c*</code>: no italic, nothing struck.
+- Line 6: one link to <code>http://u.com</code> whose text reads <code>see https://x.com/a/b</code>, with <code>a</code> struck.
+- Line 7: one link covering the whole URL, <code>https://example.com/docs/_build/~x~/y</code>; nothing struck.
+- Line 8: <code>www.a.com/</code> linked, then in italics <code>https://b.com/~x</code> linked and a literal <code>~</code>; nothing struck.
+- Line 9: one link covering <code>www.a.com/a*b~~c</code>, then a literal <code>~~</code>; nothing struck.
+- Out of scope: the paired shape of line 1 still differs from GitHub, which links <code>www.a.com/*~~x</code> (a documented limitation).</p>
+<p><strong>Result (2026-11-29, PR #1675 QA round 1 @ 3b7d8868, Sky) ✅ PASS — EP-1, lines 1–6, one run.</strong> The export is <code>[www.a.com/](https://www.a.com/)*~~x~~*</code>, the same for line 2, <code>[**www.a.com**](https://www.a.com)~~b~~</code>, <code>[www.a.com/a\_b\~\~c](https://www.a.com/a_b~~c)\~\~</code>, <code>\~\~a \*b\~ c\*</code>, and <code>[see https://x.com/](http://u.com)[~~a~~](http://u.com)[/b](http://u.com)</code>. The screenshot (URL-verified) shows lines 1 and 3–6 as the checks say; a link popup covered line 2, which the export confirms. The same Doc also showed two inputs outside this case regressing against develop: <code>https://example.com/docs/_build/~x~/y</code> links only <code>https://example.com/docs/_build/</code> and strikes <code>x</code>, and <code>www.a.com/*https://b.com/~x~*</code> links <code>https://b.com/</code> and strikes <code>x</code>. Both are round 1's send-backs. Doc trashed.</p>
+<p><strong>Result (2026-11-29, PR #1675 QA round 2 @ 49d05958, Sky) ✅ PASS — EP-1, lines 1–9, one run.</strong> Lines 1–6 export as in round 1. Line 7 is <code>[https://example.com/docs/\_build/\~x\~/y](https://example.com/docs/_build/~x~/y)</code>, line 8 <code>[www.a.com/](https://www.a.com/)[*https://b.com/\~x*](https://b.com/~x)*\~*</code>, and line 9 <code>[www.a.com/a\*b\~\~c](https://www.a.com/a*b~~c)\~\~</code>. The screenshot (URL-verified) shows lines 1 and 3–9 as the checks say; a link popup covered line 2, which the export confirms. Doc trashed.</p>
+<hr />
 <h2 id="line-breaks">Line breaks<a class="headerlink" href="#line-breaks" title="Permanent link">&para;</a></h2>
 <p>How our converter (EP-1 to EP-4 and EP-8) renders a soft break (a space) and a hard break or <code>&lt;br&gt;</code> (a line break inside the paragraph, <code>\v</code>) in the blocks that keep a paragraph style (#1230). TC-MD114's BR-01 to BR-03 and TC-MD116's HT-03 cover them in a plain paragraph.</p>
 <h3 id="tc-md504-line-breaks-inside-headings-list-items-and-quotes-destructive">TC-MD504: Line breaks inside headings, list items and quotes ⚠️ destructive<a class="headerlink" href="#tc-md504-line-breaks-inside-headings-list-items-and-quotes-destructive" title="Permanent link">&para;</a></h3>

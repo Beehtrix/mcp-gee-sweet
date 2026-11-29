@@ -1520,7 +1520,7 @@ another registered tool), passing <code>content_format</code> through to <code>_
 </tr>
 <tr>
 <td><code>~strikethrough~</code></td>
-<td><code>&lt;s&gt;</code> (GFM single-tilde strikethrough; opening and closing runs must match, a run of three or more tildes stays literal, and a row that mixes <code>~</code> and <code>~~</code> runs renders as literal text, as GitHub does — <code>~a ~~b~ c~~</code> and <code>~~was ~5 ms~~</code> both stay text. As in GFM, a tilde pair may sit inside a word or CJK text: <code>100~200 and 300~400</code> strikes <code>200 and 300</code>.)</td>
+<td><code>&lt;s&gt;</code> (GFM single-tilde strikethrough; opening and closing runs must match, a run of three or more tildes stays literal, and a <code>~</code> run never pairs with a <code>~~</code> run: an attempt to pair them leaves both runs, and the text between them, literal, as GitHub does — <code>~a ~~b~ c~~</code> and <code>~~was ~5 ms~~</code> stay text, while <code>~a~~b~~</code> strikes <code>b</code> and <code>~gone~~ text ~gone2~</code> strikes <code>gone2</code>. As in GFM, a tilde pair may sit inside a word or CJK text: <code>100~200 and 300~400</code> strikes <code>200 and 300</code>.)</td>
 <td><code>Run(strikethrough=True)</code></td>
 <td>struck-through text run (#1335)</td>
 </tr>
