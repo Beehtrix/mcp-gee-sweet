@@ -1399,7 +1399,7 @@ path's file name, never the whole path, so a server path doesn't land in the doc
 <code>drive:</code> ID), else <code>image</code>. Alt text that's empty wouldn't help a reader find what's missing.</p>
 <ul>
 <li><strong>One request pair, either way.</strong> An <code>insertText</code> at the image's position, then an
-  <code>updateTextStyle</code> with <code>fields: "link"</code>: the image's link (through <code>_storable_link_url</code>, the
+  <code>updateTextStyle</code> with <code>fields: "link"</code>: the image's link (through <code>links.storable_link_url</code>, the
   text-link rule), or, for an unlinked image, cleared. Inserted text takes the style of the
   character before it, a link included, which an inserted image never does (#977). Its other
   inherited styles stay, so it reads like the text around it.</li>

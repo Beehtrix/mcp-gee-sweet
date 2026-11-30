@@ -1393,7 +1393,11 @@ fenced code inside a list item was literal text, <code>~~</code> did nothing. Th
 </tr>
 <tr>
 <td><code>normalizeLink</code> = identity</td>
-<td>markdown-it percent-encodes destinations; a local image path like <code>café.png</code> would no longer open. <code>validateLink</code> still refuses <code>javascript:</code> and friends.</td>
+<td>markdown-it percent-encodes destinations; a local image path like <code>café.png</code> would no longer open.</td>
+</tr>
+<tr>
+<td><code>validateLink</code> accepts everything (#1290)</td>
+<td>markdown-it's default refused <code>file:</code>, <code>javascript:</code>, <code>vbscript:</code> and <code>data:</code> other than <code>data:image/{gif,png,jpeg,webp}</code>, and a refused destination isn't a link at all: the Doc got the literal <code>[text](target)</code> source, unreported. Every destination is now a link or image, and <code>links.storable_link_url</code> decides what a link may store (a refused one is plain text in <code>dropped_links</code>), <code>_resolve_image_source</code> what an image may load (an unloadable one is its alt text), as for raw HTML (#1238). <code>upload_file</code>'s raw Markdown has no emitter after it, so it renders with <code>screen_script_links=True</code>, which writes a Markdown link with a script target as its text (PR #1692 QA round 1); raw HTML in it passes through as <code>source_format="html"</code> does.</td>
 </tr>
 <tr>
 <td><code>_spaced_image_rule</code>, <code>_spaced_link_rule</code> (inline rules)</td>
@@ -1441,7 +1445,7 @@ a core rule over text tokens instead:</p>
   The domain is checked after that trim, since it can eat the domain (<code>http://__</code>, <code>www.__</code>
   aren't links), and a link is scheme-ful only if it starts with <code>http://</code> or <code>https://</code> (so
   <code>www.x.com/a://b</code> still gets a scheme added).</li>
-<li>A <code>www.</code> link gets <code>https://</code>, not GFM's <code>http://</code> (#1281): <code>emitter._storable_link_url</code> gives
+<li>A <code>www.</code> link gets <code>https://</code>, not GFM's <code>http://</code> (#1281): <code>links.storable_link_url</code> gives
   a written scheme-less <code>www.</code> target <code>https://</code> (#1180), and one host shouldn't get both schemes
   in one doc.</li>
 <li>Runs after inline parsing, so a code span, an <code>&lt;autolink&gt;</code> or raw HTML is never re-matched; text
