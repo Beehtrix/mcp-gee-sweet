@@ -2015,23 +2015,32 @@ before repeating it. If a request legitimately takes Google longer than the time
 answering, such as a very large export or <code>batchUpdate</code>, raise <code>HTTP_TIMEOUT_SECONDS</code>. See
 <code>docs/decisions/decision-http-socket-timeout.md</code>.</p>
 <h2 id="gmail">Gmail<a class="headerlink" href="#gmail" title="Permanent link">&para;</a></h2>
-<h3 id="a-send-confirmation-cant-ask-on-a-2026-07-28-connection">A send confirmation can't ask on a 2026-07-28 connection<a class="headerlink" href="#a-send-confirmation-cant-ask-on-a-2026-07-28-connection" title="Permanent link">&para;</a></h3>
-<p><strong>What:</strong> Under the default <code>GMAIL_SEND=confirm</code>, a client connected on MCP 2026-07-28 never
-sees a confirmation: <code>send_message</code> and <code>reply_to_message</code> save the email as a draft and return
-<code>sent: false</code>, and <code>send_draft</code> refuses. This happens even when the client declares form
-elicitation. <strong>Claude Code currently connects on 2026-07-28</strong> (2.1.310, checked 2026-10-26),
-so every send from Claude Code is held as a draft.</p>
-<p><strong>Claude Desktop holds sends too.</strong> On the Chat tab, Claude Desktop 4.23118.0 with the bundle
-installed (checked 2026-11-07) never showed this server's confirmation form: <code>send_message</code>
-returned <code>reason: no_elicitation</code> and left the email as a draft. Claude Desktop's own permission
-prompt may appear first, showing To, Subject and Body. Allowing it only saves the draft; nothing
-is sent. Which protocol version it connects on hasn't been checked, so this may have a different
-cause from the one below, and #1235 may not change it.</p>
-<p><strong>Why:</strong> Revision 2026-07-28 removed server-initiated requests. Asking there takes an
-<code>InputRequiredResult</code> round trip, which isn't implemented yet (#1235).</p>
-<p><strong>Workaround:</strong> Send the draft from Gmail's Drafts folder, connect with a client on the
-2025-11-25 <code>initialize</code> handshake, or set <code>GMAIL_SEND=direct</code>. The bundle install has no setting
-for <code>GMAIL_SEND</code>.</p>
+<h3 id="claude-desktop-never-shows-the-send-confirmation">Claude Desktop never shows the send confirmation<a class="headerlink" href="#claude-desktop-never-shows-the-send-confirmation" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> Under the default <code>GMAIL_SEND=confirm</code>, on the Chat tab, Claude Desktop 4.23118.0
+with the bundle installed (checked 2026-11-07) never showed this server's confirmation form:
+<code>send_message</code> returned <code>reason: no_elicitation</code> and left the email as a draft. Claude Desktop's
+own permission prompt may appear first, showing To, Subject and Body. Allowing it only saves the
+draft; nothing is sent.</p>
+<p><strong>Why:</strong> Not known. <code>no_elicitation</code> means the client didn't declare form elicitation, or (on a
+2025-11-25 connection) the request had no channel to ask on. Which protocol version Claude
+Desktop connects on hasn't been checked since 2026-07-28 connections gained the confirmation
+(#1235).</p>
+<p><strong>Workaround:</strong> Send the draft from Gmail's Drafts folder. The bundle install has no setting for
+<code>GMAIL_SEND</code>; on a stdio or SSE setup, <code>GMAIL_SEND=direct</code> sends at once.</p>
+<h3 id="a-2026-07-28-send-confirmation-expires-after-10-minutes-and-with-the-server-process">A 2026-07-28 send confirmation expires after 10 minutes and with the server process<a class="headerlink" href="#a-2026-07-28-send-confirmation-expires-after-10-minutes-and-with-the-server-process" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> On an MCP 2026-07-28 connection, the confirmation's answer comes back as a second
+round of the same tool call (#1235). An answer given after 10 minutes, after the server
+restarted, or (in a multi-worker HTTP deployment) to another worker fails the call with
+<code>Invalid or expired requestState</code> and sends nothing. The email stays an unsent draft in Gmail's
+Drafts folder, but that error doesn't say so or give its <code>draft_id</code>.</p>
+<p><strong>Why:</strong> mcp seals the state that carries the draft between the two rounds with a key held only
+by the server process, and expires it after 600 seconds. It refuses a state it can't verify
+before the tool runs, with fixed text, so the tool can't add the draft's location. The seal is
+what stops a client from swapping in another draft, so it isn't loosened.</p>
+<p>Calling <code>send_message</code> or <code>reply_to_message</code> again saves a second draft, so the tool docstrings
+tell the model to look for the held one first.</p>
+<p><strong>Workaround:</strong> Find the draft in Gmail's Drafts folder (or with <code>list_drafts</code>) and send it from
+there, or call <code>send_draft</code> on it for a fresh confirmation.</p>
 <h3 id="the-changed-draft-check-has-a-short-window-before-the-send">The changed-draft check has a short window before the send<a class="headerlink" href="#the-changed-draft-check-has-a-short-window-before-the-send" title="Permanent link">&para;</a></h3>
 <p><strong>What:</strong> After the user confirms, the server reads the draft again and sends it only if its
 message ID is unchanged. An edit that lands between that read and Gmail's <code>drafts.send</code> would
