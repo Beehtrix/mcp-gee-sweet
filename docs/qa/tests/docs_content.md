@@ -7953,6 +7953,33 @@ print(len(reqs), 'links set')
 
 **Result (2026-11-30) ✅ PASS — Kit, PR #1692 round 2 (`b11b7fd`).** The case as updated by round 1's fixes (the `nbsp` paragraph, five more step 3 calls, part D), on `mcp-gee-sweet-kit` (OAuth), run folder in the Shared Drive, raw `documents().get()` from a fresh interpreter. Part A: no error, `dropped_links` exactly as listed (`nbsp` shares `padded`'s entry). `padded`, `nbsp`, `tabbed`, `mixed`, `data`, `drive`, `local` and `port` have no `link`, the image is embedded with no `link`, `phone` is linked to `tel:911` and `ok` to `https://example.com/ok`. Part B: steps 2–4 and step 3's five later calls each returned the expected `{"error"}`. `'\xa0javascript:alert(1)'` names the javascript:, vbscript: or data: scheme, `#intro` is "a #heading anchor, which this tool doesn't resolve", and `localhost:`, `example.com:123456` and `localhost:3000abc` have no URL scheme. `revisionId` was unchanged across all of them, and `padded` was still plain and unbolded. Step 5 stored `https://www.example.com/x` on characters 1–3. Part C: step 8 printed `7 links set`. The Markdown holds `js`, `data` and `padded` as plain lines, and the image renders as `![](…)pic`; the output contains neither `javascript` nor `vbscript`. `[ok](https://example.com/ok)`, `[phone](tel:+15555550100)` and `[jump](…/edit?tab=t.0#heading=h.b6duritt5ya4)` are as written. Part D: the downloaded file's body is `<p>click vbscript:msgbox <a href="https://example.com/ok">ok</a></p>`, with no script href. Playwright (URL-verified captures, signed in as the fixture account): in `{DOC}`, `padded`, `nbsp`, `tabbed`, `mixed`, `data`, `drive`, `local` and `port` render as plain text, and `phone`, `ok` and characters 1–3 render as links. Run folder trashed and the downloaded copy removed.
 
+### TC-DOC294: A container inside an open block keeps every piece of text in its own block (#1699) ⚠️ destructive
+
+**Purpose:** PR #1587 regressed four HTML shapes with a block container (`<div>`, `<section>`) inside an open block: text after it was dropped, moved out of its list item, or joined into the wrong item, and a lone `[x]` became an empty checked item. Each now keeps its text where it belongs. A same-tag block inside the container stays local to it, as a different-tag one already did under #1551. An `<li>` in an item's container closes the item and the container, as a browser does, and opens the next item. A split `<p>` is counted until its element closes, and a `[x]` plus a line break is a checkbox only with text after it.
+
+**Steps**
+1. `create_doc(title="TC-DOC294", folder_id={FOLDER_ID}, content=...)` with these groups, each after a `<p>K1</p>`…`<p>K10</p>` label, then `<p>end</p>`: K1 `<p><div>a<p>b</p>c</div></p>`; K2 `<h2>Title<div><h2>Sub</h2></div>more</h2>`; K3 `<ul><li>a<div><li>b</li></div>c</li></ul>`; K4 `<ul><li>a<div>desc<li>b</ul>`; K5 `<p><b>a<div>b<p>c<div>d</div>e</p>f</div>g</b></p>`; K6 `<ul><li>x<p>a<div><p>b</p></div></p>y</li></ul>`; K7 `<p>a<div>b<p>c<div>d</div>e</div><i>f</i></p>`; K8 `<ul><li>[x]` + a newline + `</li><li>[ ]` + a newline + `task</li></ul>`; K9 `<ol><li>a<div>b<li>c</div>d</li></ol>`; K10 `<p><div>a<p>b<div>c</div>d</div>e</p><p>x</p><span>yy</span><h2>h</h2><b>zz</b>` → `{DOC}`
+2. `get_doc_structure(doc_id={DOC})`
+
+**Checks** (`get_doc_structure`; each group is the paragraphs between its label and the next)
+- K1: one paragraph, `a\vb\vc`
+- K2: one `HEADING_2`, `Title\vSub\vmore`
+- K3: two bullets in one list, `a` and `b`, then an unbulleted paragraph `c`
+- K4: two bullets in one list, `a\vdesc` and `b`
+- K5: seven paragraphs, `a` through `g`, one letter each. `g` is present
+- K6: a bullet `x`, then `a`, `b` and `y` as unbulleted paragraphs indented under it (inside the item). `y` has the same indent as `a` and `b`
+- K7: six paragraphs, `a` through `f`. `f` is present
+- K8: a bullet whose text is `[x]` (not a checkbox), and a checkbox bullet `task`, unchecked, in one list. An empty bullet between them is the `[x]` item's trailing source line break, #1229's open defect (`<li>a` + a newline + `</li>` does the same on `develop`): record it, don't fail on it
+- K9: two items in one numbered list, `a\vb` and `cd`
+- K10: one paragraph `a\vb\vc\vd\ve`, then `x`, then a `HEADING_2` `h`, and no `yy` or `zz` paragraph
+- No group's text is missing, and `end` is the last paragraph
+
+**Cleanup:** `delete_file` `{DOC}`
+
+**Result (2026-12-01) ❌ FAIL — Kit, PR #1715 round 1 (`1988297`).** `mcp-gee-sweet-kit` (OAuth), run folder in the Shared Drive, checked with `get_doc_structure`. K1: one paragraph `a\vb\vc`. K2: one `HEADING_2` `Title\vSub\vmore`. K3: bullets `a` and `b` in one list, then unbulleted `c`. K4: bullets `a\vdesc` and `b` in one list. K5: seven paragraphs `a`–`g`, `g` present (`c`–`g` aren't bold while `a` and `b` are; `develop` gives the same, a browser-recovery styling difference tracked in #1329). K6: bullet `x`, then unbulleted `a`, `b`, `y`. K7: six paragraphs `a`–`f`, `f` italic. **K8 fails:** the list is three bullets in one list: `[x]`, then an **empty bullet** (`\n` only), then `☐ task`. `html_to_ast` keeps the `[x]` item's text as `"[x]\n"`, with its source line break, and that `\n` becomes a second, empty bulleted paragraph. `end` is the last text paragraph. Indents weren't read: `get_doc_structure` doesn't report them. Doc and run folder trashed.
+
+**Result (2026-12-01) ✅ PASS — Kit, PR #1715 round 2 (`e570c4e`).** `mcp-gee-sweet-kit` (OAuth), run folder in the Shared Drive, checked with `get_doc_structure`. K1: one paragraph `a\vb\vc`. K2: one `HEADING_2` `Title\vSub\vmore`. K3: bullets `a` and `b` in one list, then unbulleted `c`. K4: bullets `a\vdesc` and `b` in one list. K5: seven paragraphs `a`–`g` (`c`–`g` not bold, as on `develop`; #1329). K6: bullet `x`, then unbulleted `a`, `b`, `y`. K7: six paragraphs `a`–`f`, `f` italic. K8: in one list, `[x]` as text, an empty bullet (recorded as #1229's trailing source line break, per the check), then `☐ task`. K9: numbered list, `a\vb` and `cd`. K10: one paragraph `a\vb\vc\vd\ve`, then `x`, then `HEADING_2` `h`, with no `yy` or `zz`. `end` is the last text paragraph. Indents weren't read: `get_doc_structure` doesn't report them. Doc and run folder trashed.
+
 ---
 
 ## Live coverage for merged PRs #1456, #1587 and #1625

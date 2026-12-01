@@ -310,6 +310,17 @@ class _OpenElement:
     # past the boundary — until the element's own end tag inserts the boundary
     # a browser's stray-</p> empty <p> draws (see _close_element).
     p_split: bool = False
+    # A block tag whose start stayed local to a container-in-block's stretch
+    # (#1551): it opened no block, so its end tag closes none either — it draws
+    # only the stretch's line break (#1699: the same-tag outer block's end tag
+    # matched it, closed the outer block early and dropped the text after it).
+    local_block: bool = False
+    # Whether this block's start tag interrupted an open block and so pushed a
+    # frame on _block_stack (#1699): False when it opened with no block open, so
+    # its end tag resumes no frame — the one on top belongs to the element that
+    # pushed it (a split <p>'s, whose </p> resumes it). None where the start tag
+    # never asked (every element but a block's), keeping the by-tag match.
+    pushed_frame: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -692,6 +703,19 @@ def _strip_leading_run_break(text: str) -> str:
     return text
 
 
+def _has_text_after(runs: list[Run | Image], offset: int) -> bool:
+    """Whether anything a reader sees as text follows `offset` in `runs[0]`'s text,
+    there or in a later run: an image, or a character that is neither formatting
+    whitespace nor a line break "\\v" (#1699)."""
+    for i, run in enumerate(runs):
+        if isinstance(run, Image):
+            return True
+        text = run.text[offset:] if i == 0 else run.text
+        if any(c != "\v" and c not in _ASCII_FORMATTING_WHITESPACE for c in text):
+            return True
+    return False
+
+
 def _take_task_list_marker(runs: list[Run | Image]) -> tuple[list[Run | Image], bool | None]:
     """Strip a fresh <li>'s leading task-list marker, as markdown-it writes it
     (#1551): one of _TASK_LIST_MARKERS — or one of _TASK_LIST_MARKER_BASES
@@ -706,6 +730,12 @@ def _take_task_list_marker(runs: list[Run | Image]) -> tuple[list[Run | Image], 
     checked = None
     if runs and isinstance(runs[0], Run):
         marker = _strips_task_list_marker(runs[0].text)
+        if marker in _TASK_LIST_MARKER_BASES and not _has_text_after(runs, len(marker)):
+            # A base marker's line break reads as its following space only when
+            # the item's text follows it (#1699): "[x]\n" with nothing after is
+            # the literal text "[x]", as develop read it before #1587, not an
+            # empty checked item.
+            marker = None
         if marker is not None:
             checked = not marker.startswith("[ ]")
             runs[0].text = runs[0].text[len(marker) :]
@@ -1064,12 +1094,16 @@ class _AstParser(HTMLParser):
         # "empty" at the segment's start, "marker" while it holds nothing but a
         # marker and formatting whitespace, "other" once anything else arrived.
         self._segment_head = "empty"
-        # True while the <p> a container closed is still waiting for its own
-        # end tag (#1551): the text around the container is that paragraph's
+        # How many <p>s a container closed are still waiting for their own end
+        # tag (#1551): the text around the container is that paragraph's
         # continuation — it opens a block of its own (see handle_data) that the
         # pending </p> ends, as a browser's stray-</p> empty <p> draws the
-        # boundary — and the inline tags the <p> holds stay live across it.
-        self._p_split_pending = False
+        # boundary — and the inline tags the <p> holds stay live across it. A
+        # count, not a flag (#1699): a split <p> inside another's container
+        # closing first left the outer one's continuation without its state, and
+        # its text was dropped. Each split element is counted once, when it
+        # splits, and uncounted when it pops, whichever end tag pops it.
+        self._p_splits_open = 0
         # Open hidden elements (_is_hidden): nothing inside one reaches the Doc.
         self._hidden_depth = 0
 
@@ -1557,7 +1591,7 @@ class _AstParser(HTMLParser):
         plain lines, and it opens for an inline tag too, not just for text.
 
         The continuation of a container-split <p> (#1551) counts too
-        (#1587 review): while _p_split_pending holds — no block or table open —
+        (#1587 review): while _p_splits_open holds — no block or table open —
         an inline tag, an <img> or text after the container opens the
         continuation block right there, where the text-only window lost the
         tag's own style and the link before the text arrived."""
@@ -1565,7 +1599,7 @@ class _AstParser(HTMLParser):
             self._block_tag is None
             and self._table_depth == 0
             and not self._hidden_depth
-            and (self._p_split_pending or bool(self._container_depth or self._blockquote_ids))
+            and (self._p_splits_open > 0 or bool(self._container_depth or self._blockquote_ids))
         )
 
     def _tail_kind(self) -> str:
@@ -1637,14 +1671,14 @@ class _AstParser(HTMLParser):
         self._emit_block_node(tag, runs)
         self._block_tag = None
         self._block_named_style = None
-        if not self._p_split_pending:
+        if not self._p_splits_open:
             # While a container-split <p> is still open (#1551), the inline
             # tags it holds stay live across the boundary for the text after
             # it — the pending </p> closes them (see _close_element); any other
             # block boundary closes them as it always did.
             self._close_dangling_inline_formatting()
 
-    def _close_paragraph_at_container(self):
+    def _close_paragraph_at_container(self, p_element: _OpenElement | None):
         """The <p> a container just interrupted (#1551): its text so far goes out
         as the paragraph's own node, as a browser's parser closes it at any
         block-level start tag — but the element itself, and the inline tags it
@@ -1656,18 +1690,29 @@ class _AstParser(HTMLParser):
         inserts the boundary a browser's stray-</p> empty <p> draws: the
         continuation block the window grows (see handle_data) ends, the kept
         inline state closes, and an interrupted block resumes — see
-        _close_element."""
+        _close_element. `p_element` is the <p> whose block this is
+        (_block_p_element), the one that takes p_split."""
         tag = self._block_tag
         self._trim_source_line_break()
         runs = _without_trailing_line_break(self._flush_pending_runs())
         self._emit_block_node(tag, runs)
         self._block_tag = None
         self._block_named_style = None
-        self._p_split_pending = True
+        if p_element is not None and not p_element.p_split:
+            p_element.p_split = True
+            self._p_splits_open += 1
+
+    def _block_p_element(self) -> _OpenElement | None:
+        """The open <p> element whose block is open (#1699): the innermost <p>
+        whose start tag opened a block, skipping a local one (_OpenElement.
+        local_block), which opened none. The innermost <p> alone could be a
+        local one inside a container of a kept-open outer <p>: it took the
+        split, which its end tag never uncounted, and the outer <p>'s own
+        </p> missed the split path."""
         for element in reversed(self._open_elements):
-            if element.tag == "p":
-                element.p_split = True
-                break
+            if element.tag == "p" and not element.local_block:
+                return element
+        return None
 
     def _trim_source_line_break(self):
         """Drop whitespace holding a line break from the end of the text not yet flushed,
@@ -1998,10 +2043,11 @@ class _AstParser(HTMLParser):
         Pushes a frame recording exactly which tag closing would legitimately
         end this interruption, so _resume_interrupted_block can restore it —
         recovering trailing text after the nested construct instead of
-        dropping it. No-ops (pushes nothing) if nothing was open.
+        dropping it. No-ops (pushes nothing) if nothing was open. Returns
+        whether it pushed a frame (#1699).
         """
         if self._block_tag is None:
-            return
+            return False
         outer_tag = self._block_tag
         outer_named_style = self._block_named_style
         if self._run_buf and not self._in_pre:
@@ -2052,8 +2098,9 @@ class _AstParser(HTMLParser):
         self._block_tag = None
         self._block_named_style = None
         self._close_dangling_inline_formatting()
+        return True
 
-    def _resume_interrupted_block(self, closing_tag: str):
+    def _resume_interrupted_block(self, closing_tag: str, *, owns_frame: bool = True):
         """The matching close for a construct that may have interrupted an
         open block (see _interrupt_open_block) has been reached.
 
@@ -2121,6 +2168,13 @@ class _AstParser(HTMLParser):
         for case 2, where there is nothing to resume into; case 1's frame
         (when one exists) still overwrites self._block_tag below via
         frame.outer_tag once resuming is confirmed.
+
+        owns_frame=False (#1699): the closing element's start tag pushed no
+        frame (it opened with no block open), so after the flush nothing is
+        resumed: the frame on top, if any, is another element's. A <p> opened
+        in a split <p>'s continuation consumed the frame that split <p> pushed
+        when it interrupted a list item, and the item's text after the split
+        <p>'s own </p> fell out of the item.
         """
         # A container's or quote's own paragraph ends with its line-break trim and
         # inline state reset, whichever end tag closes it (PR #1400 QA round 1).
@@ -2133,7 +2187,7 @@ class _AstParser(HTMLParser):
             self._block_tag = None
             self._block_named_style = None
 
-        if not self._block_stack:
+        if not owns_frame or not self._block_stack:
             return
         frame = self._block_stack[-1]
         if closing_tag in ("ol", "ul") and frame.interrupted_by in ("ol", "ul"):
@@ -2193,6 +2247,16 @@ class _AstParser(HTMLParser):
         # outer table's own, losing the outer table's next row (PR #1459 review).
         if self._capturing_caption() and tag in _CAPTION_IMPLIED_CLOSERS:
             self.handle_endtag("caption")
+        # An <li> inside a container that is itself inside an open item closes
+        # that item, as a browser's <li> start tag does through a <div> or any
+        # other container — and the container with it, since it's open inside
+        # the item, so the container's own end tag later closes nothing (#1699).
+        # Through the end-tag path, before this tag's own element is pushed,
+        # so the item's </li> pops the right <li>. Develop before #1587 opened
+        # the next item but left the container open: the text after its
+        # </div> fell out of the new item.
+        if tag == "li" and self._block_tag == "li" and self._in_block_container():
+            self.handle_endtag("li")
         if tag not in _VOID_TAGS:
             self._push_element(_OpenElement(tag))
 
@@ -2335,7 +2399,11 @@ class _AstParser(HTMLParser):
             # was without the container — a bulleted heading keeps its level
             # and a `data-style` paragraph its NamedBlock identity — where the
             # local return ran before those branches and read the item plain.
+            # The element is marked so its end tag stays local too (#1699). An
+            # <li> in an item's container never gets here: it closed the item
+            # and the container first (see the implied close above).
             if self._in_block_container() and self._tail_kind() != "none":
+                self._open_elements[-1].local_block = True
                 if self._tail_kind() == "text":
                     self._flush_run()
                     self._run_buf.append(_LineBreak("\v"))
@@ -2399,7 +2467,9 @@ class _AstParser(HTMLParser):
                 self._li_heading_level = int(tag[1])
                 self._li_heading_tags.append(tag)
                 return
-            self._interrupt_open_block(tag, interrupting_named_style=named_style)
+            self._open_elements[-1].pushed_frame = self._interrupt_open_block(
+                tag, interrupting_named_style=named_style
+            )
             self._open_block(tag, resumed=False, named_style=named_style)
             if tag == "li":
                 self._li_value = _html_integer(attr_dict.get("value"))
@@ -2415,11 +2485,10 @@ class _AstParser(HTMLParser):
         if tag in _CONTAINER_TAGS and self._table_depth == 0:
             self._end_anonymous_block(implicit_too=True)
             if self._block_tag == "p":
-                p_element = None
-                for element in reversed(self._open_elements):
-                    if element.tag == "p":
-                        p_element = element
-                        break
+                # The open block's own <p> (#1699): the container is pushed
+                # already, so the search starts below it, and skips a local
+                # <p> inside an earlier container, which opened no block.
+                p_element = self._block_p_element()
                 if p_element is not None and (p_element.p_kept_open or self._tail_kind() == "none"):
                     # A <p> with no text of its own yet doesn't close at the
                     # container, as a segment with no text keeps a heading's
@@ -2431,7 +2500,7 @@ class _AstParser(HTMLParser):
                     # would depend on where the first container sat.
                     p_element.p_kept_open = True
                 else:
-                    self._close_paragraph_at_container()
+                    self._close_paragraph_at_container(p_element)
             if self._block_tag is None:
                 self._open_elements[-1].container_text = True
                 self._container_depth += 1
@@ -3046,6 +3115,26 @@ class _AstParser(HTMLParser):
             self._resume_interrupted_block("pre")
             return
 
+        # --- a block tag whose start stayed local to a container's stretch ---
+        # Its start tag opened no block (see handle_starttag), so its end tag
+        # closes none: it draws only the line the container's box shows after
+        # its text (#1551). Ahead of every branch below that matches by tag
+        # alone (#1699): an outer block of the same tag read this end tag as its
+        # own, closed early, and the text after it was dropped or lost the
+        # outer block's style — `<p><div>a<p>b</p>c</div></p>` lost "c".
+        if element.local_block:
+            if (
+                self._block_tag is not None
+                and self._table_depth == 0
+                and not self._in_pre
+                and self._tail_kind() == "text"
+            ):
+                self._flush_run()
+                self._run_buf.append(_LineBreak("\v"))
+                self._ends_with_line_break = True
+                self._segment_head = "other"
+            return
+
         # --- heading that is a list item's own text (#1094) ---
         # The item ends with its heading: anything after it in the <li> is a block
         # inside the item, so the item is emitted here and its later segment resumed.
@@ -3079,11 +3168,11 @@ class _AstParser(HTMLParser):
         # </p> always resumed it — where the frame left on _block_stack made a
         # later </p> resume it instead, and text after it parse as the item's.
         if tag == "p" and element.p_split:
-            self._p_split_pending = False
+            self._p_splits_open -= 1
             if self._block_tag == _ANONYMOUS_BLOCK:
                 self._end_open_block_text()
             self._close_dangling_inline_formatting()
-            self._resume_interrupted_block("p")
+            self._resume_interrupted_block("p", owns_frame=element.pushed_frame is not False)
             return
 
         # --- transparent paragraph inside a list item (#1111) ---
@@ -3109,7 +3198,7 @@ class _AstParser(HTMLParser):
             self._emit_block_node(tag, runs, preserve_if_empty=self._block_had_unsupported_content)
             self._block_named_style = None
             self._block_tag = None
-            self._resume_interrupted_block(tag)
+            self._resume_interrupted_block(tag, owns_frame=element.pushed_frame is not False)
             return
 
         # --- a block tag closing inside an in-block container (#1551) ---
@@ -3141,11 +3230,11 @@ class _AstParser(HTMLParser):
         # --- inline elements / unrecognized tags ---
         # _pop_elements already took a counted element out of _tag_depth.
         # The split <p>'s own inline end tags count here too (#1587 review):
-        # while _p_split_pending holds — no block or table open — an inline
+        # while _p_splits_open holds — no block or table open — an inline
         # tag the <p> holds closes in its continuation, where the text-only
         # gate left its depth raised: `<p><b>a<div>b</div></b>c</p>` kept "c"
         # bold, where the count lowers and "c" reads plain as on develop.
-        if self._in_text_content() or (self._p_split_pending and self._table_depth == 0):
+        if self._in_text_content() or (self._p_splits_open and self._table_depth == 0):
             self._flush_run()
             if tag in _INLINE_BOLD:
                 self._bold_depth = max(0, self._bold_depth - 1)
@@ -3412,14 +3501,14 @@ class _AstParser(HTMLParser):
             self._run_buf.append(data)
         elif (
             self._table_depth == 0
-            and (self._tag_depth == 0 or self._p_split_pending)
+            and (self._tag_depth == 0 or self._p_splits_open)
             and data.strip()
         ):
             # Genuinely bare text — no wrapping block tag, no enclosing tag of
             # any kind (#343). Implicitly open a paragraph so it isn't
             # silently dropped the way inline-only content
             # (e.g. "<span>no blocks</span>") intentionally is.
-            if self._p_split_pending:
+            if self._p_splits_open:
                 # The text after a container that closed a <p> is that
                 # paragraph's continuation (#1551 review), not bare text: it
                 # opens a real anonymous block — whose source line breaks

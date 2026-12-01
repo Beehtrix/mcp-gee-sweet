@@ -1836,6 +1836,136 @@ class TestContainerInOpenBlockBreaksItsText:
         assert big < small * 20
 
 
+class TestContainerInBlockRegressions:
+    """#1699: inputs PR #1587 broke, each of which develop parsed with every piece of
+    text kept, in its own item, before it."""
+
+    def test_a_same_tag_p_in_the_container_keeps_the_text_after_it(self):
+        # The inner <p> stays local to the container's stretch, so its </p> does
+        # too: the outer <p>'s block used to read it as its own end tag, close,
+        # and drop "c".
+        nodes = html_to_ast("<p><div>a<p>b</p>c</div></p>")
+        assert [type(n) for n in nodes] == [Paragraph]
+        assert _node_text(nodes[0]) == "a\vb\vc"
+
+    def test_a_same_tag_heading_in_the_container_keeps_the_heading(self):
+        # "more" read as a plain paragraph once the inner </h2> closed the outer
+        # heading.
+        nodes = html_to_ast("<h2>Title<div><h2>Sub</h2></div>more</h2>")
+        assert [type(n) for n in nodes] == [Heading]
+        assert nodes[0].level == 2
+        assert _node_text(nodes[0]) == "Title\vSub\vmore"
+
+    def test_a_different_tag_block_in_the_container_still_stays_local(self):
+        # #1551's rule, unchanged: the end tag of a local block never closes the
+        # item it sits in.
+        nodes = html_to_ast("<ul><li>a<div><p>b</p></div>c</li></ul>")
+        assert [type(n) for n in nodes] == [BulletItem]
+        assert _node_text(nodes[0]) == "a\vb\vc"
+
+    def test_an_li_in_the_items_container_opens_the_next_item(self):
+        # A browser's <li> start tag closes the open item through a <div>, and the
+        # <div> with it, so the nested <li> is the next item and the stray </div>
+        # closes nothing: "c" is text in the list after item "b", as in
+        # `<ul><li>a</li><li>b</li>c</ul>`. #1587 joined "b" into the first item.
+        nodes = html_to_ast("<ul><li>a<div><li>b</li></div>c</li></ul>")
+        assert [type(n) for n in nodes] == [BulletItem, BulletItem, Paragraph]
+        assert [_node_text(n) for n in nodes] == ["a", "b", "c"]
+        reference = html_to_ast("<ul><li>a</li><li>b</li>c</ul>")
+        assert nodes[2].list_depth == reference[2].list_depth
+
+    def test_an_li_in_the_items_container_closes_the_container_too(self):
+        # PR #1715 QA round 1: with only the item closed, the container stayed
+        # open above the new item, and the text after its end tag resumed the
+        # first item's frame as a loose paragraph. A browser shows "cd" as item c.
+        nodes = html_to_ast("<ol><li>a<div>b<li>c</div>d</li></ol>")
+        assert [type(n) for n in nodes] == [BulletItem, BulletItem]
+        assert [_node_text(n) for n in nodes] == ["a\vb", "cd"]
+        nodes = html_to_ast("<ul><li>a<section>b<li>c</section>d</li><li>e</li></ul>")
+        assert [type(n) for n in nodes] == [BulletItem, BulletItem, BulletItem]
+        assert [_node_text(n) for n in nodes] == ["a\vb", "cd", "e"]
+
+    def test_a_local_p_inside_a_kept_open_p_never_takes_the_split(self):
+        # PR #1715 QA round 1: the split mark went to the innermost open <p>, a
+        # local one inside the kept-open outer <p>'s container. Its end tag never
+        # uncounted it, so the split state stayed on for the rest of the input
+        # (inline-only "yy" and "zz" became paragraphs), and the outer <p>'s
+        # </p> missed the split path. The outer <p>, kept open, takes every later
+        # container's text, as #1587 keeps it.
+        nodes = html_to_ast(
+            "<p><div>a<p>b<div>c</div>d</div>e</p><p>x</p><span>yy</span><h2>h</h2><b>zz</b>"
+        )
+        assert [type(n) for n in nodes] == [Paragraph, Paragraph, Heading]
+        assert [_node_text(n) for n in nodes] == ["a\vb\vc\vd\ve", "x", "h"]
+
+    def test_an_unclosed_div_doesnt_join_two_items(self):
+        nodes = html_to_ast("<ul><li>a<div>desc<li>b</ul>")
+        assert [type(n) for n in nodes] == [BulletItem, BulletItem]
+        assert [_node_text(n) for n in nodes] == ["a\vdesc", "b"]
+
+    def test_nested_split_ps_keep_the_outer_continuation(self):
+        # The inner split <p>'s </p> cleared the one split flag while the outer
+        # <p> was still split, so "g", its continuation, was dropped.
+        nodes = html_to_ast("<p><b>a<div>b<p>c<div>d</div>e</p>f</div>g</b></p>")
+        assert [_node_text(n) for n in nodes] == ["a", "b", "c", "d", "e", "f", "g"]
+        assert all(type(n) is Paragraph for n in nodes)
+
+    def test_a_p_in_a_split_ps_container_leaves_the_items_frame_alone(self):
+        # The inner <p> opened with no block open, so it pushed no frame, and its
+        # </p> resumed the frame the split <p> pushed when it interrupted the
+        # item: "y" fell out of the item.
+        nodes = html_to_ast("<ul><li>x<p>a<div><p>b</p></div></p>y</li></ul>")
+        assert [type(n).__name__ for n in nodes] == ["BulletItem"] + ["Paragraph"] * 3
+        assert [_node_text(n) for n in nodes] == ["x", "a", "b", "y"]
+        assert [tuple(n.list_path) for n in nodes] == [(1,)] * 4
+        assert [n.list_depth for n in nodes[1:]] == [0, 0, 0]
+
+    def test_an_inner_split_p_with_its_end_tag_omitted_leaves_the_outer_split(self):
+        # The inner split <p> has no </p>: its container's end tag closes it, and
+        # that cleared the one split flag the outer <p> still needed, so the outer
+        # continuation after the container ("f", "fg") was dropped. Each split <p>
+        # is uncounted when it pops, whichever end tag pops it.
+        nodes = html_to_ast("<p><b>a<div>b<p>c<div>d</div>e</div>f</b></p>")
+        assert [_node_text(n) for n in nodes] == ["a", "b", "c", "d", "e", "f"]
+        nodes = html_to_ast("<p><b>a<section>b<p>c<div>d</div>e</section>f<i>g</i></b></p>")
+        assert [_node_text(n) for n in nodes] == ["a", "b", "c", "d", "e", "fg"]
+        nodes = html_to_ast("<p>a<div>b<p>c<div>d</div>e</div><i>f</i></p>")
+        assert [_node_text(n) for n in nodes] == ["a", "b", "c", "d", "e", "f"]
+
+    def test_an_outer_split_p_with_its_end_tag_omitted_keeps_what_follows(self):
+        # With no </p> the split <p> stays open to the end, as an unclosed <p>
+        # always held the rest of the document: the text after a block that
+        # interrupted its continuation is kept, inline-wrapped or not.
+        nodes = html_to_ast("<p>a<div>b</div>c<h2>T</h2><span>z</span>")
+        assert [type(n) for n in nodes] == [Paragraph, Paragraph, Paragraph, Heading, Paragraph]
+        assert [_node_text(n) for n in nodes] == ["a", "b", "c", "T", "z"]
+        nodes = html_to_ast("<p>a<div>b</div>c<h2>T</h2>d</p>e")
+        assert [_node_text(n) for n in nodes] == ["a", "b", "c", "T", "d", "e"]
+
+    def test_a_block_inside_the_splitting_container_keeps_the_p_open(self):
+        # The container that split the <p> is still open, so a <p> inside it opens
+        # there and the split <p> waits for its own end tag.
+        nodes = html_to_ast("<p>a<div>b<p>c</p>d</div>e</p>f")
+        assert [_node_text(n) for n in nodes] == ["a", "b", "c", "d", "e", "f"]
+
+    def test_a_base_marker_with_only_a_line_break_after_it_is_text(self):
+        # "[x]" plus its line break reads as the marker only when the item's text
+        # follows it; alone it's the literal text, not an empty checked item.
+        for html in ("<li>[x]\n</li>", "<li>[ ]\n</li>", "<li>[x]\n<br></li>"):
+            node = html_to_ast(html)[0]
+            assert node.checked is None, html
+            assert _node_text(node).startswith(html[4:7]), html
+
+    def test_a_base_marker_with_text_after_its_line_break_is_still_a_marker(self):
+        # #1587's spelling, unchanged, including text that arrives in a later run.
+        node = html_to_ast("<li>[x]\n<b>task</b></li>")[0]
+        assert node.checked is True
+        assert _node_text(node) == "task"
+        node = html_to_ast("<li>[ ]\ntask</li>")[0]
+        assert node.checked is False
+        assert _node_text(node) == "task"
+
+
 class TestMdToHtml:
     async def test_heading_converts(self):
         html = _md_to_html("# Title")
