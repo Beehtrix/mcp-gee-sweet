@@ -1036,8 +1036,11 @@ def register(tool):
                 size — before ever calling the Docs API. Set True to instead resize
                 it and embed the resized copy: the original Drive file is left
                 untouched, a new file named "<original name> (resized)" is created
-                alongside it, shared the same temporary way, and its own fileId is
-                returned as resized_file_id. Ignored when uri is used instead of
+                alongside it (in the default folder when the original's folder
+                isn't visible), shared the same temporary way, and its own fileId
+                is returned as resized_file_id. A service identity has no My Drive
+                storage, so for one the folder the copy lands in must be on a
+                Shared Drive. Ignored when uri is used instead of
                 drive_file_id — there's no local copy of a bare uri to resize; an
                 oversized uri source instead fails with a rewritten error explaining
                 the likely cause, since pre-validating or re-hosting arbitrary
@@ -1136,7 +1139,8 @@ def register(tool):
                 local_path: absolute path to the local image file.
                 width, height (float, optional): image size in points.
             folder_id: Drive folder to upload images into. Defaults to the server's
-                configured default folder.
+                configured default folder. A service identity has no My Drive
+                storage, so for one this folder must be on a Shared Drive.
             revoke_sharing: Whether each image's temporary anyone:reader share is
                 revoked again after it's embedded (default True). Set False to leave
                 images shared instead — keeping each one link-readable afterwards. A
