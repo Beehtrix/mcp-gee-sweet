@@ -1883,7 +1883,7 @@
 </tr>
 </tbody>
 </table>
-<p><code>create_spreadsheet</code> cannot create files in a personal Drive when using service account auth — use OAuth or a Shared Drive.</p>
+<p>A service identity (a service account, or ADC that resolves to one) has no My Drive storage, so <code>create_spreadsheet</code> and <code>import_csv_to_sheet</code> can create a spreadsheet for it only in a Shared Drive. A user identity can use My Drive or a Shared Drive.</p>
 <h2 id="drive-files">Drive — files<a class="headerlink" href="#drive-files" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2398,7 +2398,7 @@
 </tr>
 <tr>
 <td><code>create_named_range</code></td>
-<td>Create a named range over a span of content in a Google Doc, or over the single character at start_index as a named anchor point (a bookmark).</td>
+<td>Create a named range over a span of content in a Google Doc, or over the single character at start_index as a named anchor point.</td>
 <td><code>doc_id</code>, <code>name</code>, <code>start_index</code>, <code>end_index?</code></td>
 <td><code>docs</code></td>
 </tr>
@@ -2651,7 +2651,7 @@
 <tbody>
 <tr>
 <td><code>get_cache_ttl</code></td>
-<td>Read the cache TTL currently in effect for this running process.</td>
+<td>Read the cache TTL currently in effect for the calling client.</td>
 <td>—</td>
 <td><code>cache</code></td>
 </tr>

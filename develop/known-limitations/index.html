@@ -1690,7 +1690,7 @@ creates a one-character named range. It doesn't appear under Insert &gt; Link &g
 bookmarks, and tabs", and no link can point to it.</p>
 <p><strong>Why:</strong> The Docs API has no request that creates a bookmark; only the Docs UI can.</p>
 <p><strong>Workaround:</strong> Link to a heading instead: every heading has a <code>headingId</code> (<code>get_doc_structure</code>)
-that a link can target. Tracked in #1076.</p>
+that a link can target. <code>create_named_range</code>'s description says so first (#1076).</p>
 <hr />
 <h3 id="no-first-page-only-header-or-footer">No first-page-only header or footer<a class="headerlink" href="#no-first-page-only-header-or-footer" title="Permanent link">&para;</a></h3>
 <p><strong>What:</strong> <code>create_header_or_footer</code> creates a doc's default header or footer, shown on every
@@ -1798,17 +1798,35 @@ source Doc's audience.
 Related: docs/design/doc-revision-export.md.</p>
 <hr />
 <h2 id="google-drive">Google Drive<a class="headerlink" href="#google-drive" title="Permanent link">&para;</a></h2>
-<h3 id="service-account-cannot-create-files-in-personal-drive">Service account cannot create files in personal Drive<a class="headerlink" href="#service-account-cannot-create-files-in-personal-drive" title="Permanent link">&para;</a></h3>
-<p><strong>What:</strong> When authenticated as a service account (<code>AUTH_METHOD=service_account</code>), tools that
-create new files (<code>create_doc</code>, <code>create_doc_from_file</code>, <code>create_spreadsheet</code>) will fail with a
-permission error if the target folder is in a personal Google Drive.</p>
-<p><strong>Why:</strong> Service accounts have their own Drive storage quota separate from any user's personal
-Drive. They can only create files in shared drives or in folders explicitly shared with the
-service account.</p>
-<p><strong>Workaround:</strong> Manually create the file in Drive and share it with the service account, then
-use <code>write_doc_content</code> or <code>update_cells</code> to populate it. Alternatively, use OAuth authentication
-(<code>AUTH_METHOD=oauth</code>) which authenticates as the user and has full personal Drive access.
-Related: project memory <code>service_account_limit</code>.</p>
+<h3 id="a-service-identity-can-create-files-only-in-a-shared-drive">A service identity can create files only in a Shared Drive<a class="headerlink" href="#a-service-identity-can-create-files-only-in-a-shared-drive" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> A service identity (a service account, or ADC that resolves to one) can't create a
+file in My Drive, including a My Drive folder someone has shared with it. A tool that creates a
+Drive file there gets a storage-quota error:</p>
+<ul>
+<li><code>create_doc</code>, <code>create_doc_from_file</code>, <code>create_spreadsheet</code>, <code>import_csv_to_sheet</code>,
+  <code>upload_file</code>, <code>upload_local_file</code>, <code>upload_local_folder</code>, and <code>sync_folder</code> when it uploads.</li>
+<li><code>copy_file</code>: with no <code>folder_id</code>, the copy goes in the original's folder when this account can
+  see it, else in its My Drive root.</li>
+<li>The local images a Docs edit uploads (<code>create_doc</code>, <code>create_doc_from_file</code>,
+  <code>write_doc_content</code>, <code>update_doc_from_file</code>, <code>insert_local_images</code>): to <code>folder_id</code>, else the
+  default folder, else the doc's own folder.</li>
+<li>The <code>(resized)</code> copy <code>auto_downscale</code> makes of a Drive image: next to the original, or, when
+  the original's folder isn't visible, where the edit's local images go (<code>insert_inline_image</code>:
+  the default folder).</li>
+<li>The backup copy <code>write_doc_content</code> and <code>update_doc_from_file</code> make next to the doc. A quota
+  failure there doesn't stop the edit: the content is replaced without a backup, and the result
+  says why.</li>
+<li>The temporary Doc <code>export_revision</code> creates to read a Doc's revision, in the default folder.</li>
+</ul>
+<p><strong>Why:</strong> A file belongs to the identity that creates it and counts against that identity's
+storage, and a service account has no My Drive storage. Sharing a My Drive folder with it gives
+it access, not storage. A Shared Drive's files belong to the drive, so a service identity that is
+a member who can add files (Contributor or higher) can create files there.</p>
+<p><strong>Workaround:</strong> Pass a Shared Drive folder as the tool's <code>folder_id</code>, or set <code>DRIVE_FOLDER_ID</code> to
+one so it becomes the default. Or create the file in Drive yourself, share it with the service
+account, and fill it with <code>write_doc_content</code> or <code>update_cells</code>. Or authenticate as a user (OAuth,
+or ADC with user credentials), which can use My Drive or a Shared Drive. <code>server://auth-status</code>
+shows the current auth method.</p>
 <h3 id="converting-md-on-upload-uses-drives-markdown-import-which-renders-differently">Converting <code>.md</code> on upload uses Drive's Markdown import, which renders differently<a class="headerlink" href="#converting-md-on-upload-uses-drives-markdown-import-which-renders-differently" title="Permanent link">&para;</a></h3>
 <p><strong>What:</strong> <code>upload_local_file(convert=True)</code>, <code>upload_local_folder(convert=True)</code>, and
 <code>sync_folder(convert_markdown=True)</code> hand a <code>.md</code> file to Drive's own Markdown importer. The
