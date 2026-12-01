@@ -429,6 +429,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../sync-folder/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sync_folder
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../client-setup/" class="md-nav__link">
         
   
@@ -2115,6 +2143,17 @@
     <span class="md-ellipsis">
       
         TC-I72: ENABLED_TOOLS=sheets can create, find, import and share a spreadsheet, and drive keeps those tools (issue #1511)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tc-i73-every-tool-description-fits-claude-codes-4096-character-cut-and-every-read-prefixed-tool-is-read-only-issue-1358" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TC-I73: every tool description fits Claude Code's 4,096-character cut, and every read-prefixed tool is read-only (issue #1358)
       
     </span>
   </a>
@@ -3998,6 +4037,21 @@ All six steps met their checks, with <code>DEBUG_LEVEL</code> and <code>LOG_FILE
 <p><strong>Cleanup:</strong> <code>delete_file</code> both spreadsheets created in step 2 (on an <code>ENABLED_TOOLS=all</code> server, or the slot's own MCP server). Delete <code>&lt;scratch&gt;</code>.</p>
 <p><strong>Result (2026-11-15) ✅ PASS — PR #1523 round 1 (Sky), steps 1–4, fresh stdio servers from <code>a972191</code> through an <code>mcp</code> SDK <code>ClientSession</code>, OAuth (waterfall), <code>DEBUG_LEVEL</code>/<code>LOG_FILE</code> set empty, QA folder on the Shared Drive</strong> — 1: 41 tools, all five spreadsheet tools plus <code>get_sheet_data</code> and <code>update_cells</code> listed, no <code>list_files</code>, <code>share_file</code>, <code>upload_local_file</code>, Docs, Gmail or Calendar tool; <code>instructions</code> <code>Tools: this server loads 41 of 143 tools (the sheets tool group). ...</code>; stderr <code>Registered 41 of 143 tools from ENABLED_TOOLS=sheets. ...</code>, no <code>ignoring</code> line. 2: the create returned a spreadsheet ID, the search and the folder listing both included <code>zz-1511-sheets-group</code>, the import returned an ID with <code>rows_written: 2</code>, the share returned <code>{"successes": [], "failures": []}</code>, and <code>get_sheet_data(sheet="Sheet1")</code> returned <code>[["a","b"],["1","2"]]</code>; no call errored. 3: 38 tools, all five plus <code>list_files</code>. 4: 40 tools, <code>import_csv_to_sheet</code> not listed, no <code>not registering local-only tools</code> line. Step 2 first said <code>sheet=&lt;its sheet name&gt;</code>, which the import result does not carry; made prescriptive (<code>sheet_name="Sheet1"</code> / <code>sheet="Sheet1"</code>) this round. Cleanup: every <code>zz-1511</code> spreadsheet trashed (a script re-run left three extra copies, all trashed), scratch deleted.</p>
 <p><strong>Result (2026-11-16) ✅ PASS — PR #1523 round 2 (Sky), steps 1, 3 and 4 (the fix changed the <code>groups=</code> error text, docstrings, the generator and tests, not registration), fresh stdio servers from <code>d0a194b</code> through an <code>mcp</code> SDK <code>ClientSession</code>, <code>DEBUG_LEVEL</code>/<code>LOG_FILE</code> set empty</strong> — 1: 41 tools, <code>Registered 41 of 143 tools from ENABLED_TOOLS=sheets. ...</code>. 3: 38 tools. 4: 40 tools, no <code>not registering local-only tools</code> line. Step 2 not re-run: no tool body changed since round 1.</p>
+<hr />
+<h3 id="tc-i73-every-tool-description-fits-claude-codes-4096-character-cut-and-every-read-prefixed-tool-is-read-only-issue-1358">TC-I73: every tool description fits Claude Code's 4,096-character cut, and every read-prefixed tool is read-only (issue #1358)<a class="headerlink" href="#tc-i73-every-tool-description-fits-claude-codes-4096-character-cut-and-every-read-prefixed-tool-is-read-only-issue-1358" title="Permanent link">&para;</a></h3>
+<p><strong>Background:</strong> Claude Code truncates a tool description past 4,096 characters when it loads it up front, so the tail never reached the model. <code>sync_folder</code>'s was about 16,000, and <code>create_doc</code>, <code>create_paragraph_bullets</code>, <code>update_doc_from_file</code>, <code>insert_local_images</code> and <code>write_doc_content</code> were also over. The full <code>sync_folder</code> rules moved to <code>docs/sync-folder.md</code>. ChatGPT treats a tool without <code>readOnlyHint: true</code> as a write.</p>
+<p><strong>Setup</strong>
+- <code>DEBUG_LEVEL</code> and <code>LOG_FILE</code> set empty, since a slot's <code>.env</code> may set them. <code>LOCAL_FILE_ACCESS</code> unset (stdio defaults to <code>full</code>).
+- The TC-I71 <code>mcp</code> SDK <code>stdio_client</code> + <code>ClientSession</code> script, extended to print each tool's name, <code>len(description)</code> and <code>annotations.readOnlyHint</code>.</p>
+<p><strong>Action</strong>
+1. Start <code>uv run mcp-gee-sweet</code> through the SDK client with <code>ENABLED_TOOLS=all</code>. List the tools.
+2. On the slot's own MCP server: <code>get_doc_theme</code> and <code>get_doc_named_styles</code> from the client's tool list (no call needed).</p>
+<p><strong>Checks</strong>
+- 1: no tool's <code>description</code> is longer than 4,096 characters. <code>sync_folder</code>'s description ends its first section with <code>Full rules: https://khuisman.github.io/mcp-gee-sweet/latest/sync-folder/</code>, and <code>mkdocs.yml</code>'s <code>nav</code> lists <code>sync-folder.md</code>. Under a <code>dry_run</code>, the description says a refused name is an <code>unsafe_name</code> action, and <code>write_doc_content</code>/<code>update_doc_from_file</code> name <code>allow_no_backup</code> only for copy-blocking sharing settings and the item-creation limit. Every tool whose name starts with <code>get_</code>, <code>list_</code>, <code>search_</code> or <code>find_</code> has <code>readOnlyHint: true</code>
+- 2: both show <code>readOnlyHint: true</code></p>
+<p><strong>Cleanup:</strong> none.</p>
+<p><strong>Result (2026-12-01) ✅ PASS — PR #1709 round 1 (Kit), fresh stdio server from <code>e5c5291c</code> through an <code>mcp</code> SDK <code>ClientSession</code>, <code>ENABLED_TOOLS=all</code>, <code>DEBUG_LEVEL</code>/<code>LOG_FILE</code> set empty, <code>LOCAL_FILE_ACCESS</code> unset</strong> — 1: 156 tools, none over 4,096 characters; longest <code>update_doc_from_file</code> 3,888, then <code>write_doc_content</code> 3,859, <code>sync_folder</code> 3,843, <code>insert_local_images</code> 3,829, <code>create_doc</code> 3,796. No <code>get_</code>/<code>list_</code>/<code>search_</code>/<code>find_</code> tool without <code>read_only_hint</code> true. <code>sync_folder</code>'s first section ends <code>Full\nrules: docs/sync-folder.md.</code> (a line break between the two words, before <code>Args:</code>), and <code>docs/sync-folder.md</code> exists. 2: Claude Code's own tool list (ToolSearch on <code>mcp-gee-sweet-kit</code> after the reconnect) shows descriptions but not annotations, so the hint was read from step 1's SDK <code>list_tools</code> instead, which serves the same code: <code>get_doc_theme</code> and <code>get_doc_named_styles</code> both <code>read_only_hint: True</code>. Step 1's script reads <code>annotations.read_only_hint</code> (the SDK's attribute name), not <code>readOnlyHint</code>, which raises <code>AttributeError</code>.</p>
+<p><strong>Result (2026-12-01) ✅ PASS — PR #1709 round 2 (Kit), fresh stdio server from <code>90d69053</code> through an <code>mcp</code> SDK <code>ClientSession</code>, <code>ENABLED_TOOLS=all</code>, <code>DEBUG_LEVEL</code>/<code>LOG_FILE</code> set empty, <code>LOCAL_FILE_ACCESS</code> unset</strong> — 1: 156 tools, none over 4,096 characters; longest <code>update_doc_from_file</code> 3,986, <code>write_doc_content</code> 3,957, <code>sync_folder</code> 3,922. No read-prefixed tool without <code>read_only_hint</code> true. <code>sync_folder</code>'s first section ends <code>(an 'unsafe_name' action under dry_run). Full rules:\nhttps://khuisman.github.io/mcp-gee-sweet/latest/sync-folder/</code>; <code>mkdocs.yml</code>'s <code>nav</code> lists <code>sync-folder.md</code>, and <code>mkdocs build</code> writes <code>sync-folder/index.html</code> with no warning naming it. Both write tools name <code>allow_no_backup</code> only for copy-blocking sharing settings and the item-creation limit, in a sentence of its own. 2: <code>get_doc_theme</code> and <code>get_doc_named_styles</code> <code>read_only_hint: True</code> (read through step 1's SDK <code>list_tools</code>, as in round 1). The <code>latest/sync-folder/</code> URL returns 404 until the next release's docs deploy moves <code>latest</code> (<code>docs.yml</code>); the same release ships this description.</p>
 
 
 
