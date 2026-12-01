@@ -1494,10 +1494,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#tc-w08-empty-ranges-dict" class="md-nav__link">
+  <a href="#tc-w08-empty-ranges-dict-returns-an-error-issue-32" class="md-nav__link">
     <span class="md-ellipsis">
       
-        TC-W08: Empty ranges dict
+        TC-W08: Empty ranges dict returns an error (issue #32)
       
     </span>
   </a>
@@ -2314,19 +2314,24 @@ B8=999, C8=888 in one batch; no same-sheet conflict</p>
 Run 2 (kai-oauth): every check matched; no classifier denials or timeouts.</p>
 <p><strong>Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard S4 on <code>jay</code></strong> — One call B8=999, C8=888 (totalUpdatedCells 2); re-read shows both, no conflict.</p>
 <hr />
-<h3 id="tc-w08-empty-ranges-dict">TC-W08: Empty ranges dict<a class="headerlink" href="#tc-w08-empty-ranges-dict" title="Permanent link">&para;</a></h3>
-<p><strong>Prompt</strong></p>
-<blockquote>
-<p>"Do a batch cell update on {SPREADSHEET_ID} with an empty set of ranges — no ranges to update"</p>
-</blockquote>
+<h3 id="tc-w08-empty-ranges-dict-returns-an-error-issue-32">TC-W08: Empty ranges dict returns an error (issue #32)<a class="headerlink" href="#tc-w08-empty-ranges-dict-returns-an-error-issue-32" title="Permanent link">&para;</a></h3>
+<p><strong>Background:</strong> Sheets answers a <code>values().batchUpdate()</code> with no cells as a success that wrote nothing, so an empty call used to read as a write. Decided 2026-10-18 (#32): return <code>{"error": ...}</code>. The results below dated before that fix checked the old no-op behavior.</p>
+<p><strong>Tool calls</strong>
+1. <code>get_sheet_data(spreadsheet_id={SPREADSHEET_ID}, sheet="Sales", range="A20:B20")</code> (baseline)
+2. <code>batch_update_cells(spreadsheet_id={SPREADSHEET_ID}, sheet="Sales", ranges={})</code>
+3. <code>batch_update_cells(spreadsheet_id={SPREADSHEET_ID}, sheet="Sales", ranges={"A20": [], "B20": [[]]})</code>
+4. <code>get_sheet_data(spreadsheet_id={SPREADSHEET_ID}, sheet="Sales", range="A20:B20")</code></p>
 <p><strong>Checks</strong>
-- Returns success or a clear no-op response — not a server error
-- 🔍 <strong>Product decision:</strong> should an empty ranges dict be an error or a no-op?</p>
+- Calls 2 and 3 each return exactly <code>{"error": "ranges holds no cells to write"}</code>, not a bare <code>{"spreadsheetId": ...}</code>
+- Call 4 returns the same values as call 1</p>
+<p><strong>Cleanup:</strong> none (no write occurred).</p>
 <p><strong>Result (2026-09-04) ✅ PASS</strong>
 Empty ranges {} → {"spreadsheetId":"..."} bare, no error, no values write (no-op)</p>
 <p><strong>Result (2026-10-17) ✅ PASS — v0.9.2 release pass</strong>
 Run 2 (kai-oauth): every check matched; no classifier denials or timeouts.</p>
-<p><strong>Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard S4 on <code>jay</code></strong> — <code>ranges={}</code> → <code>{"spreadsheetId": "..."}</code>, no error (no-op). Product decision: no-op, not error.</p>
+<p><strong>Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard S4 on <code>jay</code></strong> — <code>ranges={}</code> → <code>{"spreadsheetId": "..."}</code>, no error (no-op). Product decision: no-op, not error. <em>(Superseded: #32 decided on 2026-10-18 that empty input returns an error.)</em></p>
+<p><strong>Result (2026-12-01) ❌ FAIL — PR #1708 QA round 1 (Sky), head <code>d9851855</code>, mcp-gee-sweet-sky</strong> — Baseline <code>get_sheet_data(Sales, A20:D21)</code> → <code>values: []</code>. Call 1 (<code>ranges={}</code>) → <code>{"error": "ranges cannot be empty"}</code>. Call 2 (<code>{"A20": [], "B20": [[]]}</code>) → <code>{"error": "ranges cannot be empty"}</code>. Call 3: A20:B20 still empty, so nothing was written. Both refusals happen before any write, but call 2's message is wrong: that dict has two keys, so it isn't empty. Sent back on PR #1708 to reword the message. Probe beyond the checks: <code>{"D20": [], "D21": [["qa-probe"]]}</code> wrote D21 (<code>totalUpdatedCells: 1</code>). Sheets accepted the empty D20 ValueRange and listed it in <code>responses</code> with no counts. D21 was then cleared, and A20:D21 read back empty.</p>
+<p><strong>Result (2026-12-01) ✅ PASS — PR #1708 QA round 2 (Sky), head <code>33310b3a</code>, mcp-gee-sweet-sky</strong> — Call 1 (baseline) → <code>values: []</code>. Call 2 (<code>ranges={}</code>) → <code>{"error": "ranges holds no cells to write"}</code>. Call 3 (<code>{"A20": [], "B20": [[]]}</code>) → <code>{"error": "ranges holds no cells to write"}</code>. Call 4 → <code>values: []</code>, the same as call 1.</p>
 <hr />
 <h3 id="tc-w09-cache-invalidated-after-batch-write">TC-W09: Cache invalidated after batch write<a class="headerlink" href="#tc-w09-cache-invalidated-after-batch-write" title="Permanent link">&para;</a></h3>
 <p><strong>Prompt</strong></p>
