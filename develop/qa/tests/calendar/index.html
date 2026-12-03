@@ -2424,6 +2424,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#tc-cal86-text-that-parses-as-json-reaches-create_event-and-update_event-as-written-still-clears-1569-destructive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TC-CAL86: Text that parses as JSON reaches create_event and update_event as written; "" still clears (#1569) ⚠️ destructive
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4126,6 +4137,28 @@ Run 2 (kai-sa) on SA-owned scratch calendars (TEST_CALENDAR_ID returns 404 to th
 <p><strong>Cleanup:</strong> <code>update_calendar(calendar_id={CALENDAR_ID}, description={ORIGINAL_DESCRIPTION})</code>, or <code>description=""</code> if step 1 recorded <code>null</code>.</p>
 <p><strong>Result (2026-11-14) ✅ PASS — PR #1492 round 1 (Kit) @ 520a3830, OAuth on <code>mcp-gee-sweet-kit</code></strong> — step 1 printed <code>calendar cache marked dirty for {CALENDAR_ID} (write landed: no)</code>, <code>cancelled create_event while its write was in flight; the tool returned nothing</code>, then <code>(write landed: yes)</code> and <code>writes sent: 1; landed: 1</code>, all on the first run. Step 2: <code>list_events</code> returned <code>TC-1265 event</code> (all-day, 2030-01-01). Event deleted.</p>
 <p><strong>Result (2026-11-14) ✅ PASS — PR #1492 round 2 (Kit) @ 29d6297c, OAuth on <code>mcp-gee-sweet-kit</code>, the <code>update_calendar</code> version of this case</strong> — step 1: <code>description</code> = <code>QA fixture calendar for mcp-gee-sweet integration tests. Do not delete.</code> Step 2 printed <code>calendar cache: every calendar marked dirty (write landed: no)</code>, <code>cancelled update_calendar while its write was in flight; the tool returned nothing</code>, then <code>(write landed: yes)</code> and <code>writes sent: 1; landed: 1</code>, on the first run. Step 3: <code>description</code> = <code>TC-1265 description</code>. Cleanup restored the original description. Extra live probes on the same server: (a) <code>get_calendar("primary")</code>, then <code>update_calendar(calendar_id=&lt;primary address&gt;, description=…)</code>, then <code>get_calendar("primary")</code> showed the new description with no <code>refresh_cache</code>; (b) <code>update_calendar({CALENDAR_ID}, description=…, color_id="999")</code> returned the 400 <code>Invalid color.</code> error, and the next <code>get_calendar</code> showed the description that landed, not the cached one. Both descriptions restored.</p>
+<hr />
+<h3 id="tc-cal86-text-that-parses-as-json-reaches-create_event-and-update_event-as-written-still-clears-1569-destructive">TC-CAL86: Text that parses as JSON reaches <code>create_event</code> and <code>update_event</code> as written; <code>""</code> still clears (#1569) ⚠️ destructive<a class="headerlink" href="#tc-cal86-text-that-parses-as-json-reaches-create_event-and-update_event-as-written-still-clears-1569-destructive" title="Permanent link">&para;</a></h3>
+<p><strong>Background:</strong> mcp JSON-parsed every string argument whose parameter was typed <code>str | None</code> before validating it. A description such as <code>["agenda", "notes"]</code> was refused with <code>Input should be a valid string</code>, and the text <code>null</code> became None, so the event was created with no description and no error. Every such parameter is now <code>NullableText</code>, which mcp leaves alone. The calendar tools stand in for all of them: <code>tests/test_text_params.py</code> checks every registered one the same way. Pass each string argument below exactly as written, as a JSON string, not as an array, object or null.</p>
+<p><strong>Prompt</strong></p>
+<blockquote>
+<p>(none — the steps below are tool calls)</p>
+</blockquote>
+<p><strong>Steps</strong>
+1. <code>create_event(calendar_id={CALENDAR_ID}, summary="TC-CAL86 array", start="2030-02-01", end="2030-02-02", timezone="UTC", description="[\"agenda\", \"notes\"]", location="{\"room\": 4}")</code>. Record its <code>id</code> as <code>{EVENT_A}</code>
+2. <code>create_event(calendar_id={CALENDAR_ID}, summary="TC-CAL86 null", start="2030-02-01", end="2030-02-02", timezone="UTC", description="null")</code>. Record its <code>id</code> as <code>{EVENT_B}</code>
+3. <code>get_event(calendar_id={CALENDAR_ID}, event_id={EVENT_A})</code> and <code>get_event(calendar_id={CALENDAR_ID}, event_id={EVENT_B})</code>
+4. <code>update_event(calendar_id={CALENDAR_ID}, event_id={EVENT_A}, summary="null")</code>, then <code>get_event(calendar_id={CALENDAR_ID}, event_id={EVENT_A})</code>
+5. <code>update_event(calendar_id={CALENDAR_ID}, event_id={EVENT_B}, description="")</code>, then <code>get_event(calendar_id={CALENDAR_ID}, event_id={EVENT_B})</code></p>
+<p><strong>Checks</strong>
+- Steps 1 and 2 succeed. Before #1569, step 1 failed validation with <code>Input should be a valid string</code>
+- Step 3: <code>{EVENT_A}</code> has <code>description</code> <code>["agenda", "notes"]</code> and <code>location</code> <code>{"room": 4}</code>; <code>{EVENT_B}</code> has <code>description</code> <code>null</code> (the four-letter text, not a missing field). Before #1569, <code>{EVENT_B}</code> had no description
+- Step 4: <code>summary</code> is <code>null</code> (the text), and the description and location are unchanged from step 3
+- Step 5: the description is gone (empty or absent): <code>""</code> is still a value that clears it, not "not given"</p>
+<p><strong>Cleanup:</strong> <code>delete_event(calendar_id={CALENDAR_ID}, event_id={EVENT_A})</code> and <code>delete_event(calendar_id={CALENDAR_ID}, event_id={EVENT_B})</code>.</p>
+<p><strong>Client note:</strong> Claude Code sends the text <code>null</code> as a JSON null to any parameter whose schema allows null, before the server sees it (observed 2026-12-03: <code>create_event(summary="null")</code>, a string-only parameter, kept the text, while <code>description="null"</code> and <code>update_event(summary="null")</code> arrived as None). Through such a client, steps 2 and 4 can't reach the server as written. Verify them on the server's own argument path instead, in a fresh interpreter: <code>t = mcp._tool_manager.get_tool("update_event")</code>, then <code>t.fn_metadata.arg_model.model_validate(t.fn_metadata.pre_parse_json({"calendar_id": "c", "event_id": "e", "summary": "null", "description": "null"}))</code> must give <code>summary == description == "null"</code>. Before step 5, set <code>{EVENT_B}</code>'s description with <code>update_event(..., description="to be cleared")</code>, since step 2 left it with none.</p>
+<p><strong>Result (2026-12-03) ⚠️ PARTIAL — PR #1733 round 1 (Sky) @ 927e34d5, OAuth on <code>mcp-gee-sweet-sky</code></strong> — step 1 succeeded, and step 3 showed <code>{EVENT_A}</code> with <code>description</code> <code>["agenda", "notes"]</code> and <code>location</code> <code>{"room": 4}</code>. Steps 2 and 4 ran but didn't reach the server as text: Claude Code sent <code>null</code> as a JSON null (Client note), so <code>{EVENT_B}</code> had no description and step 4 left the summary unchanged. Verified on the server's argument path instead: <code>pre_parse_json</code> + <code>model_validate</code> gave <code>'null'</code> for both <code>summary</code> and <code>description</code>, and a JSON null gave None. Step 5: after <code>description="to be cleared"</code>, <code>description=""</code> left <code>{EVENT_B}</code> with no description. Extra: <code>create_event(summary="null")</code> stored the text <code>null</code>, and <code>copy_sheet</code> on a tab named <code>[2024]</code> worked through both the new names (<code>spreadsheet_id</code>/<code>sheet</code>/<code>new_name</code>) and the deprecated <code>src_spreadsheet</code>/<code>src_sheet</code>/<code>dst_sheet</code> (the <code>renamed_params</code> path). All events and tabs deleted.</p>
+<p><strong>Result (2026-12-03) ✅ PASS — PR #1733 round 2 (Sky) @ 93e0e8e8, OAuth on <code>mcp-gee-sweet-sky</code></strong> — steps 1, 3 and 5 live: <code>{EVENT_A}</code> kept <code>description</code> <code>["agenda", "notes"]</code> and <code>location</code> <code>{"room": 4}</code>, and <code>description=""</code> cleared <code>{EVENT_B}</code>'s <code>to be cleared</code>. Steps 2 and 4 by the Client note's argument-path check: <code>update_event</code>'s model gave <code>summary</code> <code>'null'</code> and <code>description</code> <code>'[1, 2]'</code>. Round 1's send-backs, checked through each registered tool's <code>pre_parse_json</code> + <code>model_validate</code>: the text <code>null</code> in <code>get_sheet_data(local_path=)</code>, <code>create_doc(folder_id=)</code> and <code>list_events(time_min=)</code> is now None (<code>NullableRef</code>), while <code>copy_sheet(spreadsheet_id="null")</code>, a renamed required parameter, keeps it as text. Live <code>list_events</code> with a real <code>time_min</code>/<code>time_max</code> returned the fixture event, and <code>copy_sheet</code> on a tab named <code>[2024]</code> worked through both the new and the deprecated names. All events and tabs deleted.</p>
 
 
 
