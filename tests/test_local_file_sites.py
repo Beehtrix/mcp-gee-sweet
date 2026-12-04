@@ -6,6 +6,7 @@ The policy itself is tested in test_local_files.py."""
 import base64
 import inspect
 import json
+import os
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -19,7 +20,7 @@ from mcp_gee_sweet.tools.drive import files as files_module
 from mcp_gee_sweet.tools.drive.transfer import _upload_local_file
 
 from .drive.test_transfer import _drive_file, _drive_folder, _FakeDriveFS, _transfer_tools
-from .fakes import all_tool_functions, use_local_file_policy
+from .fakes import all_tool_functions, needs_symlinks, posix_dotdot, use_local_file_policy
 
 _OFF = "local file access is disabled on this server (LOCAL_FILE_ACCESS=off)"
 # The policy the process resolved at import (conftest pins LOCAL_FILE_ACCESS=full),
@@ -94,6 +95,7 @@ class TestUploads:
             )
         svc.files.assert_not_called()
 
+    @needs_symlinks
     async def test_upload_local_folder_symlink_escaping_root_lands_in_failed(self, root, tmp_path):
         (root / "ok.txt").write_text("fine")
         (root / "escape.txt").symlink_to(tmp_path / "outside.txt")
@@ -146,6 +148,7 @@ class TestDownloads:
         assert not (tmp_path / "elsewhere").exists()
         svc.files.assert_not_called()
 
+    @needs_symlinks
     async def test_download_folder_symlink_in_destination_lands_in_failed(self, root, tmp_path):
         (root / "Escape.pdf").symlink_to(tmp_path / "outside.txt")
         svc = MagicMock()
@@ -170,6 +173,8 @@ class TestDownloads:
         assert (tmp_path / "outside.txt").read_text() == "secret"
 
 
+@needs_symlinks
+@posix_dotdot
 class TestSymlinkDotDotWalk:
     """PR #1039 QA round 2, Sky's live repro: a walk rooted at `<symlink>/..` must
     check the directory the kernel actually writes into."""
@@ -245,6 +250,7 @@ class TestSyncFolder:
             )
         assert fs.list_calls == []
 
+    @needs_symlinks
     @pytest.mark.parametrize("dry_run", [False, True])
     async def test_symlink_escaping_root_is_reported_not_uploaded(self, root, tmp_path, dry_run):
         (root / "ok.txt").write_text("fine")
@@ -270,6 +276,7 @@ class TestSyncFolder:
             assert [f["name"] for f in result["failed"]] == ["escape.txt"]
             assert [b["name"] for b in fs.created_files] == ["ok.txt"]
 
+    @needs_symlinks
     async def test_download_never_writes_through_an_escaping_symlink(self, root, tmp_path):
         (root / "a.pdf").symlink_to(tmp_path / "outside.txt")
         fs = _FakeDriveFS(
@@ -315,6 +322,7 @@ class TestSyncFolder:
         assert "own credential" in result["failed"][0]["error"]
         assert not (_isolated_deny_list / "token.json").exists()
 
+    @needs_symlinks
     async def test_local_only_refused_file_is_a_plain_skip_for_download(self, root, tmp_path):
         # Never touched by a download-only sync, so not reported as a failure.
         (root / "escape.txt").symlink_to(tmp_path / "outside.txt")
@@ -327,6 +335,7 @@ class TestSyncFolder:
         assert result["failed"] == []
         assert result["skipped"] == ["escape.txt"]
 
+    @needs_symlinks
     @pytest.mark.parametrize("dry_run", [False, True])
     async def test_recursion_never_descends_through_an_escaping_symlink(
         self, root, tmp_path, dry_run
@@ -366,6 +375,7 @@ class TestCappedResultWrites:
             )
         assert _tree(tmp_path) == ["secrets"]
 
+    @needs_symlinks
     async def test_joined_default_filename_is_checked(self, root, tmp_path):
         # A directory inside the root, but the joined file is a symlink leading out.
         (root / "x.json").symlink_to(tmp_path / "outside.txt")
@@ -418,6 +428,7 @@ class TestOtherReaders:
         )
         assert "outside this server's LOCAL_FILE_ROOTS" in result["error"]
 
+    @needs_symlinks
     def test_doc_source_file_symlink_keeps_its_own_suffix(self, root, tmp_path):
         (root / "notes.txt").write_text("# hi")
         (root / "notes.md").symlink_to(root / "notes.txt")
@@ -603,34 +614,48 @@ async def test_optional_local_path_refused_before_any_api_call(off, tmp_path, na
 
 class TestMalformedPathFailsOneItem:
     """QA round 1, finding 1: a NUL byte in a path fails that item, as a missing
-    file did before #796, instead of raising out of the whole call."""
+    file did before #796, instead of raising out of the whole call. PR #1739 QA
+    round 1: so does a lone surrogate, which POSIX can't encode."""
 
-    _NUL = "/tmp/a\x00b"
+    @pytest.fixture(
+        params=[
+            "/tmp/a\x00b",
+            pytest.param(
+                "/tmp/a\ud800b",
+                marks=pytest.mark.skipif(
+                    os.name == "nt", reason="a lone surrogate is a legal Windows filename"
+                ),
+            ),
+        ],
+        ids=["nul", "lone-surrogate"],
+    )
+    def bad(self, request):
+        return request.param
 
-    async def test_markdown_image(self, monkeypatch):
+    async def test_markdown_image(self, monkeypatch, bad):
         use_local_file_policy(monkeypatch, LOCAL_FILE_ACCESS="full")
-        result = await content._resolve_image_source(MagicMock(), self._NUL + ".png", "folder")
+        result = await content._resolve_image_source(MagicMock(), bad + ".png", "folder")
         assert "isn't a usable local path" in result["error"]
 
-    def test_doc_source_file(self, monkeypatch):
+    def test_doc_source_file(self, monkeypatch, bad):
         use_local_file_policy(monkeypatch, LOCAL_FILE_ACCESS="full")
-        result = content._read_doc_source_file(self._NUL + ".md", None, format_overridable=False)
+        result = content._read_doc_source_file(bad + ".md", None, format_overridable=False)
         assert "isn't a usable local path" in result["error"]
 
-    async def test_import_csv(self, monkeypatch):
+    async def test_import_csv(self, monkeypatch, bad):
         use_local_file_policy(monkeypatch, LOCAL_FILE_ACCESS="full")
         tools = all_tool_functions()
         result = await tools["import_csv_to_sheet"](
-            local_path=self._NUL + ".csv", title="t", ctx=_ctx(MagicMock())
+            local_path=bad + ".csv", title="t", ctx=_ctx(MagicMock())
         )
         assert "isn't a usable local path" in result["error"]
 
-    async def test_upload_local_folder_entry(self, monkeypatch):
+    async def test_upload_local_folder_entry(self, monkeypatch, bad):
         # _upload_local_file raises it as the LocalFileAccessError the folder loop
         # records per file.
         use_local_file_policy(monkeypatch, LOCAL_FILE_ACCESS="full")
         with pytest.raises(LocalFileAccessError):
-            await _upload_local_file(MagicMock(), self._NUL, "parent")
+            await _upload_local_file(MagicMock(), bad, "parent")
 
 
 class TestSyncVerbFollowsTheOperation:

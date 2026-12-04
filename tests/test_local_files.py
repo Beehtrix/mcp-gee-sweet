@@ -1,5 +1,6 @@
 """Tests for local_files.py, the local-file access policy (#796)."""
 
+import contextlib
 import dataclasses
 import logging
 import os
@@ -9,7 +10,7 @@ import pytest
 from mcp_gee_sweet import auth, cache, local_files
 from mcp_gee_sweet.local_files import LocalFileAccess, LocalFileAccessError
 
-from .fakes import use_local_file_policy
+from .fakes import needs_symlinks, posix_dotdot, use_local_file_policy
 
 
 @pytest.fixture(autouse=True)
@@ -152,6 +153,27 @@ class TestMalformedPath:
         with pytest.raises(LocalFileAccessError, match="isn't a usable local path"):
             local_files.check_read("/tmp/a\x00b.txt")
 
+    def test_nul_byte_refused_where_realpath_accepts_it(self, monkeypatch):
+        # #1735: Windows' realpath returns a NUL path as-is, and the deny-list
+        # stat raised a plain ValueError instead.
+        use_local_file_policy(monkeypatch, LOCAL_FILE_ACCESS="full")
+        monkeypatch.setattr(local_files.os.path, "realpath", lambda p, *a, **k: p)
+        with pytest.raises(LocalFileAccessError, match="isn't a usable local path"):
+            local_files.check_read("/tmp/a\x00b.txt")
+
+    @pytest.mark.skipif(os.name == "nt", reason="a lone surrogate is a legal Windows filename")
+    @pytest.mark.parametrize("batched", [False, True])
+    def test_lone_surrogate_is_a_policy_refusal(self, monkeypatch, tmp_path, batched):
+        # PR #1739 QA round 1: a name POSIX can't encode raised a bare
+        # UnicodeEncodeError. Under many_checks only the parent is resolved, so
+        # the name itself isn't encoded until the deny-list stat.
+        use_local_file_policy(monkeypatch, LOCAL_FILE_ACCESS="full")
+        with contextlib.ExitStack() as stack:
+            if batched:
+                stack.enter_context(local_files.many_checks())
+            with pytest.raises(LocalFileAccessError, match="isn't a usable local path"):
+                local_files.check_read(tmp_path / "a\ud800b.txt")
+
 
 class TestManyChecks:
     """QA round 1, finding 6: a walk stats the deny-list once, not per entry."""
@@ -173,6 +195,7 @@ class TestManyChecks:
                 local_files.check_read(tmp_path / f"f{i}.txt")
         assert len(stat_calls) == len(entries)
 
+    @needs_symlinks
     def test_parent_cache_never_hides_a_symlink(self, monkeypatch, tmp_path):
         root = tmp_path / "root"
         (root / "sub").mkdir(parents=True)
@@ -193,6 +216,8 @@ class TestManyChecks:
                 root.resolve() / "a.txt"
             )
 
+    @needs_symlinks
+    @posix_dotdot
     def test_symlink_dotdot_resolves_as_the_kernel_does(self, monkeypatch, tmp_path):
         # PR #1039 QA round 2: `link/..` is the parent of link's target, not the
         # directory holding link. abspath's lexical collapse let a deny-listed file
@@ -213,6 +238,7 @@ class TestManyChecks:
                 denied.resolve() / "new.txt"
             )
 
+    @needs_symlinks
     @pytest.mark.parametrize(
         "spelling",
         [
@@ -319,6 +345,7 @@ class TestRootsMode:
         with pytest.raises(LocalFileAccessError):
             local_files.check_read(sibling / "a.txt")
 
+    @needs_symlinks
     def test_symlink_inside_root_pointing_outside_refused(self, root, tmp_path):
         target = tmp_path / "outside.txt"
         target.write_text("secret")
@@ -326,6 +353,7 @@ class TestRootsMode:
         with pytest.raises(LocalFileAccessError, match="outside this server's LOCAL_FILE_ROOTS"):
             local_files.check_read(root / "link.txt")
 
+    @needs_symlinks
     def test_symlinked_dir_inside_root_pointing_outside_refused(self, root, tmp_path):
         outside = tmp_path / "outside"
         outside.mkdir()
@@ -333,6 +361,7 @@ class TestRootsMode:
         with pytest.raises(LocalFileAccessError):
             local_files.check_write(root / "escape" / "new.txt")
 
+    @needs_symlinks
     def test_symlink_outside_pointing_inside_allowed(self, root, tmp_path):
         (root / "a.txt").write_text("x")
         (tmp_path / "link.txt").symlink_to(root / "a.txt")
@@ -374,6 +403,7 @@ class TestDenyList:
         os.link(token, link)
         self._refused(link)
 
+    @needs_symlinks
     def test_symlink_to_token_refused(self, _isolated_deny_list, tmp_path):
         token = _isolated_deny_list / "token.json"
         token.write_text("{}")
@@ -401,6 +431,9 @@ class TestDenyList:
         other.write_text("mine")
         assert local_files.check_read(other) == other.resolve()
 
+    @pytest.mark.skipif(
+        os.name == "nt", reason="normcase lowercases on Windows, so the emulation can't hold"
+    )
     def test_existing_target_isnt_casefold_matched(self, monkeypatch, tmp_path):
         # The same rule emulated on any filesystem: the entry doesn't exist (a
         # case-sensitive filesystem's distinct name), the target does.
@@ -444,8 +477,16 @@ class TestDenyList:
 
     def test_default_adc_path(self, monkeypatch, tmp_path):
         monkeypatch.setenv("HOME", str(tmp_path))
-        use_local_file_policy(monkeypatch, LOCAL_FILE_ACCESS="full")
-        self._refused(tmp_path / ".config" / "gcloud" / "application_default_credentials.json")
+        if os.name == "nt":
+            # gcloud keeps it under %APPDATA% on Windows. The policy reads the env
+            # it's given, so APPDATA goes there, not into os.environ.
+            env = {"APPDATA": str(tmp_path / "AppData")}
+            adc = tmp_path / "AppData" / "gcloud" / "application_default_credentials.json"
+        else:
+            env = {}
+            adc = tmp_path / ".config" / "gcloud" / "application_default_credentials.json"
+        use_local_file_policy(monkeypatch, LOCAL_FILE_ACCESS="full", **env)
+        self._refused(adc)
 
     @pytest.mark.parametrize("name", ["LOG_FILE", "ACCESS_LOG_FILE"])
     def test_log_files_when_set(self, monkeypatch, tmp_path, name):
