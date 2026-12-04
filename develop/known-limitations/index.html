@@ -1569,15 +1569,16 @@ NFC/NFD normalization out: which spelling a heading's stored text uses is real c
 matching either would guess. The literal anchor keeps the fuzzy fallback, so an unencoded
 non-ASCII stale anchor still slips through on that side. A residual edge of the #1357
 anchor family, recorded under its chain stop.</p>
-<p><strong>Workaround:</strong> Paste the anchor decoded — the way the address bar shows it after the jump —
-which fixes the space case (<code>[x](#Getting Started)</code> resolves through the spaced-link rule)
-and, since the lowercase retry runs for a typed anchor too, an uppercase one whose literal
-tokens name no heading (<code>#Ελλάδα</code> resolves for an "Ελλάδα" heading — a mixed anchor like
-<code>#Café</code>, whose ASCII letters fuzzy-match some heading, already resolved through them, so
-there the retry switches which heading it names rather than showing its reach). It can't
-fix a composed/decomposed pair: the pasted anchor still carries its own spelling against a
-heading spelled the other way, whichever case it arrives in. For that case — or instead of
-both steps — spell the anchor exactly as the heading's own slug: <code>#getting-started</code>, not
+<p><strong>Workaround:</strong> A typed anchor needs neither step: the lowercase retry runs for it too, so
+an uppercase one whose literal tokens name no heading (<code>#Ελλάδα</code> resolves for an "Ελλάδα"
+heading) resolves as typed. Paste the anchor decoded — the way the address bar shows it
+after the jump — which fixes the space case (<code>[x](#Getting Started)</code> resolves through the
+spaced-link rule); a mixed anchor like <code>#Café</code>, whose ASCII letters fuzzy-match some
+heading, already resolved through them, and there the retry switches which heading it
+names only when its lowercased form exactly names a different heading. Neither spelling
+fixes a composed/decomposed pair: the pasted anchor still carries its own spelling against
+a heading spelled the other way, whichever case it arrives in. For that case — or instead
+of the paste — spell the anchor exactly as the heading's own slug: <code>#getting-started</code>, not
 <code>#Getting%20Started</code>.</p>
 <hr />
 <h3 id="get_doc_as_markdown-exports-a-table-or-quote-that-ends-a-lists-last-item-outside-the-list"><code>get_doc_as_markdown</code> exports a table or quote that ends a list's last item outside the list<a class="headerlink" href="#get_doc_as_markdown-exports-a-table-or-quote-that-ends-a-lists-last-item-outside-the-list" title="Permanent link">&para;</a></h3>
