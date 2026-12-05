@@ -566,6 +566,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#tool-search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tool search
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#mcp-resources" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2526,7 +2537,7 @@
 <td><code>get_event</code></td>
 <td>Fetch a single event by calendar ID and event ID.</td>
 <td><code>calendar_id</code>, <code>event_id</code></td>
-<td><code>calendar</code>, <code>default</code></td>
+<td><code>calendar</code></td>
 </tr>
 <tr>
 <td><code>create_event</code></td>
@@ -2624,7 +2635,7 @@
 <td><code>list_drafts</code></td>
 <td>List drafts in the authenticated user's mailbox.</td>
 <td><code>query?</code>, <code>max_results?</code>, <code>page_token?</code>, <code>include_spam_trash?</code></td>
-<td><code>gmail</code>, <code>default</code></td>
+<td><code>gmail</code></td>
 </tr>
 <tr>
 <td><code>get_draft</code></td>
@@ -2697,6 +2708,38 @@
 </tbody>
 </table>
 <p>Omit all parameters to flush the entire cache. See <a href="../configuration/#caching">Configuration</a> for TTL and path settings.</p>
+<h2 id="tool-search">Tool search<a class="headerlink" href="#tool-search" title="Permanent link">&para;</a></h2>
+<p>These three register only when <code>ENABLED_TOOLS</code> hides at least one tool (any selection but <code>all</code>) and <code>TOOL_SEARCH</code> isn't <code>off</code>. No group or name in <code>ENABLED_TOOLS</code> selects them. They reach every hidden tool except those <code>LOCAL_FILE_ACCESS=off</code> leaves out; see <a href="../configuration/#reaching-hidden-tools">Reaching hidden tools</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Description</th>
+<th>Key parameters</th>
+<th>Annotations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>search_tools</code></td>
+<td>Find tools this server has but doesn't list, by keyword.</td>
+<td><code>query</code>, <code>group?</code></td>
+<td><code>readOnlyHint</code></td>
+</tr>
+<tr>
+<td><code>run_read_tool</code></td>
+<td>Run a read-only tool found with search_tools. Refuses a tool that can change data: use run_tool for that.</td>
+<td><code>name</code>, <code>arguments?</code></td>
+<td><code>readOnlyHint</code></td>
+</tr>
+<tr>
+<td><code>run_tool</code></td>
+<td>Run any tool found with search_tools, including one that changes data.</td>
+<td><code>name</code>, <code>arguments?</code></td>
+<td><code>destructiveHint</code></td>
+</tr>
+</tbody>
+</table>
 <h2 id="mcp-resources">MCP resources<a class="headerlink" href="#mcp-resources" title="Permanent link">&para;</a></h2>
 <p>Two resources are available (read-only, not tools):</p>
 <table>
