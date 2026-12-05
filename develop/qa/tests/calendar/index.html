@@ -2462,6 +2462,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#tc-cal87-event-time-bounds-clears-and-update_events-timezone-and-timedall-day-changes-do-what-the-docstrings-say-1763-destructive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TC-CAL87: Event time bounds, "" clears, and update_event's timezone and timed/all-day changes do what the docstrings say (#1763) ⚠️ destructive
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4186,6 +4197,33 @@ Run 2 (kai-sa) on SA-owned scratch calendars (TEST_CALENDAR_ID returns 404 to th
 <p><strong>Client note:</strong> Claude Code sends the text <code>null</code> as a JSON null to any parameter whose schema allows null, before the server sees it (observed 2026-12-03: <code>create_event(summary="null")</code>, a string-only parameter, kept the text, while <code>description="null"</code> and <code>update_event(summary="null")</code> arrived as None). Through such a client, steps 2 and 4 can't reach the server as written. Verify them on the server's own argument path instead, in a fresh interpreter: <code>t = mcp._tool_manager.get_tool("update_event")</code>, then <code>t.fn_metadata.arg_model.model_validate(t.fn_metadata.pre_parse_json({"calendar_id": "c", "event_id": "e", "summary": "null", "description": "null"}))</code> must give <code>summary == description == "null"</code>. Before step 5, set <code>{EVENT_B}</code>'s description with <code>update_event(..., description="to be cleared")</code>, since step 2 left it with none.</p>
 <p><strong>Result (2026-12-03) ⚠️ PARTIAL — PR #1733 round 1 (Sky) @ 927e34d5, OAuth on <code>mcp-gee-sweet-sky</code></strong> — step 1 succeeded, and step 3 showed <code>{EVENT_A}</code> with <code>description</code> <code>["agenda", "notes"]</code> and <code>location</code> <code>{"room": 4}</code>. Steps 2 and 4 ran but didn't reach the server as text: Claude Code sent <code>null</code> as a JSON null (Client note), so <code>{EVENT_B}</code> had no description and step 4 left the summary unchanged. Verified on the server's argument path instead: <code>pre_parse_json</code> + <code>model_validate</code> gave <code>'null'</code> for both <code>summary</code> and <code>description</code>, and a JSON null gave None. Step 5: after <code>description="to be cleared"</code>, <code>description=""</code> left <code>{EVENT_B}</code> with no description. Extra: <code>create_event(summary="null")</code> stored the text <code>null</code>, and <code>copy_sheet</code> on a tab named <code>[2024]</code> worked through both the new names (<code>spreadsheet_id</code>/<code>sheet</code>/<code>new_name</code>) and the deprecated <code>src_spreadsheet</code>/<code>src_sheet</code>/<code>dst_sheet</code> (the <code>renamed_params</code> path). All events and tabs deleted.</p>
 <p><strong>Result (2026-12-03) ✅ PASS — PR #1733 round 2 (Sky) @ 93e0e8e8, OAuth on <code>mcp-gee-sweet-sky</code></strong> — steps 1, 3 and 5 live: <code>{EVENT_A}</code> kept <code>description</code> <code>["agenda", "notes"]</code> and <code>location</code> <code>{"room": 4}</code>, and <code>description=""</code> cleared <code>{EVENT_B}</code>'s <code>to be cleared</code>. Steps 2 and 4 by the Client note's argument-path check: <code>update_event</code>'s model gave <code>summary</code> <code>'null'</code> and <code>description</code> <code>'[1, 2]'</code>. Round 1's send-backs, checked through each registered tool's <code>pre_parse_json</code> + <code>model_validate</code>: the text <code>null</code> in <code>get_sheet_data(local_path=)</code>, <code>create_doc(folder_id=)</code> and <code>list_events(time_min=)</code> is now None (<code>NullableRef</code>), while <code>copy_sheet(spreadsheet_id="null")</code>, a renamed required parameter, keeps it as text. Live <code>list_events</code> with a real <code>time_min</code>/<code>time_max</code> returned the fixture event, and <code>copy_sheet</code> on a tab named <code>[2024]</code> worked through both the new and the deprecated names. All events and tabs deleted.</p>
+<hr />
+<h3 id="tc-cal87-event-time-bounds-clears-and-update_events-timezone-and-timedall-day-changes-do-what-the-docstrings-say-1763-destructive">TC-CAL87: Event time bounds, <code>""</code> clears, and <code>update_event</code>'s <code>timezone</code> and timed/all-day changes do what the docstrings say (#1763) ⚠️ destructive<a class="headerlink" href="#tc-cal87-event-time-bounds-clears-and-update_events-timezone-and-timedall-day-changes-do-what-the-docstrings-say-1763-destructive" title="Permanent link">&para;</a></h3>
+<p><strong>Background:</strong> #1763 reworded the docstrings. <code>list_events</code>' and <code>list_all_events</code>' <code>time_min</code> now keeps only events that end after it, and <code>time_max</code> only events that start before it. <code>update_calendar(description="")</code> and <code>update_event(description="", location="")</code> clear the field. <code>update_event</code>'s <code>timezone</code> applies to the start and end passed in the same call. <code>start</code>/<code>end</code> accept a datetime or a <code>YYYY-MM-DD</code> date. This case checks each claim live.</p>
+<p><strong>Prompt</strong></p>
+<blockquote>
+<p>(none: the steps below are tool calls)</p>
+</blockquote>
+<p><strong>Steps</strong>
+1. <code>create_event(calendar_id={CALENDAR_ID}, summary="TC-CAL87 bounds", start="2030-03-01T10:00:00Z", end="2030-03-01T12:00:00Z", description="d", location="l")</code>. Record its <code>id</code> as <code>{EVENT_A}</code>
+2. <code>list_events(calendar_id={CALENDAR_ID}, query="TC-CAL87", time_min="2030-03-01T11:00:00Z", time_max="2030-03-01T11:30:00Z")</code>
+3. <code>list_events(..., time_min="2030-03-01T12:00:00Z", time_max="2030-03-01T13:00:00Z")</code> and <code>list_events(..., time_min="2030-03-01T09:00:00Z", time_max="2030-03-01T10:00:00Z")</code>
+4. <code>list_all_events(calendar_ids=[{CALENDAR_ID}], query="TC-CAL87", time_min="2030-03-01T11:59:00Z", time_max="2030-03-01T13:00:00Z")</code>
+5. <code>update_event(calendar_id={CALENDAR_ID}, event_id={EVENT_A}, description="", location="")</code>, then <code>get_event</code>
+6. <code>get_calendar(calendar_id={CALENDAR_ID})</code> and record its description. Then call <code>update_calendar(calendar_id={CALENDAR_ID}, description="")</code>, and then <code>update_calendar</code> again with the recorded description to restore the fixture
+7. <code>update_event(calendar_id={CALENDAR_ID}, event_id={EVENT_A}, start="2030-03-01T10:00:00Z", end="2030-03-01T11:00:00Z", timezone="America/New_York")</code>
+8. <code>update_event(calendar_id={CALENDAR_ID}, event_id={EVENT_A}, start="2030-03-02", end="2030-03-03")</code> (timed to all-day)
+9. <code>create_event(calendar_id={CALENDAR_ID}, summary="TC-CAL87 all-day", start="2030-03-02", end="2030-03-03", timezone="America/Los_Angeles")</code>. Record its <code>id</code> as <code>{EVENT_B}</code>. Then call <code>update_event(..., event_id={EVENT_B}, start="2030-03-02T10:00:00-08:00", end="2030-03-02T11:00:00-08:00")</code> (all-day to timed)</p>
+<p><strong>Checks</strong>
+- Step 2 returns <code>{EVENT_A}</code>: it was already under way at <code>time_min</code>
+- Step 3 returns nothing for either window. An event that ends at <code>time_min</code>, or starts at <code>time_max</code>, is left out
+- Step 4 returns <code>{EVENT_A}</code>
+- Steps 5 and 6: each field passed as <code>""</code> reads back empty (<code>null</code>)
+- Step 7: the event starts at 10:00 UTC. An explicit offset decides the instant, so <code>timezone</code> doesn't move it to 10:00 New York time
+- Steps 8 and 9: each update succeeds, and the event reads back as all-day (step 8) or timed (step 9)</p>
+<p><strong>Cleanup:</strong> <code>delete_event</code> for <code>{EVENT_A}</code> and <code>{EVENT_B}</code>.</p>
+<p><strong>Result (2026-12-05) ❌ FAIL — PR #1774 round 1 (Rio) @ 3793eedd, OAuth on <code>mcp-gee-sweet-rio</code></strong> — run with dates in 2026-12 instead of 2030. Steps 2–4 pass: the 11:00–11:30 window returned the 10:00–12:00 event, the 12:00–13:00 and 09:00–10:00 windows returned nothing, and <code>list_all_events</code> with <code>time_min</code> 11:59 returned it. Steps 5–6 pass: <code>description=""</code>/<code>location=""</code> read back <code>null</code> on the event and on the calendar, and the fixture description was restored. Step 7: the start stayed 10:00Z (<code>02:00-08:00</code>), so the docstring's "applied to the start and end" overstates what <code>timezone</code> does (the code only sets <code>timeZone</code>). Steps 8 and 9 fail: both return <code>HttpError 400 "Invalid start time."</code>, because the patch sends <code>date</code> without clearing the stored <code>dateTime</code>, or the reverse. Both events deleted.</p>
+<p><strong>Result (2026-12-05) ✅ PASS — PR #1774 round 2 (Rio) @ 5380256a, OAuth on <code>mcp-gee-sweet-rio</code></strong> — every step run as written, with the 2030 dates. Steps 2–4: the 11:00–11:30 window and <code>list_all_events</code> from 11:59 returned <code>{EVENT_A}</code>, and the 12:00–13:00 and 09:00–10:00 windows returned nothing. Steps 5–6: <code>""</code> cleared the event's description and location and the calendar's description (fixture description restored). Step 7: start stayed <code>02:00-08:00</code> (10:00Z), and a timed-to-timed move still works with <code>date: null</code> in the patch. Step 8: <code>{EVENT_A}</code> became all-day <code>2030-03-02</code>/<code>2030-03-03</code>, and a later all-day move to <code>2030-03-04</code> worked. Step 9: <code>{EVENT_B}</code> became timed <code>2030-03-02T10:00:00-08:00</code>–<code>11:00</code>, confirmed with <code>get_event</code>. Both events deleted.</p>
 
 
 
