@@ -1635,7 +1635,7 @@
 </tr>
 <tr>
 <td><code>get_sheet_formulas</code></td>
-<td>Deprecated: use <code>get_sheet_data</code> with <code>value_render='formula'</code> instead. Removed in the next feature release.</td>
+<td>Deprecated: use <code>get_sheet_data</code> with <code>value_render='formula'</code> (it returns <code>{spreadsheetId, valueRanges: [{range, values}]}</code>, so the formulas this tool returned are in its <code>valueRanges[0].values</code>) instead. Removed in the next feature release.</td>
 <td><code>spreadsheet_id</code>, <code>sheet</code>, <code>range?</code></td>
 <td><code>sheets</code></td>
 </tr>
@@ -1733,13 +1733,13 @@
 </tr>
 <tr>
 <td><code>add_rows</code></td>
-<td>Deprecated: use <code>add_rows_or_columns</code> with <code>dimension='rows'</code> instead. Removed in the next feature release.</td>
+<td>Deprecated: use <code>add_rows_or_columns</code> with <code>dimension='rows'</code> (<code>start_row</code> becomes <code>start</code>) instead. Removed in the next feature release.</td>
 <td><code>spreadsheet_id</code>, <code>sheet</code>, <code>count</code>, <code>start_row?</code></td>
 <td><code>sheets</code></td>
 </tr>
 <tr>
 <td><code>add_columns</code></td>
-<td>Deprecated: use <code>add_rows_or_columns</code> with <code>dimension='columns'</code> instead. Removed in the next feature release.</td>
+<td>Deprecated: use <code>add_rows_or_columns</code> with <code>dimension='columns'</code> (<code>start_column</code> becomes <code>start</code>) instead. Removed in the next feature release.</td>
 <td><code>spreadsheet_id</code>, <code>sheet</code>, <code>count</code>, <code>start_column?</code></td>
 <td><code>sheets</code></td>
 </tr>
@@ -1757,13 +1757,13 @@
 </tr>
 <tr>
 <td><code>delete_rows</code></td>
-<td>Deprecated: use <code>delete_rows_or_columns</code> with <code>dimension='rows'</code> instead. Removed in the next feature release.</td>
+<td>Deprecated: use <code>delete_rows_or_columns</code> with <code>dimension='rows'</code> (<code>start_row</code> becomes <code>start</code>, <code>end_row</code> becomes <code>end</code>) instead. Removed in the next feature release.</td>
 <td><code>spreadsheet_id</code>, <code>sheet</code>, <code>start_row</code>, <code>end_row?</code></td>
 <td><code>sheets</code></td>
 </tr>
 <tr>
 <td><code>delete_columns</code></td>
-<td>Deprecated: use <code>delete_rows_or_columns</code> with <code>dimension='columns'</code> instead. Removed in the next feature release.</td>
+<td>Deprecated: use <code>delete_rows_or_columns</code> with <code>dimension='columns'</code> (<code>start_column</code> becomes <code>start</code>, <code>end_column</code> becomes <code>end</code>) instead. Removed in the next feature release.</td>
 <td><code>spreadsheet_id</code>, <code>sheet</code>, <code>start_column</code>, <code>end_column?</code></td>
 <td><code>sheets</code></td>
 </tr>
@@ -1775,25 +1775,25 @@
 </tr>
 <tr>
 <td><code>hide_rows</code></td>
-<td>Deprecated: use <code>hide_rows_or_columns</code> with <code>dimension='rows'</code> instead. Removed in the next feature release.</td>
+<td>Deprecated: use <code>hide_rows_or_columns</code> with <code>dimension='rows'</code> (<code>start_row</code> becomes <code>start</code>, <code>end_row</code> becomes <code>end</code>) instead. Removed in the next feature release.</td>
 <td><code>spreadsheet_id</code>, <code>sheet</code>, <code>start_row</code>, <code>end_row?</code></td>
 <td><code>sheets</code></td>
 </tr>
 <tr>
 <td><code>unhide_rows</code></td>
-<td>Deprecated: use <code>hide_rows_or_columns</code> with <code>dimension='rows', hidden=False</code> instead. Removed in the next feature release.</td>
+<td>Deprecated: use <code>hide_rows_or_columns</code> with <code>dimension='rows', hidden=False</code> (<code>start_row</code> becomes <code>start</code>, <code>end_row</code> becomes <code>end</code>) instead. Removed in the next feature release.</td>
 <td><code>spreadsheet_id</code>, <code>sheet</code>, <code>start_row</code>, <code>end_row?</code></td>
 <td><code>sheets</code></td>
 </tr>
 <tr>
 <td><code>hide_columns</code></td>
-<td>Deprecated: use <code>hide_rows_or_columns</code> with <code>dimension='columns'</code> instead. Removed in the next feature release.</td>
+<td>Deprecated: use <code>hide_rows_or_columns</code> with <code>dimension='columns'</code> (<code>start_column</code> becomes <code>start</code>, <code>end_column</code> becomes <code>end</code>) instead. Removed in the next feature release.</td>
 <td><code>spreadsheet_id</code>, <code>sheet</code>, <code>start_column</code>, <code>end_column?</code></td>
 <td><code>sheets</code></td>
 </tr>
 <tr>
 <td><code>unhide_columns</code></td>
-<td>Deprecated: use <code>hide_rows_or_columns</code> with <code>dimension='columns', hidden=False</code> instead. Removed in the next feature release.</td>
+<td>Deprecated: use <code>hide_rows_or_columns</code> with <code>dimension='columns', hidden=False</code> (<code>start_column</code> becomes <code>start</code>, <code>end_column</code> becomes <code>end</code>) instead. Removed in the next feature release.</td>
 <td><code>spreadsheet_id</code>, <code>sheet</code>, <code>start_column</code>, <code>end_column?</code></td>
 <td><code>sheets</code></td>
 </tr>
@@ -1805,13 +1805,13 @@
 </tr>
 <tr>
 <td><code>resize_rows</code></td>
-<td>Deprecated: use <code>resize_rows_or_columns</code> with <code>dimension='rows'</code> instead. Removed in the next feature release.</td>
+<td>Deprecated: use <code>resize_rows_or_columns</code> with <code>dimension='rows'</code> (<code>start_row</code> becomes <code>start</code>, <code>end_row</code> becomes <code>end</code>) instead. Removed in the next feature release.</td>
 <td><code>spreadsheet_id</code>, <code>sheet</code>, <code>start_row</code>, <code>end_row?</code>, <code>pixel_size?</code>, <code>auto_resize?</code></td>
 <td><code>sheets</code></td>
 </tr>
 <tr>
 <td><code>resize_columns</code></td>
-<td>Deprecated: use <code>resize_rows_or_columns</code> with <code>dimension='columns'</code> instead. Removed in the next feature release.</td>
+<td>Deprecated: use <code>resize_rows_or_columns</code> with <code>dimension='columns'</code> (<code>start_column</code> becomes <code>start</code>, <code>end_column</code> becomes <code>end</code>) instead. Removed in the next feature release.</td>
 <td><code>spreadsheet_id</code>, <code>sheet</code>, <code>start_column</code>, <code>end_column?</code>, <code>pixel_size?</code>, <code>auto_resize?</code></td>
 <td><code>sheets</code></td>
 </tr>
@@ -1909,13 +1909,13 @@
 </tr>
 <tr>
 <td><code>list_spreadsheets</code></td>
-<td>Deprecated: use <code>search_files</code> (add <code>folder_id</code> for one folder) with <code>mime_type='application/vnd.google-apps.spreadsheet'</code> and this tool's default <code>max_results=100</code> instead. Removed in the next feature release.</td>
+<td>Deprecated: use <code>search_files</code> with <code>mime_type='application/vnd.google-apps.spreadsheet'</code> and <code>max_results=100</code> (it never defaults to the configured folder, so pass <code>folder_id</code> to search one folder; results come back under <code>files</code>, with <code>name</code> in place of <code>title</code>; a failed search is <code>{"error"}</code> where this tool raised) instead. Removed in the next feature release.</td>
 <td><code>folder_id?</code>, <code>max_results?</code></td>
 <td><code>drive</code>, <code>sheets</code></td>
 </tr>
 <tr>
 <td><code>search_spreadsheets</code></td>
-<td>Deprecated: use <code>search_files</code> with <code>mime_type='application/vnd.google-apps.spreadsheet'</code> instead. Removed in the next feature release.</td>
+<td>Deprecated: use <code>search_files</code> with <code>mime_type='application/vnd.google-apps.spreadsheet'</code> (results come back under <code>files</code>, each also carrying <code>mimeType</code> and <code>parent</code>; a failed search is <code>{"error"}</code> rather than a list holding one) instead. Removed in the next feature release.</td>
 <td><code>query</code>, <code>max_results?</code></td>
 <td><code>drive</code>, <code>sheets</code></td>
 </tr>
@@ -1935,7 +1935,7 @@
 <tbody>
 <tr>
 <td><code>list_folders</code></td>
-<td>Deprecated: use <code>search_files</code> (which never defaults to the configured folder) with <code>folder_id</code>, <code>mime_type='application/vnd.google-apps.folder'</code>, and this tool's <code>order_by='name'</code> and <code>max_results=100</code> instead. Removed in the next feature release.</td>
+<td>Deprecated: use <code>search_files</code> with <code>mime_type='application/vnd.google-apps.folder'</code>, <code>order_by='name'</code> and <code>max_results=100</code> (<code>parent_folder_id</code> becomes <code>folder_id</code>. <code>search_files</code> never defaults to the configured folder: to repeat a call that gave no parent on a server with DRIVE_FOLDER_ID set, pass that folder as <code>folder_id</code>; with none set, omit <code>folder_id</code> to search every drive. Results come back under <code>files</code>, with <code>parent</code> None where this tool gave 'root'; a failed search is <code>{"error"}</code> where this tool raised) instead. Removed in the next feature release.</td>
 <td><code>parent_folder_id?</code>, <code>max_results?</code></td>
 <td><code>drive</code></td>
 </tr>
@@ -2007,13 +2007,13 @@
 </tr>
 <tr>
 <td><code>list_shared_with_me</code></td>
-<td>Deprecated: use <code>search_files</code> (whose files carry <code>mimeType</code>, not <code>mime_type</code>) with <code>shared_with_me=True</code> and this tool's default <code>max_results=50</code> instead. Removed in the next feature release.</td>
+<td>Deprecated: use <code>search_files</code> with <code>shared_with_me=True</code> and this tool's default <code>max_results=50</code> (results come back under <code>files</code>, whose entries carry <code>mimeType</code>, not <code>mime_type</code>; a failed search is <code>{"error"}</code> rather than a list holding one) instead. Removed in the next feature release.</td>
 <td><code>mime_type?</code>, <code>max_results?</code></td>
 <td><code>drive</code></td>
 </tr>
 <tr>
 <td><code>list_recent_files</code></td>
-<td>Deprecated: use <code>search_files</code> (newest first by default; its files carry <code>mimeType</code>, not <code>mime_type</code>) with <code>modified_within_days</code> instead. Removed in the next feature release.</td>
+<td>Deprecated: use <code>search_files</code> with <code>modified_within_days</code> (<code>days</code> becomes <code>modified_within_days</code>, which must be 1 or more: where this tool took <code>days=0</code> as no filter, omit it. Newest first by default; results come back under <code>files</code>, whose entries carry <code>mimeType</code>, not <code>mime_type</code>; a failed search is <code>{"error"}</code> rather than a list holding one) instead. Removed in the next feature release.</td>
 <td><code>max_results?</code>, <code>days?</code>, <code>mime_type?</code></td>
 <td><code>drive</code></td>
 </tr>
@@ -2123,7 +2123,7 @@
 <tbody>
 <tr>
 <td><code>share_spreadsheet</code></td>
-<td>Deprecated: use <code>share_file</code> with each recipient as <code>{'type': 'user', 'email_address': ..., 'role': ...}</code>, setting this tool's default <code>'role': 'writer'</code> explicitly instead. Removed in the next feature release.</td>
+<td>Deprecated: use <code>share_file</code> (<code>spreadsheet_id</code> becomes <code>file_id</code>, <code>recipients</code> becomes <code>permissions</code>) with each recipient as <code>{'type': 'user', 'email_address': ..., 'role': ...}</code>, setting this tool's default <code>'role': 'writer'</code> explicitly (<code>share_file</code> defaults to 'reader'; its failure entries have no <code>email_address</code> of their own, the recipient is under <code>entry.email_address</code>) instead. Removed in the next feature release.</td>
 <td><code>spreadsheet_id</code>, <code>recipients</code>, <code>send_notification?</code></td>
 <td><code>drive</code>, <code>sheets</code></td>
 </tr>
@@ -2230,7 +2230,7 @@
 </tr>
 <tr>
 <td><code>resolve_doc_comment</code></td>
-<td>Deprecated: use <code>reply_to_comment</code> with <code>action='resolve'</code> instead. Removed in the next feature release.</td>
+<td>Deprecated: use <code>reply_to_comment</code> with <code>action='resolve'</code> (<code>doc_id</code> becomes <code>file_id</code> and <code>reply_content</code> becomes <code>content</code>; in the result, <code>doc_id</code> becomes <code>file_id</code>) instead. Removed in the next feature release.</td>
 <td><code>doc_id</code>, <code>comment_id</code>, <code>reply_content?</code></td>
 <td><code>drive</code>, <code>comments</code></td>
 </tr>
@@ -2340,7 +2340,7 @@
 </tr>
 <tr>
 <td><code>insert_table_row</code></td>
-<td>Deprecated: use <code>insert_table_row_or_column</code> with <code>dimension='row'</code> (<code>row_index</code> becomes <code>index</code>, <code>insert_below</code> becomes <code>after</code>) instead. Removed in the next feature release.</td>
+<td>Deprecated: use <code>insert_table_row_or_column</code> with <code>dimension='row'</code> (<code>row_index</code> becomes <code>index</code>, <code>insert_below</code> becomes <code>after</code>; in the result, <code>row_index</code> becomes <code>index</code>, beside <code>dimension</code>) instead. Removed in the next feature release.</td>
 <td><code>doc_id</code>, <code>table_start_index</code>, <code>row_index</code>, <code>insert_below?</code></td>
 <td><code>docs</code></td>
 </tr>
@@ -2352,13 +2352,13 @@
 </tr>
 <tr>
 <td><code>delete_table_row</code></td>
-<td>Deprecated: use <code>delete_table_row_or_column</code> with <code>dimension='row'</code> (<code>row_index</code> becomes <code>index</code>) instead. Removed in the next feature release.</td>
+<td>Deprecated: use <code>delete_table_row_or_column</code> with <code>dimension='row'</code> (<code>row_index</code> becomes <code>index</code>, in the call and in the result, which also gives <code>dimension</code>) instead. Removed in the next feature release.</td>
 <td><code>doc_id</code>, <code>table_start_index</code>, <code>row_index</code></td>
 <td><code>docs</code></td>
 </tr>
 <tr>
 <td><code>insert_table_column</code></td>
-<td>Deprecated: use <code>insert_table_row_or_column</code> with <code>dimension='column'</code> (<code>column_index</code> becomes <code>index</code>, <code>insert_right</code> becomes <code>after</code>) instead. Removed in the next feature release.</td>
+<td>Deprecated: use <code>insert_table_row_or_column</code> with <code>dimension='column'</code> (<code>column_index</code> becomes <code>index</code>, <code>insert_right</code> becomes <code>after</code>; in the result, <code>column_index</code> becomes <code>index</code>, beside <code>dimension</code>) instead. Removed in the next feature release.</td>
 <td><code>doc_id</code>, <code>table_start_index</code>, <code>column_index</code>, <code>insert_right?</code></td>
 <td><code>docs</code></td>
 </tr>
@@ -2370,7 +2370,7 @@
 </tr>
 <tr>
 <td><code>delete_table_column</code></td>
-<td>Deprecated: use <code>delete_table_row_or_column</code> with <code>dimension='column'</code> (<code>column_index</code> becomes <code>index</code>) instead. Removed in the next feature release.</td>
+<td>Deprecated: use <code>delete_table_row_or_column</code> with <code>dimension='column'</code> (<code>column_index</code> becomes <code>index</code>, in the call and in the result, which also gives <code>dimension</code>) instead. Removed in the next feature release.</td>
 <td><code>doc_id</code>, <code>table_start_index</code>, <code>column_index</code></td>
 <td><code>docs</code></td>
 </tr>
@@ -2424,13 +2424,13 @@
 </tr>
 <tr>
 <td><code>create_header</code></td>
-<td>Deprecated: use <code>create_header_or_footer</code> with <code>kind='header'</code> instead. Removed in the next feature release.</td>
+<td>Deprecated: use <code>create_header_or_footer</code> with <code>kind='header'</code> (drop <code>header_type</code>: the new tool has no such parameter and always makes the default header) instead. Removed in the next feature release.</td>
 <td><code>doc_id</code>, <code>header_type?</code>, <code>content?</code></td>
 <td><code>docs</code></td>
 </tr>
 <tr>
 <td><code>create_footer</code></td>
-<td>Deprecated: use <code>create_header_or_footer</code> with <code>kind='footer'</code> instead. Removed in the next feature release.</td>
+<td>Deprecated: use <code>create_header_or_footer</code> with <code>kind='footer'</code> (drop <code>footer_type</code>: the new tool has no such parameter and always makes the default footer) instead. Removed in the next feature release.</td>
 <td><code>doc_id</code>, <code>footer_type?</code>, <code>content?</code></td>
 <td><code>docs</code></td>
 </tr>
@@ -2442,7 +2442,7 @@
 </tr>
 <tr>
 <td><code>create_bookmark</code></td>
-<td>Deprecated: use <code>create_named_range</code> with <code>start_index</code> set to <code>index</code> and <code>end_index</code> omitted instead. Removed in the next feature release.</td>
+<td>Deprecated: use <code>create_named_range</code> with <code>start_index</code> set to <code>index</code> and <code>end_index</code> omitted (its result gives <code>startIndex</code> and <code>endIndex</code> where this tool's gave <code>index</code>) instead. Removed in the next feature release.</td>
 <td><code>doc_id</code>, <code>name</code>, <code>index</code></td>
 <td><code>docs</code></td>
 </tr>
