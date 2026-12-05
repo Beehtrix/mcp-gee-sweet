@@ -43,7 +43,7 @@ Go to **Menu → APIs & Services → Library**. Search for each API below, open 
 - Google Calendar API
 - Gmail API
 
-Turn on all six. The server's everyday set of tools covers Sheets, Drive, Docs, Calendar and Gmail. The Drive Activity API is for `list_file_activity`, a tool outside the everyday set, so you can skip it unless you'll turn that tool on. If an API is off, the tools that need it return an error that names it.
+Turn on all six. The server's everyday set of tools covers Sheets, Drive, Docs, Calendar and Gmail, and Claude can find and use the server's other tools when it needs them. One of those, `list_file_activity`, needs the Drive Activity API. If an API is off, the tools that need it return an error that names it.
 
 ### Set up the consent screen
 
@@ -160,7 +160,9 @@ A few things to check before you save:
 - **Write full paths.** The server doesn't understand `~` as your home folder. Your home folder is `/Users/` followed by your Mac user name: `echo $HOME` in Terminal prints it.
 - **Keep the quotes and commas exactly as shown.** If the file isn't valid JSON, Claude Desktop ignores it. If TextEdit turned your straight quotes into curly ones, turn off **Edit → Substitutions → Smart Quotes** and retype them.
 
-`ENABLED_TOOLS` chooses which of the server's tools Claude gets. `default` is the everyday set for Sheets, Docs, Drive, Calendar and Gmail. `local-files` adds the tools that work with files on your Mac: turning a Markdown file into a Google Doc, importing a CSV file into a spreadsheet, and uploading, downloading or syncing folders. Leave out `,local-files` if you don't want Claude reading or writing files on your Mac. [Configuration](configuration.md#tool-filtering) lists every group.
+`ENABLED_TOOLS` chooses which of the server's tools Claude Desktop lists. `default` is the everyday set for Sheets, Docs, Drive, Calendar and Gmail. `local-files` adds the tools that work with files on your Mac: turning a Markdown file into a Google Doc, importing a CSV file into a spreadsheet, and uploading, downloading or syncing folders. [Configuration](configuration.md#tool-filtering) lists every group.
+
+A tool that isn't listed is still within Claude's reach: the server also gives Claude `search_tools`, `run_read_tool` and `run_tool`, which find and run the tools it doesn't list. So leaving out `,local-files` doesn't keep Claude away from the files on your Mac. If you don't want Claude reading or writing files on your Mac, leave out `,local-files` and add `"LOCAL_FILE_ACCESS": "off"` as another line in the `env` block, with a comma after the line before it. [Local file access](configuration.md#local-file-access) has the other settings, such as allowing only one folder.
 
 ### Restart Claude Desktop
 
@@ -216,7 +218,7 @@ open ~/Library/Logs/Claude/mcp-server-mcp-gee-sweet.log
 
 The error that stopped the server is near the end.
 
-**For more detail, turn on the server's own log.** Add `DEBUG_LEVEL` and `LOG_FILE` to the `env` block, so it reads like this, with your own home folder in place of `/Users/you`:
+**For more detail, turn on the server's own log.** Add `DEBUG_LEVEL` and `LOG_FILE` as two more lines at the end of the `env` block, so it reads like this, with your own home folder in place of `/Users/you`:
 
 ```json
       "env": {
@@ -228,7 +230,7 @@ The error that stopped the server is near the end.
       }
 ```
 
-Note the comma now at the end of the `ENABLED_TOOLS` line, and none after the last line. Restart Claude Desktop, then open `server.log` in the `mcp-gee-sweet` folder. When you're done, take the two lines out again, and the comma after `ENABLED_TOOLS`. [Logging](configuration.md#logging) describes the levels.
+Put a comma at the end of the line before the two new ones (here `ENABLED_TOOLS`; if you added `LOCAL_FILE_ACCESS`, that line instead), and none after the last line. Restart Claude Desktop, then open `server.log` in the `mcp-gee-sweet` folder. When you're done, take the two lines out again, and the comma you added before them. [Logging](configuration.md#logging) describes the levels.
 
 **Connected, but Google requests fail?** The server can start without being able to reach Google, for example if `token.json` is missing or Google has ended the sign-in. Then Claude's request returns an error with a sign-in link, as in [About the 7-day sign-in](#about-the-7-day-sign-in): open it, approve, and ask again. To see the server's view of things, attach its `server://auth-status` resource to a chat and ask Claude what it says. It reports how the server signed in to Google, which tools loaded, and anything it can't do.
 
