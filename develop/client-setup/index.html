@@ -1652,17 +1652,16 @@
 <p>For Claude Code: <code>claude mcp add --transport sse mcp-gee-sweet http://localhost:47000/sse --header "Authorization: Bearer &lt;token&gt;"</code>.</p>
 <h2 id="claude-code-stdio">Claude Code — stdio<a class="headerlink" href="#claude-code-stdio" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>claude<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>mcp-gee-sweet<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">ENABLED_TOOLS</span><span class="o">=</span>all<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">CREDENTIALS_PATH</span><span class="o">=</span>/path/to/credentials.json<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">TOKEN_PATH</span><span class="o">=</span>/path/to/token.json<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--<span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>--directory<span class="w"> </span>/path/to/mcp-gee-sweet<span class="w"> </span>mcp-gee-sweet
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">CREDENTIALS_PATH</span><span class="o">=</span>/path/to/credentials.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">TOKEN_PATH</span><span class="o">=</span>/path/to/token.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--<span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>--directory<span class="w"> </span>/path/to/mcp-gee-sweet<span class="w"> </span>mcp-gee-sweet
 </code></pre></div>
-<p><code>ENABLED_TOOLS=all</code> loads every tool. Claude Code's tool search loads a tool's full definition only when the model picks it, so the full set costs little context; without <code>ENABLED_TOOLS</code>, the server loads only the <code>default</code> group. For a PyPI install, replace everything after <code>--</code> with <code>uvx mcp-gee-sweet</code>.</p>
-<p>Before the first connection, log in once from a terminal with the same paths and the same <code>ENABLED_TOOLS</code>, which decides the scopes: <code>CREDENTIALS_PATH=... TOKEN_PATH=... ENABLED_TOOLS=all uv run --directory /path/to/mcp-gee-sweet mcp-gee-sweet auth</code>, or <code>... uvx mcp-gee-sweet auth</code> for a PyPI install.</p>
+<p>With <code>ENABLED_TOOLS</code> unset, Claude Code lists every tool: its tool search loads a tool's full definition only when the model picks it, so the full set costs little context (<a href="../configuration/#default-tool-set-per-client">Default tool set per client</a>). If you've turned Claude Code's tool search off, add <code>-e ENABLED_TOOLS=default</code> for the smaller set. For a PyPI install, replace everything after <code>--</code> with <code>uvx mcp-gee-sweet</code>.</p>
+<p>Before the first connection, log in once from a terminal with the same paths and the same <code>ENABLED_TOOLS</code>, if you set one, which decides the scopes: <code>CREDENTIALS_PATH=... TOKEN_PATH=... uv run --directory /path/to/mcp-gee-sweet mcp-gee-sweet auth</code>, or <code>... uvx mcp-gee-sweet auth</code> for a PyPI install.</p>
 <h2 id="claude-code-this-projects-own-mcp-config">Claude Code (this project's own MCP config)<a class="headerlink" href="#claude-code-this-projects-own-mcp-config" title="Permanent link">&para;</a></h2>
 <p>The project runs two instances — one OAuth, one service account — defined in <code>.mcp.json</code> at the repo root. Claude Code picks these up automatically when you open the project.</p>
 <h2 id="choosing-tools-for-your-client">Choosing tools for your client<a class="headerlink" href="#choosing-tools-for-your-client" title="Permanent link">&para;</a></h2>
-<p>With <code>ENABLED_TOOLS</code> unset, the server loads the <code>default</code> <a href="../configuration/#tool-groups">tool group</a>: everyday reading and writing across Sheets, Docs, Drive, Calendar and Gmail, sized for clients that cap how many tools they accept (see <a href="#clients-with-a-tool-limit">Clients with a tool limit</a>). Set <code>ENABLED_TOOLS</code> (or <code>--include-tools</code>) to change it:</p>
+<p>With <code>ENABLED_TOOLS</code> unset, the server chooses per client (<a href="../configuration/#default-tool-set-per-client">Default tool set per client</a>): Claude Code lists every tool, and any other client lists the <code>default</code> <a href="../configuration/#tool-groups">tool group</a>: everyday reading and writing across Sheets, Docs, Drive, Calendar and Gmail, sized for clients that cap how many tools they accept (see <a href="#clients-with-a-tool-limit">Clients with a tool limit</a>). Set <code>ENABLED_TOOLS</code> (or <code>--include-tools</code>) to give every client one set:</p>
 <table>
 <thead>
 <tr>
@@ -1673,7 +1672,7 @@
 <tbody>
 <tr>
 <td>Claude Code</td>
-<td><code>all</code> (tool search loads each tool's definition only when it's used)</td>
+<td>Unset, which lists every tool (tool search loads each tool's definition only when it's used); <code>default</code> if tool search is off</td>
 </tr>
 <tr>
 <td>Codex</td>
