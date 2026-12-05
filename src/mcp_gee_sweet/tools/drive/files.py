@@ -1020,7 +1020,7 @@ def register(tool):
             max_results: Maximum number of drives to return (default 100, max 200).
 
         Returns:
-            List of shared drives, each with id, name, createdTime, and a
+            List of shared drives, each with id, name, created_time, and a
             capabilities summary (canAddChildren, canManageMembers, etc.).
         """
         drive_service = ctx.request_context.lifespan_context.drive_service
@@ -1088,11 +1088,11 @@ def register(tool):
             binary files — Google Workspace files (Docs, Sheets, Slides, etc.) have
             no fixed byte content and the Drive API omits the field for them, so
             it's None for those. Compare it to a local file's md5 to detect real
-            content drift instead of inferring change from modifiedTime alone;
+            content drift instead of inferring change from modified_time alone;
             sync_folder(use_checksum=True) (if it isn't listed, through run_tool
             where available and the server allows local files) does that
-            comparison itself (see its docstring for the cases where modifiedTime
-            misleads).
+            comparison itself (see its docstring for the cases where the
+            modified time misleads).
             Results are cached; call refresh_cache(folder_id=folder_id) to invalidate,
             or refresh_cache() to clear all caches (refresh_cache if it isn't listed,
             through run_read_tool where available).
@@ -1398,16 +1398,16 @@ def register(tool):
             file_id: The Google Drive file or folder ID.
 
         Returns:
-            id, name, mimeType, parents, createdTime, modifiedTime, size,
-            owners, webViewLink, trashed status, starred status, and md5_checksum.
-            md5_checksum (like size) is only present for binary files — Google
-            Workspace files have no fixed byte content and the Drive API omits it
-            for them. Compare it to a local file's md5 to detect real content
-            drift instead of inferring change from modifiedTime alone;
+            id, name, mimeType, parents, created_time, modified_time, size
+            (binary files only; absent for Google Workspace files), owners,
+            web_link, trashed, starred, and md5_checksum (None for Google
+            Workspace files, which have no fixed byte content). Compare
+            md5_checksum to a local file's md5 to detect real content drift
+            instead of inferring change from modified_time alone;
             sync_folder(use_checksum=True) (if it isn't listed, through run_tool
             where available and the server allows local files) does that
-            comparison itself (see its docstring for the cases where modifiedTime
-            misleads). starred is the state star_file sets.
+            comparison itself (see its docstring for the cases where the
+            modified time misleads). starred is the state star_file sets.
         """
         drive_service = ctx.request_context.lifespan_context.drive_service
 
@@ -1572,7 +1572,7 @@ def register(tool):
             folder_id: Destination folder ID. Defaults to the same folder as the original.
 
         Returns:
-            fileId, name, mimeType, parent, and webViewLink of the new copy.
+            fileId, name, mimeType, parent, and web_link of the new copy.
 
         Note:
             A service identity (a service account, or ADC that resolves to one)
