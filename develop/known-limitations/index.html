@@ -2072,8 +2072,10 @@ each request fails with "Cannot have more than 128 tools per request". Windsurf 
 Cursor's cap depends on the model and reports "Too many MCP tools are enabled for this mode", or
 uses only part of the list.
 Google Antigravity is reported to reject a server with more than 100 tools.</p>
-<p><strong>Why:</strong> The caps are the clients' own. An unset <code>ENABLED_TOOLS</code> loads the <code>default</code> tool group,
-which is under every current cap (older Cursor builds allowed 40, which <code>default</code> doesn't exceed); <code>all</code> registers every tool, for clients without one.</p>
+<p><strong>Why:</strong> The caps are the clients' own. With <code>ENABLED_TOOLS</code> unset, every client but Claude Code lists
+the <code>default</code> tool group plus the three tool-search tools, which is under every current cap and at most
+the 40 older Cursor builds allowed (<a href="../configuration/#tool-groups">Tool groups</a> gives the current count). <code>all</code> registers
+every tool, for clients without a cap.</p>
 <p><strong>Workaround:</strong> Leave <code>ENABLED_TOOLS</code> unset, or set it (or <code>--include-tools</code>) to
 <a href="../configuration/#tool-groups">tool groups</a> and names whose total stays under your client's cap.
 Every group but <code>all</code> is under 100 tools. Per-client config is in
@@ -2118,7 +2120,8 @@ before the tool runs, with fixed text, so the tool can't add the draft's locatio
 what stops a client from swapping in another draft, so it isn't loosened.</p>
 <p>Calling <code>send_message</code> or <code>reply_to_message</code> again saves a second draft, so the tool docstrings
 tell the model to look for the held one first.</p>
-<p><strong>Workaround:</strong> Find the draft in Gmail's Drafts folder (or with <code>list_drafts</code>) and send it from
+<p><strong>Workaround:</strong> Find the draft in Gmail's Drafts folder (or with <code>list_drafts</code>, through <code>run_read_tool</code> when
+the client doesn't list it) and send it from
 there, or call <code>send_draft</code> on it for a fresh confirmation.</p>
 <h3 id="the-changed-draft-check-has-a-short-window-before-the-send">The changed-draft check has a short window before the send<a class="headerlink" href="#the-changed-draft-check-has-a-short-window-before-the-send" title="Permanent link">&para;</a></h3>
 <p><strong>What:</strong> After the user confirms, the server reads the draft again and sends it only if its
