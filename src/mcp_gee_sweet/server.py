@@ -83,6 +83,7 @@ from mcp.types import InputRequiredResult, ToolAnnotations  # noqa: E402
 from starlette.requests import Request  # noqa: E402
 
 from . import (  # noqa: E402
+    client_views,
     deprecation,
     http_auth,
     local_files,
@@ -128,6 +129,9 @@ def _parse_selection() -> tool_groups.Selection:
 
 
 SELECTION = _parse_selection()
+# ENABLED_TOOLS unset: register every tool and choose what each connection lists
+# from its client name (#1751, client_views). Set, every client sees what it names.
+PER_CLIENT_DEFAULT = not SELECTION.configured
 
 
 def _configured_tool_search() -> str | None:
@@ -155,7 +159,30 @@ try:
 except ValueError:
     _resolved_port = 8000
 
-mcp = MCPServer(
+
+class ViewFilteredServer(MCPServer):
+    """MCPServer that lists and calls only the tools in the request's client view
+    (#1751). Without a view (ENABLED_TOOLS set) it's MCPServer unchanged.
+
+    A tool outside the view fails with the ToolError mcp's own ToolManager raises
+    for an unregistered name, from inside `call_tool` as that one is, so the client
+    gets the same result, before any argument validation could tell the two apart.
+    The one lookup that runs before middleware, the Mcp-Param header check on
+    2026-07-28 HTTP, is sent through tools/list instead (CLIENT_VIEWS, below)."""
+
+    async def list_tools(self):
+        tools = await super().list_tools()
+        if (view := client_views.current()) is None:
+            return tools
+        return [t for t in tools if view.shows(t.name)]
+
+    async def call_tool(self, name, arguments, context=None):
+        if (view := client_views.current()) is not None and not view.shows(name):
+            raise ToolError(f"Unknown tool: {name}")
+        return await super().call_tool(name, arguments, context)
+
+
+mcp = ViewFilteredServer(
     "Google Spreadsheet",
     dependencies=["google-auth", "google-auth-oauthlib", "google-api-python-client"],
     lifespan=spreadsheet_lifespan,
@@ -350,6 +377,10 @@ _known_tools: dict[str, frozenset[str]] = {}
 # registered: what `instructions`, the startup line and auth-status report.
 _registered_tools: dict[str, frozenset[str]] = {}
 _registered_aliases: list[str] = []
+# The registered tools the selection itself selects. Under PER_CLIENT_DEFAULT that's
+# `default`, the view of a client off the lazy-loading list (#1751); otherwise every
+# registered tool.
+_default_view_tools: set[str] = set()
 # Registered tools marked with deprecation.deprecated_tool, for the startup warning
 # and auth-status (#1209).
 _deprecated_tools: dict[str, deprecation.ToolDeprecation] = {}
@@ -392,7 +423,9 @@ def tool(
     Every flag is set at the tool's own decorator so a rename can't drop it from a
     list. `local_only` marks a tool that can only work on local files, which
     LOCAL_FILE_ACCESS=off doesn't register, and puts it in `local-files`; `default`
-    puts it in the set an unset ENABLED_TOOLS loads; `groups` names any other group
+    puts it in `default`, the set a client off the lazy-loading list sees when
+    ENABLED_TOOLS is unset (#1751; set, a tool registers only when selected); `groups`
+    names any other group
     (tool_groups.DECLARED_GROUPS, or a second service group, #1511). Its own service
     group comes from its module (#1364)."""
 
@@ -413,7 +446,11 @@ def tool(
                 "overlap, so drop the RENAMED_TOOLS entry"
             )
         excluded = local_only and not local_files.registers_local_only_tools()
-        if not SELECTION.selects(tool_name, member_of):
+        # Under PER_CLIENT_DEFAULT the selection is `default`, the view a client off
+        # the lazy-loading list gets: a tool outside it is hidden from that view
+        # (for search_tools and the runners) and still registered for the rest.
+        in_selection = SELECTION.selects(tool_name, member_of)
+        if not in_selection:
             # Hidden, for search_tools and the runners to reach (#1750). A tool
             # LOCAL_FILE_ACCESS=off excludes is absent instead: never found or run.
             if excluded:
@@ -431,12 +468,18 @@ def tool(
                         ),
                     )
                 )
-            return _registered_mark(func)
-        if excluded:
+            if excluded or not PER_CLIENT_DEFAULT:
+                return _registered_mark(func)
+        elif excluded:
             _unregistered_local_only_tools.append(tool_name)
             tool_search.HIDDEN.excluded_local_only.add(tool_name)
             return _registered_mark(func)
-        tool_search.HIDDEN.registered.add(tool_name)
+        else:
+            # Registered and in the selection's view: the runners refuse it as one to
+            # call directly. Under PER_CLIENT_DEFAULT that's the default view, the
+            # only one the runners are listed in.
+            tool_search.HIDDEN.registered.add(tool_name)
+            _default_view_tools.add(tool_name)
         _registered_tool_modules.add(func.__module__)
         timed = _register(func, annotations)
         _registered_tools[tool_name] = member_of
@@ -479,6 +522,28 @@ def _register_tool_search() -> bool:
 
 
 TOOL_SEARCH_REGISTERED = _register_tool_search()
+
+
+def _client_views() -> client_views.ClientViews | None:
+    """The two views PER_CLIENT_DEFAULT gives connections (#1751), or None when
+    ENABLED_TOOLS is set and every client sees the same list."""
+    if not PER_CLIENT_DEFAULT:
+        return None
+    search = tool_search.SEARCH_TOOL_NAMES if TOOL_SEARCH_REGISTERED else ()
+    return client_views.ClientViews.build(
+        (t.name for t in mcp._tool_manager.list_tools()), _default_view_tools, search
+    )
+
+
+CLIENT_VIEWS = _client_views()
+if CLIENT_VIEWS is not None:
+    # Logged through the always-on startup logger, which DEBUG_LEVEL doesn't gate.
+    mcp.middleware.append(client_views.ClientViewMiddleware(CLIENT_VIEWS, _version_logger))
+    # mcp's Mcp-Param header check on 2026-07-28 HTTP reads a tool's schema before
+    # middleware runs. Without this lookup it reads the schema from a tools/list run
+    # through serve_one, so through the middleware, and a tool outside the caller's
+    # view has none, as an unregistered one has none (PR #1756 QA round 1).
+    mcp._lowlevel_server.get_tool_input_schema = None
 
 
 def _local_only_tools_named(selection: tool_groups.Selection, dropped) -> list[str]:
@@ -529,18 +594,44 @@ _log_selection_problems(SELECTION)
 # Runs before the lifespan (i.e. before auth), so Gmail's mailbox scope is only
 # requested when ENABLED_TOOLS leaves at least one Gmail tool in (#790).
 set_gmail_enabled(_gmail_tools.__name__ in _registered_tool_modules)
+# Under PER_CLIENT_DEFAULT the line is set once for every client, whether it lists
+# every tool or `default` plus the search tools, so it states no count (#1751).
+PER_CLIENT_INSTRUCTIONS = (
+    "Tools: which tools are listed depends on the client and on ENABLED_TOOLS. If a "
+    "tool you need isn't listed and `search_tools` is available, use it to find and run "
+    "the tool; otherwise set ENABLED_TOOLS (tool names, groups, or all) and restart."
+)
 # Read by each client at initialize, so it must be set before serving.
-mcp._lowlevel_server.instructions = SELECTION.describe(
-    _registered_tools, len(_known_tools), len(_registered_aliases)
-) + (tool_search.INSTRUCTIONS if TOOL_SEARCH_REGISTERED else "")
+mcp._lowlevel_server.instructions = (
+    PER_CLIENT_INSTRUCTIONS
+    if PER_CLIENT_DEFAULT
+    else SELECTION.describe(_registered_tools, len(_known_tools), len(_registered_aliases))
+    + (tool_search.INSTRUCTIONS if TOOL_SEARCH_REGISTERED else "")
+)
 
 
 def _startup_tools_line(selection: tool_groups.Selection) -> str:
     """The startup log line: how many tools, from which entries, and how to get all."""
-    if selection.configured:
-        source = f"ENABLED_TOOLS={','.join(selection.entries)}"
-    else:
-        source = "the default tool group (ENABLED_TOOLS is unset)"
+    if not selection.configured:
+        # Unset always builds the per-client views (#1751). No client exists yet: each
+        # connection's set is logged when it connects.
+        assert CLIENT_VIEWS is not None, "an unset ENABLED_TOOLS builds the client views"
+        line = (
+            f"ENABLED_TOOLS is unset, so the tool set is chosen per client: every tool "
+            f"({len(CLIENT_VIEWS.every_tool.tools)} of {len(_known_tools)}) for a client "
+            f"that usually loads tools lazily ({', '.join(sorted(client_views.LAZY_LOADING_CLIENTS))}), "
+            f"the default tool group for any other "
+            f"({len(CLIENT_VIEWS.default.tools)} listed). Set ENABLED_TOOLS to give every "
+            "client the same set."
+        )
+        if TOOL_SEARCH_REGISTERED:
+            line += (
+                f" The {len(tool_search.HIDDEN.tools)} tools outside the default group are "
+                "reachable there through search_tools, run_read_tool and run_tool "
+                "(TOOL_SEARCH=off turns them off)."
+            )
+        return line
+    source = f"ENABLED_TOOLS={','.join(selection.entries)}"
     line = f"Registered {len(_registered_tools)} of {len(_known_tools)} tools"
     if _registered_aliases:
         line += f" plus {len(_registered_aliases)} deprecated aliases"
@@ -556,8 +647,12 @@ def _startup_tools_line(selection: tool_groups.Selection) -> str:
 
 
 def _tool_selection_status() -> dict:
-    """ENABLED_TOOLS as server://auth-status reports it (#1364)."""
-    return {
+    """ENABLED_TOOLS as server://auth-status reports it (#1364).
+
+    With ENABLED_TOOLS unset, `registered_tools` is every tool the process registered,
+    `hidden_tools` the ones hidden from the default view, and `per_client_views` what
+    each view lists (#1751). Which view this connection got is #1753's."""
+    status = {
         "entries": list(SELECTION.entries),
         "configured": SELECTION.configured,
         "registered_tools": len(_registered_tools),
@@ -567,6 +662,13 @@ def _tool_selection_status() -> dict:
         "tool_search_registered": TOOL_SEARCH_REGISTERED,
         "hidden_tools": len(tool_search.HIDDEN.tools),
     }
+    if CLIENT_VIEWS is not None:
+        status["per_client_views"] = {
+            "lazy_loading_clients": sorted(client_views.LAZY_LOADING_CLIENTS),
+            "every_tool": len(CLIENT_VIEWS.every_tool.tools),
+            "default": len(CLIENT_VIEWS.default.tools),
+        }
+    return status
 
 
 # Service-account restrictions fall into distinct failure classes with their own
