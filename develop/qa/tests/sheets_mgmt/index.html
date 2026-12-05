@@ -2523,6 +2523,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#tc-s146-format_cells-setting-one-text-option-keeps-a-cells-other-text-formatting-1766-destructive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TC-S146: format_cells — setting one text option keeps a cell's other text formatting (#1766) ⚠️ destructive
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4571,7 +4582,7 @@ Run 2 (kai-oauth): every check matched; visual cases checked under the Playwrigh
 <p><strong>Checks</strong>
 - <code>repeatCell</code> request sent with <code>textFormat.bold=true</code>
 - <code>backgroundColor</code> set to the specified color
-- <code>fields</code> mask includes both <code>userEnteredFormat.textFormat</code> and <code>userEnteredFormat.backgroundColor</code>
+- <code>fields</code> mask is <code>userEnteredFormat.textFormat.bold,userEnteredFormat.backgroundColor</code>: only the text property set, never the whole <code>textFormat</code> (#1766)
 - No error in response</p>
 <p><strong>Result (2026-06-21) ✅</strong> A1:D1 on Sales formatted bold with light blue background. <code>replies: [{}]</code> — no error.</p>
 <p><strong>Result (2026-09-04) ✅ PASS</strong>
@@ -4579,6 +4590,7 @@ format_cells(A1:D1, bold=true, bg light blue) → replies:[{}], no error. Reset 
 <p><strong>Result (2026-10-17) ✅ PASS — v0.9.2 release pass</strong>
 Run 2 (kai-oauth): every check matched; visual cases checked under the Playwright mutex.</p>
 <p><strong>Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard S1 on <code>kai-oauth</code></strong> — <code>format_cells(A1:D1, bold=True, background_color={0.8,0.9,1.0})</code> → <code>replies:[{}]</code>. Probe: A1:D1 <code>textFormat.bold:true</code>, backgroundColor light blue. Code builds <code>repeatCell</code> with fields <code>userEnteredFormat.textFormat</code>+<code>userEnteredFormat.backgroundColor</code> (structure.py:1480/1484). Playwright (tc-s33.png): header row bold on light blue.</p>
+<p><strong>Result (2026-12-05) ✅ PASS — PR #1771 QA round 1 (Kit), <code>mcp-gee-sweet-kit</code></strong> — First run under the per-property mask check (#1766); the Results above recorded the old whole-<code>textFormat</code> mask. <code>format_cells(sheet="Sales", range="A1:D1", bold=True, background_color={0.8,0.9,1})</code> → <code>replies:[{}]</code>. Read back: each cell <code>textFormat: {bold: true}</code>, light blue <code>backgroundColor</code>, and its existing <code>horizontalAlignment: LEFT</code> kept. The mask isn't visible live; the code builds <code>userEnteredFormat.textFormat.bold,userEnteredFormat.backgroundColor</code> from the keys it sets, and <code>TestFormatCells::test_text_option_names_only_its_own_property</code> pins it. Playwright (account check passed; <code>.playwright-mcp/tc-s33.png</code>): header row bold on light blue. Restored the row's format to <code>horizontalAlignment: LEFT</code> only, as before the run.</p>
 <hr />
 <h3 id="tc-s34-apply-number-format-to-a-column-destructive">TC-S34: Apply number format to a column ⚠️ destructive<a class="headerlink" href="#tc-s34-apply-number-format-to-a-column-destructive" title="Permanent link">&para;</a></h3>
 <p><strong>Prompt</strong>
@@ -4685,6 +4697,25 @@ Same scratch spreadsheet as TC-S131's re-run (values in A1:E5), read A1:F8 after
 <p><strong>Result (2026-10-17) ✅ PASS — v0.9.2 release pass</strong>
 Run 2 (kai-oauth): every check matched; visual cases checked under the Playwright mutex.</p>
 <p><strong>Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard S1 on <code>kai-oauth</code></strong> — Bold cells in A1:F8 after each call (reset with <code>A:Z</code> bold=False between): <code>A1</code>→A1; <code>A1:B2</code>→A1 B1 A2 B2; <code>A:A</code>→A1–A8; <code>1:2</code>→A1–F2; <code>B2:D</code>→B2–D8. Every call <code>replies:[{}]</code>, no error. Scratch spreadsheet trashed.</p>
+<hr />
+<h3 id="tc-s146-format_cells-setting-one-text-option-keeps-a-cells-other-text-formatting-1766-destructive">TC-S146: format_cells — setting one text option keeps a cell's other text formatting (#1766) ⚠️ destructive<a class="headerlink" href="#tc-s146-format_cells-setting-one-text-option-keeps-a-cells-other-text-formatting-1766-destructive" title="Permanent link">&para;</a></h3>
+<p><strong>Background:</strong> <code>format_cells</code> sent <code>fields: "userEnteredFormat.textFormat"</code> whenever it set any text option. That mask replaces the whole <code>textFormat</code>, so bolding a red 14pt italic cell left it bold and nothing else, with no error. The mask now names each text property the call sets.</p>
+<p><strong>Setup:</strong> <code>create_spreadsheet(title="qa-tc-s146-scratch")</code>, then <code>update_cells(spreadsheet_id=&lt;new id&gt;, sheet="Sheet1", range="A1:B1", data=[["styled", "control"]])</code>.</p>
+<p><strong>Prompt</strong></p>
+<blockquote>
+<p>"Call these in order, and after each <code>format_cells</code> read <code>get_sheet_data(spreadsheet_id=&lt;scratch id&gt;, sheet=\"Sheet1\", range=\"A1:B1\", include_grid_data=True)</code> and report each cell's <code>userEnteredFormat.textFormat</code>:
+1. <code>format_cells(spreadsheet_id=&lt;scratch id&gt;, sheet=\"Sheet1\", range=\"A1:B1\", italic=True, font_size=14, font_color={\"red\": 1})</code>
+2. <code>format_cells(..., range=\"A1\", bold=True)</code>
+3. <code>format_cells(..., range=\"B1\", font_size=12)</code>"</p>
+</blockquote>
+<p><strong>Checks</strong>
+- After 1: both cells are italic, <code>fontSize</code> 14, <code>foregroundColor</code> <code>{"red": 1}</code>
+- After 2: A1 is bold <strong>and still</strong> italic, 14pt and red; B1 is unchanged
+- After 3: B1 is <code>fontSize</code> 12 <strong>and still</strong> italic and red; A1 is unchanged (bold, italic, 14pt, red)
+- Every call returns <code>replies: [{}]</code> with no error</p>
+<p><strong>Unit coverage:</strong> <code>TestFormatCells::test_text_option_names_only_its_own_property</code> and <code>test_several_text_options_name_each_property</code> (<code>tests/sheets/test_structure.py</code>) check the <code>fields</code> mask for each text option.</p>
+<p><strong>Cleanup:</strong> <code>delete_file(file_id=&lt;scratch id&gt;)</code>.</p>
+<p><strong>Result (2026-12-05) ✅ PASS — PR #1771 QA round 1 (Kit), <code>mcp-gee-sweet-kit</code></strong> — Every call returned <code>replies:[{}]</code>. After 1: A1 and B1 <code>textFormat</code> <code>{foregroundColor: {red: 1}, fontSize: 14, italic: true}</code>. After 2: A1 adds <code>bold: true</code> and keeps italic, 14pt and red; B1 unchanged. After 3: B1 <code>fontSize: 12</code>, still italic and red; A1 unchanged. Extra probe: with A1's <code>foregroundColorStyle</code> set to theme <code>ACCENT1</code>, <code>format_cells(range="A1", font_color={"blue": 1})</code> replaced both <code>foregroundColor</code> and <code>foregroundColorStyle</code> with blue and kept bold, italic and 14pt, as the code comment says. Scratch spreadsheet trashed.</p>
 <hr />
 <h2 id="merge_cells-unmerge_cells"><code>merge_cells</code> / <code>unmerge_cells</code><a class="headerlink" href="#merge_cells-unmerge_cells" title="Permanent link">&para;</a></h2>
 <h3 id="tc-s38-merge-a-header-row-range-destructive">TC-S38: Merge a header row range ⚠️ destructive<a class="headerlink" href="#tc-s38-merge-a-header-row-range-destructive" title="Permanent link">&para;</a></h3>
