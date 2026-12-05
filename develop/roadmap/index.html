@@ -1027,10 +1027,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#velociraptor-parity-1-queued-label-velociraptor-gets-its-number-at-the-cut" class="md-nav__link">
+  <a href="#velociraptor-everyday-actions-queued-label-velociraptor-gets-its-number-at-the-cut" class="md-nav__link">
     <span class="md-ellipsis">
       
-        velociraptor — Parity 1 (queued, label velociraptor; gets its number at the cut)
+        velociraptor — Everyday actions (queued, label velociraptor; gets its number at the cut)
       
     </span>
   </a>
@@ -1038,10 +1038,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#tier-3-advanced-occasionally-needed-target-v100" class="md-nav__link">
+  <a href="#tier-3-advanced-occasionally-needed-label-tier-3-no-assigned-version" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Tier 3 — Advanced / occasionally needed (target: v1.0.0)
+        Tier 3 — Advanced / occasionally needed (label tier-3; no assigned version)
       
     </span>
   </a>
@@ -1049,10 +1049,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#tier-35-planned-but-bigger-lift-target-v11" class="md-nav__link">
+  <a href="#tier-35-planned-but-bigger-lift-label-tier-35-no-assigned-version" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Tier 3.5 — Planned but bigger-lift (target: v1.1+)
+        Tier 3.5 — Planned but bigger-lift (label tier-3.5; no assigned version)
       
     </span>
   </a>
@@ -1876,19 +1876,9 @@
 <td>In flight since 2026-11-26: hardening and tool-surface cleanup (feature set done), plus its locked fill</td>
 <td>Ships after release QA</td>
 </tr>
-<tr>
-<td><a href="https://github.com/khuisman/mcp-gee-sweet/issues?q=is%3Aissue+label%3Av1.0"><strong>v1.0.0</strong></a></td>
-<td>API stability declaration — Tier 3 items that make the cut + any breaking cleanups from v0.8–0.9</td>
-<td>Backwards-compatibility commitment</td>
-</tr>
-<tr>
-<td><a href="https://github.com/khuisman/mcp-gee-sweet/issues?q=is%3Aissue+label%3A%22v1.1%2B%22"><strong>v1.1.0+</strong></a></td>
-<td>Future domains — Tasks (separate minor release, needs a new API client; Gmail pulled forward to v0.9.2)</td>
-<td>Expanded scope</td>
-</tr>
 </tbody>
 </table>
-<p>Tier 4 items remain backlog with no assigned version.</p>
+<p>Tiers 3, 3.5 and 4 are backlog with no assigned version: a ticket gets one when the maintainer places it in a named version. Breaking changes follow the deprecation policy in <code>docs/design.md</code>, "Renaming or Removing a Tool": one release of notice.</p>
 <p><strong>Versions are named; the number comes at the cut</strong> (#1085). A version is a named feature set plus a locked fill. Its section below is headed by its name, and its tickets carry its codename label for good: queued, in flight, and after it ships. So queued versions can be reordered and a hotfix doesn't renumber them. The number is the next tag in sequence, decided at the cut. The full rules are in <code>.claude/team-roles/kai.md</code> §"Release scoping".</p>
 <hr />
 <h2 id="roadmap">Roadmap<a class="headerlink" href="#roadmap" title="Permanent link">&para;</a></h2>
@@ -2304,6 +2294,11 @@
 <p><strong>Scoped 2026-11-01 (maintainer):</strong> feature set: tool surface, with every breaking change under #1209's deprecation policy: #1209, #663 (with #329), #664, #665, #1181, #1202 and #1342; tool reduction joins once its design is ready. #1183 is fill, not feature set. #809, #957, #985, #1059, #1154 and #1280 moved to <em>velociraptor</em>; QA, process and design tickets with no release tie moved to "Unversioned" below. Ordering: the Docs read-side bundle (#893) starts after #1095; #1329 and the HTML-parser tickets (#1221, #1229, #1327) start after ornithomimus's <code>html_parser.py</code> work, and #1229 is re-checked after #1230. Decided 2026-11-01: #1202 option A (<code>{"files", "exhaustive"}</code>, a breaking output change the CHANGELOG must call out), #1297 option B (a barrier; unblocks #1339), #1076 option B, #1243 option A, #1329 option A (an HTML5 parser library; the library choice is pending), and #665, #987, #32 and #39 confirmed as already decided.</p>
 <p><strong>Trimmed 2026-11-14 (maintainer):</strong> 16 tickets moved to <em>velociraptor</em> (the HTML-input cluster, gated on #1329's parser-library pick: #1329, #1221, #1229, #1327, #1401, #1467, #1468, #1478, #1491; unobserved Markdown-export polish: #893, #1317, #1493, #1482, #1407, #1243; and #1416), and #584 and #1420 to Unversioned. #646 stays. Tickets a community PR has claimed stay where they are (#1402, #1403, #1404, #1128, #1335, #1460, #1483, #1502).</p>
 <p><strong>In flight 2026-11-26 (maintainer):</strong> the feature set is done (#1342, the last, merged in PR #1632), so ankylosaurus went in flight. <strong>Fill locked 2026-11-26</strong>, in rank order: #1415, #1440, #1635, #1325 with #1370, #1339 with #1405, #1338, #1238, #1321, #1569 (last, <code>solo-only</code>: it touches every module), #1358, #1183, the docstrings item with #1341, #1379 and #1380, #1235, and #32 with #39. Tickets a community PR claims stay in: #1583, #1605, #1612, #1619 and #1620. Everything else moved to <em>velociraptor</em> (listed there). From here only urgent fixes join.</p>
+<p><strong>Joined the locked fill 2026-12-04 (maintainer):</strong> tool search and per-client default tool selection, after the prerelease's smaller <code>default</code> group hid every other tool from an upgrading user. The cut waits for both to land and pass QA; their live client checks run in the release QA pass.</p>
+<ul>
+<li>[ ] Tool search: <code>search_tools</code>, <code>run_read_tool</code> and <code>run_tool</code> find and run tools <code>ENABLED_TOOLS</code> hides, under a new <code>TOOL_SEARCH=auto|off</code> setting, and <code>default</code> drops from 39 to 37 (<code>get_event</code>, <code>list_drafts</code>). Updates the <code>[Unreleased]</code> default-group breaking-change entry — lane A (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1750">#1750</a>)</li>
+<li>[ ] Per-client defaults: with <code>ENABLED_TOOLS</code> unset, a known lazy-loading client (<code>claude-code</code> first) sees every tool, and every other client sees <code>default</code> plus the search tools. Starts after #1750 merges: it needs the search tools and shares <code>server.py</code>/<code>tool_groups.py</code> — lane B (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1751">#1751</a>)</li>
+</ul>
 <p><strong>Feature set: comments</strong> <em>(moved from ornithomimus 2026-10-24)</em> — follows <a href="../decisions/decision-comments-first-class/"><code>docs/decisions/decision-comments-first-class.md</code></a> (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/661">#661</a>) and ships a breaking rename that the release notes must call out.</p>
 <ul>
 <li>[x] Deprecation policy for renamed and removed tools: an old name stays as an alias for one release when it's listed in <code>ENABLED_TOOLS</code> or under <code>all</code>, with a CHANGELOG note. Prerequisite of #663/#664 and #665, decided 2026-10-24 (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1209">#1209</a>) (PR #1507)</li>
@@ -2406,8 +2401,8 @@
 <p><strong>Triaged in 2026-11-15</strong> <em>(review and sweep tickets from 2026-11-01 to 11-06 that had no version)</em></p>
 <ul>
 <li>[x] Tool metadata: trim descriptions over 4,096 characters, add missing <code>readOnlyHint</code>, and guard both in CI. Tool surface (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1358">#1358</a>) (PR #1709)</li>
-<li>[ ] Tool docstrings: <code>create_doc</code>'s <code>folder_id</code> default and <code>upload_file</code>'s return are wrong; from Bob's <code>docs/tools.md</code> sweep (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1379">#1379</a>)</li>
-<li>[ ] Gmail docstrings: drop the auto-accept hook note; fix <code>send_draft</code>'s <code>draft_id</code> source; from Bob's <code>docs/tools.md</code> sweep (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1380">#1380</a>)</li>
+<li>[x] Tool docstrings: <code>create_doc</code>'s <code>folder_id</code> default and <code>upload_file</code>'s return are wrong; from Bob's <code>docs/tools.md</code> sweep (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1379">#1379</a>) (PR #1724)</li>
+<li>[x] Gmail docstrings: drop the auto-accept hook note; fix <code>send_draft</code>'s <code>draft_id</code> source; from Bob's <code>docs/tools.md</code> sweep (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1380">#1380</a>) (PR #1723)</li>
 <li>[x] <code>get_doc_as_markdown</code> loses ordered list numbers (a sublist not starting at 1, an ordered task item, a negative number) (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1370">#1370</a>) (PR #1661)</li>
 <li>[x] Table fill gives a nested table's cells, and the text after the table, the style of the text before it (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1321">#1321</a>) (PR #1664)</li>
 <li>[x] <code>get_doc_as_markdown</code> drops an inline image's own character style (bold, highlight), which the write side sets since PR #1508. <code>wrong/narrow</code>, observed in PR #1508's live QA (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1509">#1509</a>) (PR #1530)</li>
@@ -2435,7 +2430,7 @@
 <li>[x] Chunks are sized by row count only, so a wide-text CSV times out. <code>loud/rare</code>, observed (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1577">#1577</a>) (PR #1615)</li>
 <li>[x] <code>create_doc_from_file</code>/<code>update_doc_from_file</code> keep a UTF-8 BOM, which turns a leading Markdown heading into text. Follow-up to #1575 (PR #1580). <code>wrong/narrow</code>, observed through <code>_md_to_html</code>; placed 2026-11-21 (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1581">#1581</a>) (PR #1595)</li>
 <li>[x] Byte-order-mark follow-ups from community PR #1595's review: the decode error's byte position is 3 too low after a BOM, a leading U+FEFF in Markdown passed as a string, a converted <code>.md</code> upload with a BOM and no front matter (waits on #1595's live QA), a BOM-plus-front-matter test, UTF-16 detection (optional). Item 1 is a regression since v0.9.6 (#1595's new code); second follow-up in #1575's chain; placed in ankylosaurus by the maintainer 2026-11-23 (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1607">#1607</a>) (PR #1626)</li>
-<li>[ ] Free-text parameters typed <code>str | None</code> are JSON-parsed by mcp before validation: array- or object-shaped text is rejected and <code>null</code> is dropped. #1563 fixed <code>tools/drive/comments.py</code> only; this covers every other module, so it's cross-cutting. <code>wrong/narrow</code>, observed through the registered tools' argument parsing; placed 2026-11-21 (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1569">#1569</a>)</li>
+<li>[x] Free-text parameters typed <code>str | None</code> are JSON-parsed by mcp before validation: array- or object-shaped text is rejected and <code>null</code> is dropped. #1563 fixed <code>tools/drive/comments.py</code> only; this covers every other module, so it's cross-cutting. <code>wrong/narrow</code>, observed through the registered tools' argument parsing; placed 2026-11-21 (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1569">#1569</a>) (PR #1733)</li>
 </ul>
 <p><strong>Added 2026-11-23</strong> <em>(maintainer's approval; a release-gate check, since this release ships the bump)</em></p>
 <ul>
@@ -2452,23 +2447,34 @@
 <li>[x] <code>get_doc_as_markdown</code> image spans after community PR #1654: the marker-merge guard compares the wrong marker kind, so some styled image spans split and lose their strike or bold on re-import — <code>wrong/rare, regression since v0.9.6</code>; fourth in #1509's chain, placed in velociraptor by the chain stop rule (maintainer, 2026-11-29); moved here when its community PR merged (maintainer, 2026-11-30) (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1667">#1667</a>) (PR #1694)</li>
 <li>[x] HTML input: a block container inside an open block, follow-ups from PR #1470's review (<code>&lt;p&gt;</code> should end, task-list marker guard, O(N²) rescan). <code>wrong/narrow</code>, not observed; placed with the HTML-input cluster in velociraptor by the maintainer 2026-11-21; moved here when its community PR merged (maintainer, 2026-11-30) (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1551">#1551</a>) (PR #1587)</li>
 <li>[x] Heading anchors: follow-ups from community PR #1663 (a hand-typed uppercase non-ASCII anchor still strips, the known-limitations workaround, comment and test fixes). <code>wrong/rare</code>, not observed; unplaced review follow-up, moved here when its community PR merged (maintainer, 2026-11-30) (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1677">#1677</a>) (PR #1693)</li>
-<li>[ ] HTML container-in-block regressions from community PR #1587: text after a same-tag block nested in a container is dropped, nested <code>&lt;p&gt;</code> splits lose text, an unclosed <code>&lt;div&gt;</code> joins two items, <code>&lt;li&gt;[x]\n&lt;/li&gt;</code> becomes a checked item — <code>wrong/narrow, regression since v0.9.6</code> (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1699">#1699</a>)</li>
+<li>[x] HTML container-in-block regressions from community PR #1587: text after a same-tag block nested in a container is dropped, nested <code>&lt;p&gt;</code> splits lose text, an unclosed <code>&lt;div&gt;</code> joins two items, <code>&lt;li&gt;[x]\n&lt;/li&gt;</code> becomes a checked item — <code>wrong/narrow, regression since v0.9.6</code> (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1699">#1699</a>) (PR #1715)</li>
 <li>[x] Hidden-block trim regressions from community PR #1625: a loose list item's last styled run loses its trailing space, an empty HTML checkbox becomes a <code>[ ]</code> bullet, a whitespace-only first <code>&lt;p&gt;</code> merges the next paragraph into the item — <code>wrong/common, regression since v0.9.6</code> (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1703">#1703</a>) (PR #1705)</li>
-<li>[ ] Hidden-block trim residuals after community PR #1705: text right after a comment and a loose item opening with a comment lose a styled run's trailing space, a second comment moves the edge run, the checkbox rule fires outside a list item, CHANGELOG apostrophes — <code>wrong/narrow, regression since v0.9.6</code> (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1710">#1710</a>)</li>
+<li>[x] Hidden-block trim residuals after community PR #1705: text right after a comment and a loose item opening with a comment lose a styled run's trailing space, a second comment moves the edge run, the checkbox rule fires outside a list item, CHANGELOG apostrophes — <code>wrong/narrow, regression since v0.9.6</code> (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1710">#1710</a>) (PR #1726; also closed #1714)</li>
 <li>[x] <code>get_doc_as_markdown</code>: a plain run's bold or italic is lost when it ends in non-CommonMark whitespace (<code>\x85</code>, <code>\x1c</code>–<code>\x1f</code>, U+2028/U+2029), the span bug #1694 fixed, still in <code>_render_plain_run</code> — <code>wrong/rare, observed</code>; review follow-up of community PR #1694; moved here from velociraptor when its community PR merged (maintainer, 2026-12-01) (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1698">#1698</a>) (PR #1706)</li>
 <li>[x] HTML: a block container inside <code>&lt;a&gt;</code> or <code>&lt;b&gt;</code> loses the link or bold — <code>wrong/narrow</code>; #1391 follow-up; moved here from velociraptor when its community PR merged (maintainer, 2026-12-01) (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1404">#1404</a>) (PR #1456)</li>
 <li>[x] Live verification for community PR #1456 (inline style and link on blocks inside the tag); QA (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1716">#1716</a>) (PR #1718)</li>
 <li>[x] Live verification for community PR #1587 (a block container inside an open block); QA (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1696">#1696</a>) (PR #1718)</li>
 <li>[x] Live verification for community PR #1625 (hidden block after a list item's text); QA (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1702">#1702</a>) (PR #1718)</li>
 </ul>
+<p><strong>Added 2026-12-01</strong> <em>(maintainer)</em></p>
+<ul>
+<li>[ ] docs: a "Getting started with Claude Desktop" page on the docs site. Documentation, Amy's (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1695">#1695</a>)</li>
+<li>[x] Release notes name a queued version by its codename, linked to the roadmap (<code>/release</code> step 5, prompt review); rename velociraptor's "Parity 1" theme; v1 is no longer named anywhere (no v1.0.0/v1.1.0+ rows, Tier 3 and 3.5 unversioned, labels renamed <code>tier-3</code>/<code>tier-3.5</code>). Release-gate: the ankylosaurus notes follow the new rule. Theme renamed to "Everyday actions" (maintainer, 2026-12-02); v1 removed rather than reworded (maintainer, 2026-12-02) (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1725">#1725</a>) (PR #1729)</li>
+</ul>
+<p><strong>Added 2026-12-02</strong> <em>(maintainer)</em></p>
+<ul>
+<li>[x] Windows: permission and symlink tests fail now that their modules collect (#1162 follow-up). <code>loud/narrow</code>, test-only; moved from velociraptor (maintainer, 2026-12-02) — lane B (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1194">#1194</a>) (PR #1734)</li>
+<li>[x] Windows: unguarded symlink tests in <code>test_response_limits.py</code>, <code>test_local_files.py</code> and <code>test_local_file_sites.py</code> (#1194 review follow-up, unobserved). Prerequisite of #1732's Windows job; placed here by the maintainer, 2026-12-03 — lane B, one PR with #1732 (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1735">#1735</a>) (PR #1739)</li>
+<li>[x] CI: a <code>windows-latest</code> job running the Linux job's steps on Python 3.13, required alongside the Linux jobs. Lands after #1194 or in the same PR; the first run on Windows of either (maintainer, 2026-12-02) — lane B, in the #1735 PR (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1732">#1732</a>) (PR #1739)</li>
+</ul>
 <p><strong>Bundled 2026-11-01</strong> <em>(maintainer's ankylosaurus scoping)</em></p>
 <ul>
 <li>[x] <strong>Bundle:</strong> <code>font_family</code> / <code>style_doc_range</code> text-style builder: one PR closing #1038, #1300, #1289 and #1037. #1300 and #1289 are #1273's two follow-ups, so the chain stop rule applies (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1338">#1338</a>) (PR #1681)</li>
 <li>[x] <strong>Bundle:</strong> <code>create_paragraph_bullets</code> fixes: one PR closing #1090, #1288 and #1297; #1297 decided 2026-11-01 (option B: a barrier on the level-0 path and the anchor wrap) (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1339">#1339</a>) (PR #1662)</li>
-<li>[ ] <strong>Bundle:</strong> docs and docstring cleanup: one PR closing #1197, #1187, #1188, #1076 (docstring move only) and #987 (keep rejecting, docstring note); the community-claimed docstring tickets join only if their PRs stall (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1341">#1341</a>)</li>
+<li>[x] <strong>Bundle:</strong> docs and docstring cleanup: one PR closing #1197, #1187, #1188, #1076 (docstring move only) and #987 (keep rejecting, docstring note); the community-claimed docstring tickets join only if their PRs stall (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1341">#1341</a>) (PR #1717)</li>
 </ul>
-<h3 id="velociraptor-parity-1-queued-label-velociraptor-gets-its-number-at-the-cut">velociraptor — Parity 1 <em>(queued, label <a href="https://github.com/khuisman/mcp-gee-sweet/issues?q=is%3Aissue+label%3Avelociraptor"><code>velociraptor</code></a>; gets its number at the cut)</em><a class="headerlink" href="#velociraptor-parity-1-queued-label-velociraptor-gets-its-number-at-the-cut" title="Permanent link">&para;</a></h3>
-<p>Queued after <em>ankylosaurus</em> (maintainer, 2026-10-24): the first parity release. The maintainer sets its feature set and locks its fill when it opens.</p>
+<h3 id="velociraptor-everyday-actions-queued-label-velociraptor-gets-its-number-at-the-cut">velociraptor — Everyday actions <em>(queued, label <a href="https://github.com/khuisman/mcp-gee-sweet/issues?q=is%3Aissue+label%3Avelociraptor"><code>velociraptor</code></a>; gets its number at the cut)</em><a class="headerlink" href="#velociraptor-everyday-actions-queued-label-velociraptor-gets-its-number-at-the-cut" title="Permanent link">&para;</a></h3>
+<p>Queued after <em>ankylosaurus</em> (maintainer, 2026-10-24): everyday things you reach for in Docs, Gmail and Calendar. Theme renamed from "Parity 1" (maintainer, 2026-12-02). The maintainer sets its feature set and locks its fill when it opens.</p>
 <ul>
 <li>[ ] Docs: read every tab of a multi-tab document, and let writes target a tab (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1203">#1203</a>)</li>
 <li>[ ] Docs: find and replace text (<code>replace_doc_text</code>), including multi-placeholder replacement (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1204">#1204</a>)</li>
@@ -2489,6 +2495,9 @@
 <p><strong>Moved from ankylosaurus 2026-11-14</strong> <em>(maintainer trim: the HTML-input cluster gated on #1329's parser-library pick, unobserved Markdown-export polish, and #1416; #1243 keeps its decided option A)</em></p>
 <ul>
 <li>[ ] <code>html_to_ast</code> loses content and mis-styles malformed HTML. Pre-existing; approach decided 2026-11-01: option A, an HTML5 parser library walked to the AST (B, a hand-written model, and C, content-loss fixes only, not taken); the library is justhtml, decided in PR #1649 (lexbor's CVE history, maintainer bus factor and installed size were weighed there). See <code>docs/decisions/decision-html-error-recovery.md</code> (PRs #1330, #1649); #1328 closed into it. From PR #1316 (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1329">#1329</a>)</li>
+<li>[ ] HTML container-in-block follow-ups from community PR #1587's review: mostly hygiene, a few unobserved <code>wrong/rare</code> edges. Behind #1329: review against the new parser and close what it settles (maintainer, 2026-12-01) (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1700">#1700</a>)</li>
+<li>[ ] Hidden-block trim follow-ups from community PR #1625's review: mostly hygiene, a few unobserved <code>wrong/rare</code> edges. Behind #1329, as #1700 (maintainer, 2026-12-01) (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1704">#1704</a>)</li>
+<li>[ ] HTML: pin and document that an unclosed top-level inline tag runs to the end of input (#1456's accepted behavior change). Behind #1329, as #1700 (maintainer, 2026-12-01) (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1713">#1713</a>)</li>
 <li>[ ] HTML table cells: source newlines become paragraph breaks instead of collapsing like a browser. Enhancement; whether a cell newline should collapse was left open in PR #1215 (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1221">#1221</a>)</li>
 <li>[ ] HTML input: source line breaks at a block's start or end become empty paragraphs (pretty-printed HTML). <code>wrong/narrow</code>, not observed; found in PR #1228, grouped with #1221 (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1229">#1229</a>)</li>
 <li>[ ] An <code>&lt;hr&gt;</code> inside a table cell is dropped (raw HTML only; a cell has no paragraph to carry the rule). <code>wrong/rare</code>; from PR #1326 (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1327">#1327</a>)</li>
@@ -2499,6 +2508,8 @@
 <li>[ ] HTML input: text after a nested table in a cell, follow-ups from community PR #1448's review (empty table after a real one, <code>&lt;br&gt;</code> after the table, per-cell state shared with #1478 item 1, body segments, tests). <code>wrong/narrow</code>, not observed (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1491">#1491</a>)</li>
 <li>[ ] HTML: a formatting tag whose own style turns it off (<code>&lt;b style="font-weight:normal"&gt;</code>) still applies inside a block and around a bare <code>&lt;img&gt;</code>; follow-up from community PR #1456's review — <code>wrong/rare, observed</code> (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1712">#1712</a>)</li>
 <li>[ ] <strong>Bundle:</strong> Docs read side (start after #1095; #1078, #1103 and #1104 folded in 2026-11-01) (<code>doc_to_ast</code>/<code>ast_to_markdown</code>), one PR closing <a href="https://github.com/khuisman/mcp-gee-sweet/issues/596">#596</a>, <a href="https://github.com/khuisman/mcp-gee-sweet/issues/600">#600</a>, <a href="https://github.com/khuisman/mcp-gee-sweet/issues/732">#732</a> — lane B (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/893">#893</a>)</li>
+<li>[ ] <code>get_doc_as_markdown</code> plain runs after community PR #1706: a content-only styled run loses its markers (<code>wrong/rare</code>, unobserved), edge-break tests, the image-span guard. Folds into #893 (maintainer, 2026-12-01) (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1711">#1711</a>)</li>
+<li>[ ] <code>get_doc_as_markdown</code> image spans after community PR #1694: test, docstring and CHANGELOG accuracy (<code>hygiene</code>). Folds into #893 (maintainer, 2026-12-01) (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1697">#1697</a>)</li>
 <li>[ ] <code>get_doc_as_markdown</code> drops subscript, superscript and highlight; follows #1231 (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1317">#1317</a>)</li>
 <li>[ ] <code>get_doc_as_markdown</code> table alignment, follow-ups from community PR #1360's review: <code>ALIGNMENT_UNSPECIFIED</code> counted as a vote, right-to-left cells export the wrong side, naming, JUSTIFIED and mixed columns undocumented. <code>wrong/narrow</code>, not observed (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1493">#1493</a>)</li>
 <li>[ ] Markdown: a loose list's items sit as tight as a tight list's — <code>wrong/uncommon</code> (as filed); #1389 follow-up (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1407">#1407</a>)</li>
@@ -2514,7 +2525,6 @@
 <li>[ ] <code>qa</code>: <code>search_files</code> has no unit test coverage for the error-dict path (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/573">#573</a>)</li>
 <li>[ ] Interaction-log middleware for tool calls — structured, append-only JSONL log per call (inputs, duration, cache hit, error), opt-in ID redaction, swappable backend (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/646">#646</a>)</li>
 <li>[ ] pre-commit's ruff-format hook skips Markdown, but CI's ruff format --check . formats it (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1087">#1087</a>)</li>
-<li>[ ] Windows: permission and symlink tests fail now that their modules collect (#1162 follow-up). <code>loud/narrow</code>, test-only (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1194">#1194</a>)</li>
 <li>[ ] Reauth offer (#873) on MCP 2026-07-28 connections: capability-only check and a retired <code>-32042</code>. <code>loud/rare</code>; found in #1081's design pass (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1236">#1236</a>)</li>
 <li>[ ] Docs: <code>upload_local_file</code> should say how to get a converted Doc's title without <code>.md</code>; after community PR #1361 (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1411">#1411</a>)</li>
 <li>[ ] <code>upload_local_file(convert=True)</code>: a dotted title is read as a file extension — <code>loud/narrow</code>; after community PR #1361 (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1412">#1412</a>)</li>
@@ -2528,13 +2538,20 @@
 </ul>
 <p><strong>Placed directly in velociraptor</strong></p>
 <ul>
+<li>[ ] Image temporary share, one small bundle with #1680: may change or remove a discoverable anyone grant — <code>wrong/narrow</code>, unobserved (maintainer, 2026-12-01) (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1683">#1683</a>)</li>
+<li>[ ] Image temporary share, with #1683: a <code>drive:</code> image fails on a failed share even when the file is already public — <code>loud/narrow</code>, unobserved (maintainer, 2026-12-01) (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1680">#1680</a>)</li>
+<li>[ ] <code>get_doc_as_markdown</code>: the nested-table note runs into the cell's bold or italic text and shows literal asterisks — <code>wrong/narrow, observed</code>; placed by the maintainer 2026-12-01 (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1669">#1669</a>)</li>
+<li>[ ] <code>get_doc_structure</code> reports an inline image's bold, italic and link as null, and leaves out other non-text elements — <code>wrong/narrow, observed</code>; placed by the maintainer 2026-12-01 (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1657">#1657</a>)</li>
+<li>[ ] <code>get_doc_as_markdown</code>: an empty item whose only content is a paragraph or heading re-imports as that item's text — <code>wrong/narrow, observed</code>, <code>decision-needed</code>; placed by the maintainer 2026-12-01 (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1658">#1658</a>)</li>
+<li>[ ] Markdown task items become native Docs checklist items instead of a disc bullet plus a typed ☐. Enhancement; placed by the maintainer 2026-12-01 (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1719">#1719</a>)</li>
 <li>[ ] <code>mcp-gee-sweet auth</code> shows the library's plain-text page after sign-in, not the styled success/cancelled page the server's own consent shows: route <code>run_consent_flow</code> through the server's callback listener. Enhancement; same files as #1597, so take them together. Placed in velociraptor by the maintainer 2026-11-27 (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1642">#1642</a>)</li>
 <li>[ ] HTML table captions, follow-ups from community PR #1586's review: other block tags in a caption, a leading <code>&lt;pre&gt;</code>'s indentation, a <code>&lt;br&gt;</code> before an empty <code>&lt;pre&gt;</code> (regression, needs an empty <code>&lt;pre&gt;</code>), <code>&lt;br&gt;</code>-only captions on nested tables, list context, three pre-existing edges. <code>wrong/rare</code>; third follow-up in #1391's chain, so velociraptor by the chain-stop rule, beside the HTML-input cluster gated on #1329; the caption area is closed to further nit-level follow-ups (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1646">#1646</a>)</li>
 <li>[ ] Byte-order-mark follow-ups from community PR #1666's review: a file through <code>utf-8-sig</code> then a converter loses two leading marks (new for <code>.html</code> in #1666), a wrong UTF-32 BE claim in a comment and the CHANGELOG, the HTML test helper not stripping, a mixed-endian test fixture. <code>wrong/rare, regression since v0.9.6</code> (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1678">#1678</a>)</li>
 <li>[ ] <code>apply_theme(overwrite=True)</code> skips paragraphs inside table cells, so cell text keeps its old font, size and spacing. <code>wrong/narrow, observed</code> (Kit, TC-DOC291 step 5); from PR #1681's review, after the ankylosaurus fill locked (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1682">#1682</a>)</li>
 <li>[ ] Add pyright (basic mode, <code>src/</code>) as a CI gate: clear the three systemic patterns behind most of today's errors, triage the rest to zero, pin <code>pyright[nodejs]</code>. Infrastructure, from #379's decision (option C, PR #1650); <code>solo-only</code>, since it changes the injected <code>ctx</code> in every tool module, so it goes right after ankylosaurus ships, before velociraptor's lanes start. Placed in velociraptor by the maintainer 2026-11-27 (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1652">#1652</a>)</li>
+<li>[ ] <code>server://auth-status</code> reports which default tool set the connection got. Split from ankylosaurus's #1751 when its scope was trimmed; depends on #1751. Enhancement; placed by the maintainer 2026-12-04 (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1753">#1753</a>)</li>
 </ul>
-<h3 id="tier-3-advanced-occasionally-needed-target-v100">Tier 3 — Advanced / occasionally needed <em>(target: <a href="https://github.com/khuisman/mcp-gee-sweet/issues?q=is%3Aissue+label%3Av1.0">v1.0.0</a>)</em><a class="headerlink" href="#tier-3-advanced-occasionally-needed-target-v100" title="Permanent link">&para;</a></h3>
+<h3 id="tier-3-advanced-occasionally-needed-label-tier-3-no-assigned-version">Tier 3 — Advanced / occasionally needed <em>(label <a href="https://github.com/khuisman/mcp-gee-sweet/issues?q=is%3Aissue+label%3Atier-3"><code>tier-3</code></a>; no assigned version)</em><a class="headerlink" href="#tier-3-advanced-occasionally-needed-label-tier-3-no-assigned-version" title="Permanent link">&para;</a></h3>
 <p><strong>Sheets</strong>
 - [ ] <code>add_conditional_formatting</code> / <code>delete_conditional_formatting</code> (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/129">#129</a>) <em>(freema/mcp-gsheets)</em>
 - [ ] <code>add_named_range</code> / <code>delete_named_range</code> (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/130">#130</a>) <em>(piotr-agier/google-drive-mcp)</em>
@@ -2562,7 +2579,7 @@
 - [ ] <code>empty_trash</code> — optional fan-out across all accessible Shared Drives in one call, instead of one call per drive; considered and deliberately deferred during #386's review (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/389">#389</a>)</p>
 <p><strong>Gmail</strong>
 - [ ] Service-account Gmail via domain-wide delegation (<code>with_subject()</code> in <code>_service_account_creds</code>) — Gmail is OAuth-only until then (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/794">#794</a>)</p>
-<h3 id="tier-35-planned-but-bigger-lift-target-v11">Tier 3.5 — Planned but bigger-lift <em>(target: <a href="https://github.com/khuisman/mcp-gee-sweet/issues?q=is%3Aissue+label%3A%22v1.1%2B%22">v1.1+</a>)</em><a class="headerlink" href="#tier-35-planned-but-bigger-lift-target-v11" title="Permanent link">&para;</a></h3>
+<h3 id="tier-35-planned-but-bigger-lift-label-tier-35-no-assigned-version">Tier 3.5 — Planned but bigger-lift <em>(label <a href="https://github.com/khuisman/mcp-gee-sweet/issues?q=is%3Aissue+label%3Atier-3.5"><code>tier-3.5</code></a>; no assigned version)</em><a class="headerlink" href="#tier-35-planned-but-bigger-lift-label-tier-35-no-assigned-version" title="Permanent link">&para;</a></h3>
 <p>Net-new capabilities substantial enough (new subsystem, external infra like webhooks) to warrant their own design pass rather than a single PR — later than Tier 3, still a real target rather than an indefinitely-parked wishlist item.</p>
 <ul>
 <li>[ ] Pivot tables — create and update pivot table specs via batchUpdate; triaged out of <code>backlog</code> 2026-09-11 (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/133">#133</a>)</li>
@@ -2592,6 +2609,8 @@
 <h3 id="unversioned-qa-process-and-design-work-no-assigned-version">Unversioned — QA, process and design work <em>(no assigned version)</em><a class="headerlink" href="#unversioned-qa-process-and-design-work-no-assigned-version" title="Permanent link">&para;</a></h3>
 <p>Moved out of ankylosaurus on 2026-11-01 (maintainer): no release depends on these. Picked up when a lane or Aziz is idle.</p>
 <ul>
+<li>[x] Heading anchors after community PR #1693: document the uppercase ASCII behavior change, workaround example, a dead clause. Docs and tests. Claimed by community PR #1721; kept out of the lanes (2026-12-02) (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1701">#1701</a>) (PR #1721)</li>
+<li>[x] <code>insert_softbreak_paragraph</code> helpers: carry a missing startIndex the same way everywhere (<code>hygiene</code>, from community PR #1618's review). Claimed by community PR #1722; kept out of the lanes (2026-12-02) (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1636">#1636</a>) (PR #1722)</li>
 <li>[ ] Design: route Drive's Markdown import paths (EP-5 to EP-7) through our converter — Joy design; EP-5 to EP-7 stay on Drive's engine in v0.9.3 (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1113">#1113</a>)</li>
 <li>[ ] Investigate other MCP clients' response-overflow handling for platform-specific <code>MAX_TOOL_RESPONSE_CHARS</code> guidance (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/555">#555</a>)</li>
 <li>[ ] Split <code>tools/sheets/structure.py</code> by domain (1865 lines, 25 tools) (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/376">#376</a>)</li>
@@ -2604,7 +2623,7 @@
 <li>[ ] Dedicated QA calendar, teardown for creation-only tests, and a <code>cleanup_stray_artifacts</code> sweep — split from #304, no second account needed — Aziz (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/886">#886</a>)</li>
 <li>[ ] Make scripts/qa_compile_results.py the standard compile step of a release QA pass (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1067">#1067</a>)</li>
 <li>[ ] Track release-QA spend across releases so passes can be sized ahead of time (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1068">#1068</a>)</li>
-<li>[ ] Changelog fragments (<code>changelog.d/</code>) so concurrent PRs stop conflicting on <code>CHANGELOG.md</code>; changes the release step, so weigh against <code>release.md</code> (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1497">#1497</a>)</li>
+<li>[x] Changelog fragments (<code>changelog.d/</code>) so concurrent PRs stop conflicting on <code>CHANGELOG.md</code>; changes the release step, so weigh against <code>release.md</code> (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1497">#1497</a>) (community PR #1731)</li>
 <li>[ ] Process: before adding or tightening a repo control, check every merge and push path still works (fork PRs under the CodeQL ruleset) — Bob (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1464">#1464</a>)</li>
 <li>[ ] Tool reduction tier C: test whether the merged tool names hurt tool selection before deciding; tier C is held (maintainer, PR #1516 review). From-review, no version until placed (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/1522">#1522</a>)</li>
 <li>[ ] Automated tooling for dependency-bump security review — today's manual skim can miss a well-disguised supply-chain compromise (<a href="https://github.com/khuisman/mcp-gee-sweet/issues/520">#520</a>)</li>
