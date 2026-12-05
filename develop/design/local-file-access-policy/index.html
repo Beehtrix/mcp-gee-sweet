@@ -1412,7 +1412,7 @@
 <ul>
 <li>One setting, <code>LOCAL_FILE_ACCESS=full|roots|off</code>.</li>
 <li><code>full</code>: any local path (today's behavior).</li>
-<li><code>roots</code>: a path must resolve, symlinks included, under a directory listed in <code>LOCAL_FILE_ROOTS</code>.</li>
+<li><code>roots</code>: a path must resolve, symlinks included, under a directory listed in <code>LOCAL_FILE_ROOTS</code> or named by <code>LOCAL_FILE_ROOT</code>.</li>
 <li><code>off</code>: no local file access.</li>
 <li>Default: <code>full</code> under stdio, <code>off</code> under SSE or streamable HTTP.</li>
 <li>Every local read and write goes through one shared check.</li>
@@ -1512,7 +1512,7 @@
 <p><strong>Refusal messages</strong> name the setting. The only configured values they carry are the roots, so a caller can pick a valid path on the next try (§9):</p>
 <ul>
 <li><code>off</code>: <code>"local file access is disabled on this server (LOCAL_FILE_ACCESS=off)"</code></li>
-<li><code>roots</code>: <code>"&lt;path&gt; is outside this server's LOCAL_FILE_ROOTS. Allowed directories: &lt;root&gt;, &lt;root&gt;"</code>. Each root is listed by its configured spelling, the one the containment test matches (§3).</li>
+<li><code>roots</code>: <code>"&lt;path&gt; is outside the directories this server allows (LOCAL_FILE_ROOTS, LOCAL_FILE_ROOT): &lt;root&gt;, &lt;root&gt;"</code>, naming both settings since a root can come from either (#1770). Each root is listed by its configured spelling, the one the containment test matches (§3).</li>
 <li>deny-list: <code>"&lt;path&gt; is one of this server's own credential, config, cache, or log files and can't be read or written by a tool"</code></li>
 <li>tripwire: <code>"local file access is disabled for HTTP requests unless LOCAL_FILE_ACCESS is set explicitly"</code></li>
 </ul>
@@ -1521,11 +1521,12 @@
 <p>Done at import, alongside <code>ENABLED_TOOLS</code>. An invalid value raises <code>SystemExit</code> with a one-line message, so a misconfigured server never starts serving (as implemented, the exit moved to <code>main()</code>'s serving path; see <a href="#as-implemented">As implemented</a>):</p>
 <ul>
 <li><code>LOCAL_FILE_ACCESS</code> not in <code>full|roots|off</code> (case-insensitive).</li>
-<li><code>roots</code> with <code>LOCAL_FILE_ROOTS</code> empty or unset.</li>
-<li>A <code>LOCAL_FILE_ROOTS</code> entry that doesn't exist or isn't a directory.</li>
-<li><code>LOCAL_FILE_ROOTS</code> set while the mode isn't <code>roots</code>: log a <code>WARNING</code> that it's ignored, but don't exit.</li>
+<li><code>roots</code> with <code>LOCAL_FILE_ROOTS</code> and <code>LOCAL_FILE_ROOT</code> both empty or unset.</li>
+<li>A <code>LOCAL_FILE_ROOTS</code> entry, or <code>LOCAL_FILE_ROOT</code>, that doesn't exist or isn't a directory.</li>
+<li><code>LOCAL_FILE_ROOTS</code> or <code>LOCAL_FILE_ROOT</code> set while the mode isn't <code>roots</code>: log a <code>WARNING</code> that it's ignored, but don't exit.</li>
 </ul>
 <p><code>LOCAL_FILE_ROOTS</code> is split on <code>os.pathsep</code> (<code>:</code> on POSIX, <code>;</code> on Windows), like <code>PATH</code>/<code>PYTHONPATH</code>, rather than on the comma <code>ENABLED_TOOLS</code> uses: tool names can't contain commas, but paths can. Each root is resolved with <code>realpath</code> once, at import.</p>
+<p><code>LOCAL_FILE_ROOT</code> (#1770) is one more root, taken whole: not split and not stripped, so it can name a directory whose name holds <code>os.pathsep</code> or edge spaces, which <code>LOCAL_FILE_ROOTS</code> can't. The MCP Bundle's folder picker sets it, since a picked macOS folder named <code>a/b</code> is the POSIX path <code>a:b</code> (<code>docs/design/mcp-bundle.md</code>). It's listed after the <code>LOCAL_FILE_ROOTS</code> entries.</p>
 <h3 id="5-site-inventory-and-choke-points">5. Site inventory and choke points<a class="headerlink" href="#5-site-inventory-and-choke-points" title="Permanent link">&para;</a></h3>
 <p>Each local read or write gets exactly one check, placed at the narrowest shared function. Function names are given rather than line numbers, since line numbers move.</p>
 <table>
