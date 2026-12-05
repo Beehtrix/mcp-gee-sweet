@@ -1526,18 +1526,11 @@ def register(tool):
 
         Note:
             Setting named_style_type to the style a paragraph already has clears its
-            runs' inline text styles (bold, italic, underline, font): updateParagraphStyle
-            re-applies the named style's own text properties to them. Changing a
-            paragraph to a different named style keeps its runs' inline text styles
-            (both checked live). Within one call, a range dict carrying
-            named_style_type plus text-style fields is applied paragraph-style-first,
-            text-style-after, so the text styles named in the same dict are applied
-            after the named style's re-application — no second call is needed for
-            those. A separate call only restores per-run formatting the paragraph
-            already had elsewhere, and only after reading the runs to know it.
-            Passing only text-style fields never takes the updateParagraphStyle path.
-            Setting named_style_type also clears the paragraph's own line_spacing,
-            space_above and space_below, except any the same range dict sets.
+            runs' bold, italic, underline and font, and the paragraph's own
+            line_spacing, space_above and space_below, except any the same range
+            dict sets; changing to a different style keeps all of them. Text styles
+            in the same range dict are applied after the named style, so they
+            stick.
         """
         lc = ctx.request_context.lifespan_context
         if not ranges:
@@ -1673,8 +1666,8 @@ def register(tool):
                     per-edge override, each {"color": {...}, "width": float,
                     "dash_style": str}. Any field omitted from a per-edge dict falls
                     back to the uniform border_color/border_width/border_dash_style
-                    above, if given (the Docs API rejects a border with non-zero width
-                    and no color as "transparent", so a width-only override needs a
+                    above, if given (the Docs API rejects a border with no color as
+                    "transparent", even at width 0, so a width-only override needs a
                     color from somewhere). An edge with no border_<side> key falls back
                     entirely to the uniform border_color/border_width/border_dash_style,
                     if given; with neither, that edge's border is left untouched.
@@ -1701,11 +1694,10 @@ def register(tool):
                "border_bottom": {"color": {"red": 0, "green": 0, "blue": 0}, "width": 1.0}}
             ]
 
-        For form-style column alignment (labels/values lined up without a visible
-        table, since the Docs API can't set tab stops), set padding_top,
-        padding_right, padding_bottom and padding_left all 0 on every cell of a
-        table from insert_doc_table; whether border_width: 0 also hides a table's
-        default visible border hasn't been checked.
+        For labels and values lined up without a visible table (the Docs API can't
+        set tab stops), set border_width 0 with a border_color, and padding_top,
+        padding_right, padding_bottom and padding_left all 0, on every cell of a
+        table from insert_doc_table.
         """
         lc = ctx.request_context.lifespan_context
         if not cells:
@@ -1843,20 +1835,21 @@ def register(tool):
         nesting_level is absolute: a paragraph already in a list is re-bulleted at
         the level asked for, with no need to clear it first, and repeating the same
         call changes nothing. The other items of a target paragraph's list keep
-        their own levels and numbering. The list continues past what sits inside one
-        of its items (a list nested deeper than the item, or an unlisted paragraph
-        indented to the item's text), which keeps its own list or none. A nested
-        list that doesn't use one of the two presets below unchanged (a checklist,
-        custom glyphs or start numbers) ends the list there. A target paragraph
-        inside a nested list, kept deeper than its item, stays in that list.
+        their own levels and numbering. A target in an existing list is re-bulleted
+        together with the touching stretch of that list around it: its items, and
+        the blocks and nested lists inside them, which keep their own list (or
+        none). The stretch ends at a table, an unindented paragraph outside the
+        list, another list at the same or a shallower level, or a nested list that
+        isn't exactly one of the two presets below (a checklist, custom glyphs, or
+        a custom start number or indents). A target paragraph inside a nested list,
+        kept deeper than its item, stays in that list.
 
         A range right after a list item always starts a list of its own; to add a
         paragraph to an existing list, include that list's items in the call. A
         quoted paragraph keeps its quote's indent on top of its list level's. Every
         marker the call remakes keeps the look it had (a paragraph that wasn't
         listed gets a plain one), and each paragraph's text keeps its own styles. A
-        paragraph whose text opens with a literal tab loses it, since the API would
-        read the tab as one more nesting level.
+        paragraph whose text opens with a literal tab loses it.
 
         Use get_doc_structure to obtain start_index/end_index for each target
         range: typically one paragraph's own startIndex/endIndex, or a contiguous
@@ -1871,18 +1864,23 @@ def register(tool):
                 bullet_preset (str, optional): "BULLET_DISC_CIRCLE_SQUARE"
                     (unordered) or "NUMBERED_DECIMAL_ALPHA_ROMAN" (ordered), the
                     two presets this tool is tested with; any other Docs API
-                    preset name is passed through as given. If omitted, an
-                    already-listed paragraph keeps its own list's style, and a
-                    paragraph with no list gets "BULLET_DISC_CIRCLE_SQUARE".
+                    preset name is passed through as given. If omitted, a run
+                    of touching paragraphs takes the preset another range in it
+                    names; failing that, the kind (numbered or bulleted) of the
+                    first item of an existing list in it whose level has a
+                    numbered or symbol glyph, remade with the matching preset
+                    above; failing that, "BULLET_DISC_CIRCLE_SQUARE". Adjacent
+                    ranges with different presets become separate lists.
                 nesting_level (int, optional): 0 = top-level (default), 1 =
                     one level indented, etc. Must be >= 0.
 
         Returns:
             Confirmation with docId and count of batchUpdate requests sent.
             {"error": ...} if ranges is empty, a nesting_level is negative, a
-            range doesn't overlap any paragraph, two explicitly-requested
-            contiguous paragraphs specify conflicting presets, a paragraph in
-            a nested list is given another preset, or the Docs API call fails.
+            range doesn't overlap any paragraph, two different bullet_presets end
+            up in one run of touching paragraphs (joined by a listed paragraph or
+            by a range without a preset), a paragraph that stays in a nested list
+            is given another preset, or the Docs API call fails.
         """
         lc = ctx.request_context.lifespan_context
         if not ranges:
@@ -2121,13 +2119,10 @@ def register(tool):
         ctx: Context = None,
     ) -> dict[str, Any]:
         """
-        Remove list membership (bullets/numbering) from one or more paragraph
-        ranges, leaving each paragraph's text and other styling untouched.
-        The API keeps a nested item's indent as paragraph indentation (36pt
-        per nesting level for the standard presets), so a nested item stays
-        indented after its bullet is gone; a top-level item doesn't. A quoted
-        item is left at its quote's indent instead, without its level's, so it
-        reads back as the quote it was.
+        Remove bullets/numbering from one or more paragraph ranges; text and
+        character styles are unchanged. A nested item keeps an indent of 36pt per
+        former level (a top-level item has none); a quoted item keeps only its
+        quote's indent.
 
         Args:
             doc_id: The Google Doc file ID.
@@ -2136,10 +2131,20 @@ def register(tool):
 
         Returns:
             Confirmation with docId and count of batchUpdate requests sent.
+            {"error": ...} if ranges is empty, a range lacks start_index or
+            end_index, or reading or updating the doc fails.
         """
         lc = ctx.request_context.lifespan_context
         if not ranges:
             return {"error": "ranges list is empty"}
+        # Checked before any call: the request list below indexes both keys, and a
+        # missing one raised a bare KeyError (PR #1776 QA round 1).
+        for r in ranges:
+            missing = [k for k in ("start_index", "end_index") if k not in r]
+            if missing:
+                return {
+                    "error": f"each range needs start_index and end_index; missing {missing[0]}"
+                }
 
         requests = [
             {
@@ -2212,8 +2217,8 @@ def register(tool):
         and 10pt, the spacing a Markdown or HTML write puts around blocks and between
         paragraphs. Text added after a doc's final table, where a write leaves an empty
         paragraph at 1% line spacing with no spacing, is skipped too, whatever its named
-        style: a later paragraph of the same style decides, and only when there is none
-        is it read, giving its font but no line spacing, spacing or 1pt font.
+        style; it's used only when no other paragraph of its style exists, and then
+        without its line spacing, spacing or 1pt size.
 
         Subsequent paragraphs of the same named style type that differ in style are
         ignored — they are treated as intentional individual overrides outside the theme.
@@ -2316,21 +2321,24 @@ def register(tool):
         style defaults via updateNamedStyle. Paragraphs that have explicit individual style
         overrides are unaffected — their styles take precedence over the named style
         defaults. This preserves intentional per-paragraph variations (e.g. a section
-        deliberately styled in a different colour). One exception: a NORMAL_TEXT entry
-        with space_above or space_below replaces the 10pt space below a paragraph that
-        a Markdown or HTML write leaves between paragraphs, so the theme's spacing shows.
+        deliberately styled in a different colour).
+
+        In either mode, a NORMAL_TEXT entry with space_above or space_below removes the
+        10pt paragraph gaps a Markdown or HTML write added (next to tables too, on the
+        side the theme sets), so the theme's spacing shows.
 
         For AI-generated docs where all content uses explicit paragraph/run styles, the
         default mode updates the named style definitions but does not visually change
         existing content. New paragraphs added without explicit styles will inherit the
         updated named style defaults.
 
-        Set overwrite=True to also apply the theme directly to all existing paragraphs,
-        overwriting their current styles including any individual overrides. An empty
-        line that a Markdown or HTML write shrank to nearly no height (between two quotes,
-        before a table, or after a doc's final table) keeps its spacing and its 1pt font,
-        or it would show as a blank line or push a blank last page; anything put in one
-        (text or an image) gets the theme's spacing.
+        Set overwrite=True to also apply the theme directly to every body paragraph
+        outside tables (not headers, footers or footnotes), overwriting their current
+        styles including any individual overrides. An empty line that a Markdown or
+        HTML write shrank to nearly no height (between two quotes, before a table, or
+        after a doc's final table) keeps its spacing and its 1pt font, or it would show
+        as a blank line or push a blank last page; anything put in one (text or an
+        image) gets the theme's spacing.
 
         Theme entry keys (NORMAL_TEXT, HEADING_1-6, TITLE, SUBTITLE). Each entry can
         include (all optional):
@@ -2343,14 +2351,15 @@ def register(tool):
         weight (a Light or Medium face), and with overwrite=True each run's bold and
         weight, its own or its named style's, unless the entry sets bold.
 
-        An optional "table" key applies styling to every table currently in the document:
+        An optional "table" key applies styling to every top-level table in the body (a
+        table nested in a cell isn't styled):
           border_color (dict), border_width (float, points),
           border_dash_style (str, default "SOLID"),
           border_top, border_right, border_bottom, border_left (dict): optional
               per-edge override, each {"color": {...}, "width": float, "dash_style": str}.
               Any field omitted from a per-edge dict falls back to the uniform
               border_color/border_width/border_dash_style above, if given (the Docs API
-              rejects a border with non-zero width and no color as "transparent", so a
+              rejects a border with no color as "transparent", even at width 0, so a
               width-only override needs a color from somewhere). An edge with no
               border_<side> key falls back entirely to the uniform border_color/
               border_width/border_dash_style, if given.
@@ -2360,8 +2369,8 @@ def register(tool):
         Args:
             doc_id: The Google Doc file ID.
             theme: Theme dict. See above for schema.
-            overwrite: If True, also apply styles directly to existing paragraphs,
-                overwriting individual per-paragraph style overrides.
+            overwrite: If True, also apply styles directly to every body paragraph
+                outside tables, overwriting individual per-paragraph style overrides.
 
         Returns:
             Confirmation with docId and count of batchUpdate requests sent.
