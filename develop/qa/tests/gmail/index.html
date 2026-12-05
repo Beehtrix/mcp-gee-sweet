@@ -2256,6 +2256,34 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#default-view-1751" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Default view (#1751)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Default view (#1751)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tc-gm70-a-default-gmail-tools-pointer-to-a-hidden-tool-names-the-runner-that-reaches-it-1758-requires-fresh-interpreter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TC-GM70: A default Gmail tool's pointer to a hidden tool names the runner that reaches it (#1758) ⚠️ requires-fresh-interpreter
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3745,6 +3773,23 @@ Re-run in the case's corrected order, with step 4's drafts taken by their <code>
 <p><strong>Result (2026-10-25) ✅ PASS — PR #1249 QA round 3 (Sky, @ 0d74b78)</strong>
 Run on the sky slot's own tools after a reconnect with <code>GMAIL_SEND=direct</code>: no form, <code>sent: true</code>, <code>id</code>, <code>thread_id</code>, label_ids <code>SENT</code>, no <code>draft_id</code>; <code>list_drafts</code> for <code>tc-gm63</code> returned 0. Trashed.</p>
 <p><strong>Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard E2 (batch 2 of shard E) on a fresh-interpreter <code>GMAIL_SEND=direct</code> server from Aziz's worktree</strong> — sent: true, no draft_id, no drafts left.</p>
+<hr />
+<h2 id="default-view-1751">Default view (#1751)<a class="headerlink" href="#default-view-1751" title="Permanent link">&para;</a></h2>
+<h3 id="tc-gm70-a-default-gmail-tools-pointer-to-a-hidden-tool-names-the-runner-that-reaches-it-1758-requires-fresh-interpreter">TC-GM70: A default Gmail tool's pointer to a hidden tool names the runner that reaches it (#1758) ⚠️ requires-fresh-interpreter<a class="headerlink" href="#tc-gm70-a-default-gmail-tools-pointer-to-a-hidden-tool-names-the-runner-that-reaches-it-1758-requires-fresh-interpreter" title="Permanent link">&para;</a></h3>
+<p><strong>Background:</strong> With <code>ENABLED_TOOLS</code> unset, a client off the lazy-loading list sees only <code>default</code> plus <code>search_tools</code>, <code>run_read_tool</code> and <code>run_tool</code> (#1751). <code>get_message</code>, <code>list_threads</code>, <code>list_drafts</code> and <code>delete_draft</code> aren't in <code>default</code>, so a <code>default</code> Gmail docstring that sends the model to one of them must say which runner reaches it: <code>run_read_tool</code> for a read-only tool, <code>run_tool</code> for <code>delete_draft</code>, which <code>run_read_tool</code> refuses.</p>
+<p><strong>Setup:</strong> <code>ENABLED_TOOLS</code>, <code>TOOL_SEARCH</code> and <code>LOCAL_FILE_ACCESS</code> unset, <code>DEBUG_LEVEL</code> and <code>LOG_FILE</code> set empty. The slot's OAuth token, with <code>gmail.modify</code>. The TC-I75 <code>mcp</code> SDK script on a fresh stdio server, as client <code>cursor</code>. <code>TEST_MESSAGE_ID</code> from the Gmail fixtures.</p>
+<p><strong>Action</strong>
+1. List the tools. Read the descriptions of <code>list_messages</code>, <code>get_thread</code>, <code>send_message</code> and <code>send_draft</code>.
+2. <code>run_read_tool</code> with <code>name="get_message"</code>, <code>arguments={"message_id": "&lt;TEST_MESSAGE_ID&gt;", "include_body": false}</code>; then with <code>name="list_threads"</code>, <code>arguments={"max_results": 1}</code>.
+3. <code>create_draft</code> with <code>to: "{QA+tc-gm70}"</code>, <code>subject: "[mcp-qa:tc-gm70] runner hint"</code>, <code>body: "mcp-gee-sweet TC-GM70"</code>. Then <code>run_read_tool</code> with <code>name="list_drafts"</code>, <code>arguments={"query": "subject:([mcp-qa:tc-gm70] runner hint)"}</code>.
+4. <code>run_read_tool</code> with <code>name="delete_draft"</code>, <code>arguments={"draft_id": &lt;step 3's id&gt;}</code>; then <code>delete_draft</code> called directly; then <code>run_tool</code> with the same <code>name</code> and <code>arguments</code>. Then step 3's <code>list_drafts</code> again.</p>
+<p><strong>Checks</strong>
+- 1: 40 tools; <code>get_message</code>, <code>list_threads</code>, <code>list_drafts</code> and <code>delete_draft</code> not listed; <code>run_read_tool</code> and <code>run_tool</code> listed. <code>list_messages</code> names <code>get_message</code> with <code>(through run_read_tool when this server doesn't list it)</code>; <code>get_thread</code> names <code>list_threads</code> and <code>get_message</code> (in <code>include_body</code>) each with the <code>run_read_tool</code> note; <code>send_message</code> names <code>list_drafts</code> with the <code>run_read_tool</code> note and <code>delete_draft</code> with <code>(delete_draft through run_tool when this server doesn't list it)</code>; <code>send_draft</code>'s <code>draft_id</code> names <code>list_drafts</code> with the <code>run_read_tool</code> note
+- 2: both succeed
+- 3: the draft is created, and <code>list_drafts</code> finds it
+- 4: <code>run_read_tool</code> is <code>isError</code> with <code>delete_draft can change data (it isn't marked read-only), so run_read_tool won't run it. Use run_tool.</code>; the direct call is <code>isError</code> with <code>Unknown tool: delete_draft</code>; <code>run_tool</code> returns <code>{"id": ..., "action": "deleted"}</code>; <code>list_drafts</code> no longer finds it</p>
+<p><strong>Cleanup:</strong> none beyond step 4's delete.</p>
+<p><strong>Result (2026-12-05) ✅ PASS — PR #1767 round 1 (Sky), fresh stdio server from <code>83ec73b2</code> through an <code>mcp</code> SDK <code>ClientSession</code> as <code>cursor</code>, OAuth token with <code>gmail.modify</code></strong> — 1: 40 tools; the four hidden tools not listed, <code>run_read_tool</code>/<code>run_tool</code>/<code>search_tools</code> listed; every pointer in the four descriptions carries its note, with the runner the target's <code>readOnlyHint</code> picks. 2: <code>get_message</code> returned the plain fixture's metadata, <code>list_threads</code> one thread. 3: draft created, <code>list_drafts</code> found it (1 match). 4: <code>run_read_tool</code> refused with the expected text; direct call <code>Unknown tool: delete_draft</code>; <code>run_tool</code> returned <code>action: "deleted"</code>; <code>list_drafts</code> no longer found it. A scan of every listed tool's description for a hidden tool's name left two Gmail mentions without a note, both descriptive rather than a pointer to call: <code>send_draft</code>'s "(e.g. by update_draft)" and <code>get_thread</code>'s "same shape as get_message". The non-Gmail pointers are #1768.</p>
 
 
 
