@@ -1962,6 +1962,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#tc-r48-a-tab-named-like-a-cell-reference-is-read-as-the-tab-not-as-that-cell-of-the-first-sheet-1792" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TC-R48: A tab named like a cell reference is read as the tab, not as that cell of the first sheet (#1792)
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2953,6 +2964,30 @@ Run 1 (kai-sa) or run 2 re-run (kai-oauth); observed values matched the TC check
 <p>Cleanup: run folder QA-orn-S5-2026-11-08 trashed (it held the fixture copy; the two QA-Summary-183 throwaways were trashed first). Nothing kept. Remaining local scratch: small grid JSONs r03/r03b/r31–r33 in tmp/S5 (≤21 KB each).
 Counts: 48 cases — 47 PASS, 0 FAIL, 0 PARTIAL, 1 SKIP (TC-R03e).
 Filed as #1430 (cosmetic): get_sheet_data(include_grid_data=True) cap error reads "Narrow the range, or Pass local_path …" (capital P mid-sentence; <code>tools/sheets/data.py</code> hint + <code>enforce_response_size_cap</code> text).</p>
+<hr />
+<h3 id="tc-r48-a-tab-named-like-a-cell-reference-is-read-as-the-tab-not-as-that-cell-of-the-first-sheet-1792">TC-R48: A tab named like a cell reference is read as the tab, not as that cell of the first sheet (#1792)<a class="headerlink" href="#tc-r48-a-tab-named-like-a-cell-reference-is-read-as-the-tab-not-as-that-cell-of-the-first-sheet-1792" title="Permanent link">&para;</a></h3>
+<p><strong>Background:</strong> A bare range such as <code>Q1</code> or <code>R1C1</code> is a cell reference to Sheets, so before #1792 a read of a tab with that name and no <code>range</code> returned cell <code>Q1</code> (or <code>A1</code>) of the first sheet instead of the tab. Every tab name is now sent quoted.</p>
+<p><strong>Setup:</strong>
+1. <code>create_spreadsheet(title="TC-R48", folder_id={FOLDER_ID})</code>. Record <code>spreadsheetId</code> as <code>{SCRATCH}</code>. Its one tab is <code>Sheet1</code>.
+2. <code>create_sheet(spreadsheet_id={SCRATCH}, title="Q1")</code> and <code>create_sheet(spreadsheet_id={SCRATCH}, title="R1C1")</code>
+3. <code>update_cells(spreadsheet_id={SCRATCH}, sheet="Q1", range="A1:B2", data=[["q1-a", "q1-b"], ["q1-c", "q1-d"]])</code>
+4. <code>update_cells(spreadsheet_id={SCRATCH}, sheet="R1C1", range="A1:B1", data=[["r1c1-a", "r1c1-b"]])</code>
+5. <code>update_cells(spreadsheet_id={SCRATCH}, sheet="Sheet1", range="Q1", data=[["marker-Sheet1-Q1"]])</code> (the cell a bare <code>Q1</code> names)</p>
+<p><strong>Steps</strong>
+1. <code>get_sheet_data(spreadsheet_id={SCRATCH}, sheet="Q1")</code>
+2. <code>get_sheet_data(spreadsheet_id={SCRATCH}, sheet="R1C1")</code>
+3. <code>get_multiple_sheet_data(queries=[{"spreadsheet_id": "{SCRATCH}", "sheet": "Q1"}, {"spreadsheet_id": "{SCRATCH}", "sheet": "R1C1"}])</code>
+4. <code>find_in_spreadsheet(spreadsheet_id={SCRATCH}, query="q1-c", sheet="Q1")</code>
+5. <code>get_sheet_data(spreadsheet_id={SCRATCH}, sheet="Sheet1", range="Q1")</code></p>
+<p><strong>Checks</strong>
+- 1 returns <code>valueRanges[0].range</code> <code>'Q1'!A1:Z1000</code> and values <code>[["q1-a", "q1-b"], ["q1-c", "q1-d"]]</code>, not <code>[["marker-Sheet1-Q1"]]</code>
+- 2 returns <code>valueRanges[0].range</code> <code>'R1C1'!A1:Z1000</code> and values <code>[["r1c1-a", "r1c1-b"]]</code>, not an empty <code>Sheet1!A1</code>
+- 3 returns the same two tabs' values as 1 and 2
+- 4 returns one match: <code>{"sheet": "Q1", "cell": "A2", "value": "q1-c"}</code>
+- 5 returns <code>valueRanges[0].range</code> <code>Sheet1!Q1</code>, the tab name bare as Sheets reports it (and as setup step 5's <code>updatedRange</code> reads), and values <code>[["marker-Sheet1-Q1"]]</code></p>
+<p><strong>Cleanup:</strong> <code>delete_file(file_id={SCRATCH})</code>.</p>
+<p><strong>Result (2026-12-06) ✅ PASS — PR #1798 round 1 (Kit) @ 61501329, OAuth on <code>mcp-gee-sweet-kit</code>, scratch spreadsheet in the Shared Drive default folder</strong> — 1 → range <code>'Q1'</code>, <code>[["q1-a","q1-b"],["q1-c","q1-d"]]</code>. 2 → range <code>'R1C1'</code>, <code>[["r1c1-a","r1c1-b"]]</code>. 3 → the same two tabs' values. 4 → <code>[{"sheet":"Q1","cell":"A2","value":"q1-c"}]</code>. TC-W46 ran next on this same spreadsheet before cleanup. Also checked: <code>import_csv_to_sheet(sheet_name="Q1")</code> wrote 2 rows, and <code>get_sheet_data(sheet="Q1")</code> read them back. Noted: setup step 5's <code>update_cells</code> reply carried Sheets' own <code>updatedRange</code> <code>Sheet1!Q1</code>, unquoted, while <code>get_sheet_data(sheet="Sheet1", range="Q1")</code> now echoes <code>'Sheet1'!Q1</code>. Scratch spreadsheets trashed.</p>
+<p><strong>Result (2026-12-06) ✅ PASS — PR #1798 round 2 (Kit) @ 9049ad3a, OAuth on <code>mcp-gee-sweet-kit</code>, scratch spreadsheet in the Shared Drive default folder</strong> — 1 → range <code>'Q1'!A1:Z1000</code>, <code>[["q1-a","q1-b"],["q1-c","q1-d"]]</code>. 2 → range <code>'R1C1'!A1:Z1000</code>, <code>[["r1c1-a","r1c1-b"]]</code>. 3 → the same two tabs' values. 4 → <code>[{"sheet":"Q1","cell":"A2","value":"q1-c"}]</code>. 5 → range <code>Sheet1!Q1</code>, matching setup step 5's <code>updatedRange</code> <code>Sheet1!Q1</code>, and <code>[["marker-Sheet1-Q1"]]</code>. Also checked: <code>get_sheet_data(sheet="Q1", local_path=&lt;dir&gt;/)</code> manifest <code>range</code> <code>'Q1'!A1:Z1000</code>. TC-W46 ran next on this same spreadsheet. Scratch spreadsheet trashed, local dir removed.</p>
 
 
 

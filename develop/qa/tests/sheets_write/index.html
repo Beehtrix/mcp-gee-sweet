@@ -1957,6 +1957,34 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#tab-names" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tab names
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Tab names">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tc-w46-clear_values-on-a-tab-named-like-a-cell-reference-clears-that-tab-not-a-cell-of-the-first-sheet-1792" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TC-W46: clear_values on a tab named like a cell reference clears that tab, not a cell of the first sheet (#1792)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2799,6 +2827,26 @@ Run 2 (kai-oauth): every check matched; no classifier denials or timeouts.</p>
 <p><strong>Cleanup:</strong> <code>delete_file(file_id={SCRATCH})</code>.</p>
 <p><strong>Result (2026-11-14) ✅ PASS — PR #1492 round 1 (Kit) @ 520a3830, OAuth on <code>mcp-gee-sweet-kit</code>, scratch spreadsheet on the Shared Drive</strong> — step 1: <code>sheet data cache marked dirty … (write landed: no)</code>, <code>cancelled update_cells while its write was in flight; the tool returned nothing</code>, then <code>(write landed: yes)</code>, <code>writes sent: 1; landed: 1</code>. Step 2: the same sequence with <code>sheet structure cache marked dirty</code> and <code>create_sheet</code>. Step 3: <code>A1</code> = <code>INFLIGHT1265</code>; <code>list_sheets</code> → <code>["Sheet1", "TC-1265 sheet"]</code>. Each step passed on its first run. Scratch spreadsheet trashed.</p>
 <p><strong>Result (2026-11-14) ✅ PASS — PR #1492 round 2 (Kit) @ 29d6297c, OAuth on <code>mcp-gee-sweet-kit</code>, scratch spreadsheet on the Shared Drive</strong> — re-run after the <code>invalidating</code>/<code>execute_in_thread</code> change. Both script steps printed the same sequence as round 1 on their first run, ending <code>writes sent: 1; landed: 1</code>. Step 3: <code>A1</code> = <code>INFLIGHT1265</code>; <code>list_sheets</code> → <code>["Sheet1", "TC-1265 sheet"]</code>. Scratch spreadsheet trashed.</p>
+<hr />
+<h2 id="tab-names">Tab names<a class="headerlink" href="#tab-names" title="Permanent link">&para;</a></h2>
+<h3 id="tc-w46-clear_values-on-a-tab-named-like-a-cell-reference-clears-that-tab-not-a-cell-of-the-first-sheet-1792">TC-W46: clear_values on a tab named like a cell reference clears that tab, not a cell of the first sheet (#1792)<a class="headerlink" href="#tc-w46-clear_values-on-a-tab-named-like-a-cell-reference-clears-that-tab-not-a-cell-of-the-first-sheet-1792" title="Permanent link">&para;</a></h3>
+<p><strong>Background:</strong> Before #1792, <code>clear_values(sheet="Q1")</code> with no <code>range</code> sent the bare range <code>Q1</code>, which Sheets reads as cell <code>Q1</code> of the first sheet: it returned <code>clearedRange: "Sheet1!Q1"</code>, erased that cell, and left the <code>Q1</code> tab untouched. Every tab name is now sent quoted.</p>
+<p><strong>Setup:</strong>
+1. <code>create_spreadsheet(title="TC-W46", folder_id={FOLDER_ID})</code>. Record <code>spreadsheetId</code> as <code>{SCRATCH}</code>. Its one tab is <code>Sheet1</code>.
+2. <code>create_sheet(spreadsheet_id={SCRATCH}, title="Q1")</code>
+3. <code>update_cells(spreadsheet_id={SCRATCH}, sheet="Q1", range="A1:B2", data=[["q1-a", "q1-b"], ["q1-c", "q1-d"]])</code>
+4. <code>update_cells(spreadsheet_id={SCRATCH}, sheet="Sheet1", range="Q1", data=[["marker-Sheet1-Q1"]])</code> (the cell a bare <code>Q1</code> names)</p>
+<p><strong>Steps</strong>
+1. <code>clear_values(spreadsheet_id={SCRATCH}, sheet="Q1")</code>
+2. <code>get_sheet_data(spreadsheet_id={SCRATCH}, sheet="Q1", range="A1:B2")</code>
+3. <code>get_sheet_data(spreadsheet_id={SCRATCH}, sheet="Sheet1", range="Q1")</code></p>
+<p><strong>Checks</strong>
+- 1 returns <code>clearedRange</code> <code>'Q1'!A1:Z1000</code>, not <code>Sheet1!Q1</code>
+- 2 returns no values: the <code>Q1</code> tab was cleared
+- 3 still returns <code>[["marker-Sheet1-Q1"]]</code>: the first sheet's cell was not touched</p>
+<p><strong>Cleanup:</strong> <code>delete_file(file_id={SCRATCH})</code>.</p>
+<p><strong>Result (2026-12-06) ✅ PASS — PR #1798 round 1 (Kit) @ 61501329, OAuth on <code>mcp-gee-sweet-kit</code></strong> — run on TC-R48's scratch spreadsheet, which already held this case's setup state. 1 → <code>clearedRange</code> <code>'Q1'!A1:Z1000</code>. 2 → <code>values: []</code>. 3 → <code>[["marker-Sheet1-Q1"]]</code>. Scratch spreadsheet trashed.</p>
+<p><strong>Result (2026-12-06) ✅ PASS — PR #1798 round 2 (Kit) @ 9049ad3a, OAuth on <code>mcp-gee-sweet-kit</code></strong> — run on TC-R48's scratch spreadsheet. 1 → <code>clearedRange</code> <code>'Q1'!A1:Z1000</code>. 2 → <code>values: []</code>. 3 → range <code>Sheet1!Q1</code>, <code>[["marker-Sheet1-Q1"]]</code>. Scratch spreadsheet trashed.</p>
 
 
 
