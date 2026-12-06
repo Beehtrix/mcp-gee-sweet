@@ -63,6 +63,18 @@ _CONTAINER_TAGS = {
 # Newer stdlib HTMLParser versions read <xmp>'s and <plaintext>'s content as raw text,
 # which suits code: there it's one text run either way.
 _PRE_ALIASES = {"listing": "pre", "xmp": "pre", "plaintext": "pre"}
+# The tags after whose start tag a browser's parser ignores one line break (the HTML
+# spec's "in body" rules for "pre" and "listing"); <xmp> and <plaintext> keep it.
+_SKIPS_FIRST_NEWLINE = frozenset({"pre", "listing"})
+
+
+def _without_first_line_break(text: str) -> str:
+    """`text` without one line break at its start, if it opens with one: the line break
+    a browser's parser ignores right after <pre> (#1229). html_to_ast has already made
+    every CRLF and CR an LF."""
+    return text[1:] if text.startswith("\n") else text
+
+
 # The block tag of a paragraph opened for text directly inside a container. Never a
 # _BLOCK_TAGS entry: only _end_anonymous_block closes it.
 _ANONYMOUS_BLOCK = "div"
@@ -522,6 +534,89 @@ def _without_trailing_line_break(runs: list[Run | Image]) -> list[Run | Image]:
     return runs
 
 
+def _without_line_break_edges(
+    runs: list[Run | Image], *, keep_indent: bool = False
+) -> list[Run | Image]:
+    """`runs` without the formatting whitespace at either end of their text when that
+    whitespace holds a line break (#1229): pretty-printed HTML writes `<p>\\n  Hello\\n</p>`,
+    a browser shows "Hello", and each "\\n" left in a block's text reaches the Docs API
+    as a paragraph break, an empty paragraph (a bulleted one in an `<li>`). A line break
+    is "\\n": html_to_ast normalizes CRLF and CR to it first. Each edge is read across
+    runs, since an inline tag flushes the text before it into a run of its own
+    (`<h2>\\n  <a>link</a>\\n</h2>`), and goes whole, its spaces with its line break.
+    With keep_indent (bare text, whose lines are paragraphs) the leading edge goes only
+    through its last line break, so the first line keeps its indentation as the others
+    do. An edge holding no line break stays: an authored space, and an "&nbsp;" or a
+    <br>'s "\\v", which aren't ASCII formatting whitespace (#402, #444). An image is
+    content. Runs that are nothing but formatting whitespace holding a line break come
+    back empty. Returns new Run objects; the caller's are never changed."""
+    return _without_line_break_edge_runs(
+        _without_line_break_edge_runs(runs, leading=True, keep_indent=keep_indent),
+        leading=False,
+        keep_indent=False,
+    )
+
+
+def _last_line_break_end(text: str) -> int:
+    """The offset just past the last line break in `text`, or -1 if none."""
+    last = text.rfind("\n")
+    return last + 1 if last != -1 else -1
+
+
+def _without_line_break_edge_runs(
+    runs: list[Run | Image], *, leading: bool, keep_indent: bool
+) -> list[Run | Image]:
+    """One side of _without_line_break_edges: the runs at that end that are nothing but
+    formatting whitespace, plus the edge of the first run with content, dropped together
+    when together they hold a line break; with keep_indent, on the leading side, only
+    through the last line break."""
+    n = len(runs)
+    i = 0
+    # Leading side only: the run and offset just past the edge's last line break.
+    cut: tuple[int, int] | None = None
+    has_break = False
+    while i < n:
+        index = i if leading else n - 1 - i
+        run = runs[index]
+        if not (isinstance(run, Run) and _is_formatting_whitespace(run.text)):
+            break
+        end = _last_line_break_end(run.text)
+        if end != -1:
+            has_break = True
+            cut = (index, end)
+        i += 1
+    if i == n:
+        return [] if has_break else runs
+    index = i if leading else n - 1 - i
+    boundary = runs[index]
+    if isinstance(boundary, Run):
+        text = boundary.text
+        kept = (
+            text.lstrip(_ASCII_FORMATTING_WHITESPACE)
+            if leading
+            else text.rstrip(_ASCII_FORMATTING_WHITESPACE)
+        )
+        edge = text[: len(text) - len(kept)] if leading else text[len(kept) :]
+        end = _last_line_break_end(edge)
+        if end != -1:
+            has_break = True
+            cut = (index, end)
+        boundary = replace(boundary, text=kept)
+    if not has_break:
+        return runs
+    if not leading:
+        return [*runs[:index], boundary]
+    if keep_indent and cut is not None:
+        # Keep the indentation after the last line break, which may sit in the runs
+        # that follow it (each a run of formatting whitespace) and in the boundary.
+        at, offset = cut
+        head = runs[at]
+        assert isinstance(head, Run)
+        rest = head.text[offset:]
+        return [*([replace(head, text=rest)] if rest else []), *runs[at + 1 :]]
+    return [boundary, *runs[index + 1 :]]
+
+
 def _is_resumed_authored_whitespace(resumed: bool, runs: list[Run | Image], raw_text: str) -> bool:
     """True when a resumed block's segment is non-empty and its full,
     unstripped text is whitespace-only per str.strip() but not made up
@@ -627,9 +722,9 @@ def _collapse_soft_breaks(
     "\\v", which already breaks the line. Only ASCII formatting whitespace collapses, so
     an authored "&nbsp;" stays. The stretch's space goes in the run where it starts.
 
-    A stretch at either end of the text is left as it is: whitespace at a block's edges
-    is #1229's question, and the trimming rules for a segment's edges (#402, #444,
-    #1116) already decide what reaches here. So is <pre> text, whose line breaks are
+    A stretch at either end of the text is left as it is: _emit_block_node drops the
+    edges after this runs (_without_line_break_edges, #1229), and the trimming rules for
+    a segment's edges (#402, #444, #1116) decide what reaches here. So is <pre> text, whose line breaks are
     the code's, and a table cell's, which is #1221's. Returns new Run objects; the
     caller's are never changed.
 
@@ -772,7 +867,8 @@ def _drop_final_line_break(runs: list[Run | Image]) -> tuple[list[Run | Image], 
     segment's text (at a block's end or right before a nested block), but Docs draws an
     empty line for a paragraph's final "\\v" (PR #1356 QA round 1). A segment left with
     nothing is still a line: _emit_block_node keeps it (round 3). Only one goes: `a<br><br>` keeps one empty line,
-    as a browser shows. The whitespace after it is left for #1229. Returns new Run
+    as a browser shows. The whitespace after it stays here; _emit_block_node's edge
+    trim drops it when it holds a line break (#1229). Returns new Run
     objects; the caller's are never changed."""
     for i in range(len(runs) - 1, -1, -1):
         run = runs[i]
@@ -1051,6 +1147,12 @@ class _AstParser(HTMLParser):
         # _tag_depth, which its start tag never incremented (PR #1301 QA round 1).
         self._li_heading_tags: list[str] = []
         self._in_pre = False  # inside <pre>; text is literal, runs get font_family
+        # True from a <pre> or <listing> start tag until the next token, in the body, a
+        # table cell or a caption: a browser's parser ignores one line break that is
+        # that token (PR #1586 review, #1229), so `<pre>\ncode` has no empty first
+        # line, while `<pre><code>\ncode` keeps it, as does `<xmp>`, which the rule
+        # doesn't cover. Every token handler clears it; handle_data consumes it.
+        self._pre_fresh = False
 
         # Ids of the open <blockquote> tags, outermost first (#476, #1098); its
         # length is the nesting depth. Read directly (via _blockquote_fields) at
@@ -1180,12 +1282,6 @@ class _AstParser(HTMLParser):
         # Open <pre> tags inside a table cell, whose whitespace is never trimmed
         # and whose runs are code-styled (#1417), like a body <pre>'s.
         self._cell_pre_depth = 0
-        # True between a <pre> that opened inside the caption being captured and
-        # the caption path's first data chunk inside it: a browser's parser
-        # ignores the one line break right after <pre>, so the caption's code
-        # block starts without an empty first line (PR #1586 review). Cleared by
-        # the first data, by </pre> and by the caption capture itself.
-        self._caption_pre_fresh = False
         # #1418: the cell's next text sits right after a nested table's </table>, so
         # its leading source spacing collapses at the start of the line that follows,
         # as a browser draws it (see handle_data). Cleared at a cell's start and end.
@@ -1998,11 +2094,21 @@ class _AstParser(HTMLParser):
             runs, li_checked = _take_task_list_marker(runs)
         # Line breaks (#1230). A <pre> interrupted by a nested block lands here too; its
         # text is literal. Bare top-level text keeps its source line breaks (_open_block).
+        # Whether the segment held any text at all, before its edges go: a fresh <p>
+        # holding only whitespace is a spacer (#402), `<p>\n</p>` as much as `<p> </p>`.
+        had_runs = bool(runs)
         if tag != "pre":
             if not self._block_implicit:
                 runs = _collapse_soft_breaks(runs)
             if self._ends_with_line_break:
                 runs, _ = _drop_final_line_break(runs)
+            # A source line break at the block's start or end, with the indentation
+            # around it, is layout a browser doesn't show (#1229). After the final
+            # <br>'s drop, so `a<br>\n</p>` loses both, and after the task-list
+            # marker's read, whose "[ ] \n" is an empty task item. Bare text too: its
+            # line breaks inside are paragraphs (_open_block), but one at its edge is
+            # the break after a tag (`<p>x</p>\nhello`) or a final line's end.
+            runs = _without_line_break_edges(runs, keep_indent=self._block_implicit)
         raw_text = "".join(r.text for r in runs if isinstance(r, Run))
         has_image = any(isinstance(r, Image) for r in runs)
         if tag != "pre" and self._segment_had_line_break and not has_image:
@@ -2027,7 +2133,7 @@ class _AstParser(HTMLParser):
             self._nodes.append(self._make_bullet_item(runs, checked=li_checked))
             return
         if not _has_content(runs):
-            is_fresh_paragraph_whitespace = tag == "p" and bool(runs) and not self._block_resumed
+            is_fresh_paragraph_whitespace = tag == "p" and had_runs and not self._block_resumed
             # A container's "&nbsp;" draws a line and its source indentation doesn't,
             # the same test a resumed segment needs (<div>&nbsp;</div>, #1391).
             is_resumed_authored_whitespace = _is_resumed_authored_whitespace(
@@ -2256,8 +2362,13 @@ class _AstParser(HTMLParser):
     # ------------------------------------------------------------------
 
     def handle_starttag(self, tag, attrs):
+        # Only <pre> and <listing> skip the line break after them; <xmp> and
+        # <plaintext> parse as <pre> but keep it.
+        skips_first_newline = tag in _SKIPS_FIRST_NEWLINE
         tag = _PRE_ALIASES.get(tag, tag)
         attr_dict = dict(attrs)
+        # Any tag is the next token after a <pre> (the <pre> branches below set it).
+        self._pre_fresh = False
 
         # --- open-element stack (#1391) ---
         # A hidden element, and everything inside one, is tracked and nothing else: no
@@ -2425,6 +2536,7 @@ class _AstParser(HTMLParser):
             self._interrupt_open_block("pre")
             self._open_block("pre", resumed=False, named_style=None)
             self._in_pre = True
+            self._pre_fresh = skips_first_newline
             return
 
         # --- block elements ---
@@ -2723,13 +2835,13 @@ class _AstParser(HTMLParser):
                 # is open keeps its line breaks as the code's (see handle_data),
                 # not as soft breaks a browser shows as one space.
                 self._cell_pre_depth += 1
-                # The caption's <pre> drops the newline a browser's parser
-                # ignores right after its start tag, and the final one before
-                # its </pre> — the same edges the body <pre> trims at its close
-                # (PR #1586 review): fenced code arrives as
-                # "<pre><code>x\n</code></pre>", whose trailing "\n" read as
-                # an empty line, and "<pre>\nx" kept an empty first one.
-                self._caption_pre_fresh = self._capturing_caption()
+                # The newline a browser's parser ignores right after its start
+                # tag goes, in a cell as in a caption (handle_data, #1229). A
+                # caption's <pre> also drops the final one before its </pre> —
+                # the same edge the body <pre> trims at its close (PR #1586
+                # review): fenced code arrives as "<pre><code>x\n</code></pre>",
+                # whose trailing "\n" read as an empty line.
+                self._pre_fresh = skips_first_newline
             elif tag == "br":
                 in_pre = self._in_pre or self._cell_pre_depth > 0
                 # Inside a <pre> in a caption the break is still "\v": the
@@ -2804,6 +2916,8 @@ class _AstParser(HTMLParser):
         a comment never opens one). Nothing in it reaches the Doc, but inside an open
         block it draws the boundary #1619's trim needs: the whitespace after it is
         padding after a hidden element, not the block's content."""
+        # A comment is the next token after a <pre>: the line break after it stays.
+        self._pre_fresh = False
         if (
             not self._hidden_depth
             and self._block_tag is not None
@@ -2812,6 +2926,17 @@ class _AstParser(HTMLParser):
             and not self._capturing_caption()
         ):
             self._arm_trailing_padding()
+
+    # Nothing in a processing instruction or a declaration reaches the Doc, but each
+    # is a token: one right after a <pre> keeps the line break after it (#1229).
+    def handle_pi(self, data):
+        self._pre_fresh = False
+
+    def handle_decl(self, decl):
+        self._pre_fresh = False
+
+    def unknown_decl(self, data):
+        self._pre_fresh = False
 
     def _arm_trailing_padding(self) -> None:
         """A boundary just ended inside the open block — a transparent `</p>` in a
@@ -2889,6 +3014,7 @@ class _AstParser(HTMLParser):
 
     def handle_endtag(self, tag):
         tag = _PRE_ALIASES.get(tag, tag)
+        self._pre_fresh = False  # the next token after a <pre>, as a start tag is
         # Text still buffered when a close tag arrives was typed inside the elements
         # that close is about to pop, so it must keep the formatting they record
         # (#1404): flush it while they are all still on the stack, before
@@ -3335,7 +3461,6 @@ class _AstParser(HTMLParser):
         elif tag == "pre":
             was_caption_pre = self._cell_pre_depth > 0 and self._capturing_caption()
             self._cell_pre_depth = max(0, self._cell_pre_depth - 1)
-            self._caption_pre_fresh = False
             if was_caption_pre:
                 self._strip_caption_pre_final_break()
 
@@ -3496,6 +3621,19 @@ class _AstParser(HTMLParser):
     def handle_data(self, data):
         if self._hidden_depth:
             return
+        # html_to_ast made every source CR an LF, so a CR here came from a "&#13;"
+        # reference. A browser draws it as a space, in <pre> too (CSS Text treats a CR
+        # like a space), and the Docs API drops it: left in, the words beside it
+        # joined, and every request position after it counted a character the Doc
+        # doesn't hold, which failed the batch (PR #1799 QA round 3).
+        data = data.replace("\r", " ")
+        if self._pre_fresh:
+            # The one line break a browser's parser ignores right after <pre> or
+            # <listing>, in the body, a cell or a caption; any other is the code's.
+            self._pre_fresh = False
+            data = _without_first_line_break(data)
+            if not data:
+                return
         if self._capturing_caption():
             # #1402: caption text is captured raw (inline styles still apply —
             # the inline-tag gate below reads the same depths), and trimmed of
@@ -3506,12 +3644,6 @@ class _AstParser(HTMLParser):
             if not all(c in _ASCII_FORMATTING_WHITESPACE for c in data):
                 self._ends_with_line_break = False
             if self._cell_pre_depth > 0:
-                if self._caption_pre_fresh:
-                    # A browser's parser ignores the one line break right after
-                    # <pre>, so the caption's code block starts without an
-                    # empty first line (PR #1586 review).
-                    self._caption_pre_fresh = False
-                    data = data[1:] if data.startswith("\n") else data
                 # Inside a <pre> of this caption: the code's own line breaks are
                 # hard breaks, written "\v" now so the soft-break collapsing at
                 # the caption's close leaves them — only the text inside the
@@ -3821,6 +3953,12 @@ class _TableBuilder:
 def html_to_ast(html: str) -> list[DocNode]:
     """Parse an HTML string into a list of DocNode objects."""
     parser = _AstParser()
-    parser.feed(html)
+    # A browser normalizes every CRLF and lone CR in its input to LF before it
+    # tokenizes (the HTML spec's input-stream preprocessing), so the parser reads one
+    # line break, "\n", everywhere: block edges, soft breaks, bare text's lines, a
+    # <pre>'s code (PR #1799 QA rounds 1 and 2). A "&#13;" reference decodes to CR
+    # after this, as in a browser, where it's drawn as a space, not a line break;
+    # handle_data makes it one (round 3).
+    parser.feed(html.replace("\r\n", "\n").replace("\r", "\n"))
     parser._finalize()
     return parser._nodes

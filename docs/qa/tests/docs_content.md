@@ -7969,7 +7969,7 @@ print(len(reqs), 'links set')
 - K5: seven paragraphs, `a` through `g`, one letter each. `g` is present
 - K6: a bullet `x`, then `a`, `b` and `y` as unbulleted paragraphs indented under it (inside the item). `y` has the same indent as `a` and `b`
 - K7: six paragraphs, `a` through `f`. `f` is present
-- K8: a bullet whose text is `[x]` (not a checkbox), and a checkbox bullet `task`, unchecked, in one list. An empty bullet between them is the `[x]` item's trailing source line break, #1229's open defect (`<li>a` + a newline + `</li>` does the same on `develop`): record it, don't fail on it
+- K8: a bullet whose text is `[x]` (not a checkbox), and a checkbox bullet `task`, unchecked, in one list, with no empty bullet between them (the `[x]` item's trailing source line break, dropped since #1229)
 - K9: two items in one numbered list, `a\vb` and `cd`
 - K10: one paragraph `a\vb\vc\vd\ve`, then `x`, then a `HEADING_2` `h`, and no `yy` or `zz` paragraph
 - No group's text is missing, and `end` is the last paragraph
@@ -7979,6 +7979,14 @@ print(len(reqs), 'links set')
 **Result (2026-12-01) ❌ FAIL — Kit, PR #1715 round 1 (`1988297`).** `mcp-gee-sweet-kit` (OAuth), run folder in the Shared Drive, checked with `get_doc_structure`. K1: one paragraph `a\vb\vc`. K2: one `HEADING_2` `Title\vSub\vmore`. K3: bullets `a` and `b` in one list, then unbulleted `c`. K4: bullets `a\vdesc` and `b` in one list. K5: seven paragraphs `a`–`g`, `g` present (`c`–`g` aren't bold while `a` and `b` are; `develop` gives the same, a browser-recovery styling difference tracked in #1329). K6: bullet `x`, then unbulleted `a`, `b`, `y`. K7: six paragraphs `a`–`f`, `f` italic. **K8 fails:** the list is three bullets in one list: `[x]`, then an **empty bullet** (`\n` only), then `☐ task`. `html_to_ast` keeps the `[x]` item's text as `"[x]\n"`, with its source line break, and that `\n` becomes a second, empty bulleted paragraph. `end` is the last text paragraph. Indents weren't read: `get_doc_structure` doesn't report them. Doc and run folder trashed.
 
 **Result (2026-12-01) ✅ PASS — Kit, PR #1715 round 2 (`e570c4e`).** `mcp-gee-sweet-kit` (OAuth), run folder in the Shared Drive, checked with `get_doc_structure`. K1: one paragraph `a\vb\vc`. K2: one `HEADING_2` `Title\vSub\vmore`. K3: bullets `a` and `b` in one list, then unbulleted `c`. K4: bullets `a\vdesc` and `b` in one list. K5: seven paragraphs `a`–`g` (`c`–`g` not bold, as on `develop`; #1329). K6: bullet `x`, then unbulleted `a`, `b`, `y`. K7: six paragraphs `a`–`f`, `f` italic. K8: in one list, `[x]` as text, an empty bullet (recorded as #1229's trailing source line break, per the check), then `☐ task`. K9: numbered list, `a\vb` and `cd`. K10: one paragraph `a\vb\vc\vd\ve`, then `x`, then `HEADING_2` `h`, with no `yy` or `zz`. `end` is the last text paragraph. Indents weren't read: `get_doc_structure` doesn't report them. Doc and run folder trashed.
+
+**Result (2026-12-06) ✅ PASS — Sky, PR #1799 round 1 (`e09f57cb`).** `mcp-gee-sweet-sky` (OAuth), run folder in the Shared Drive, read raw with `documents().get()`. K1: one paragraph `a\vb\vc`. K2: one `HEADING_2` `Title\vSub\vmore`. K3: bullets `a` and `b` in one list, then unbulleted `c`. K4: bullets `a\vdesc` and `b` in one list. K5: seven paragraphs `a`–`g`. K6: bullet `x`, then unbulleted `a`, `b`, `y`. K7: six paragraphs `a`–`f`. K8: `[x]` as text and `☐ task` in one list, **no empty bullet between them**. K9: one numbered list, `a\vb` and `cd`. K10: one paragraph `a\vb\vc\vd\ve`, then `x`, then `HEADING_2` `h`, no `yy` or `zz`. `end` is the last text paragraph. Run folder trashed.
+
+**Result (2026-12-06) ✅ PASS — Sky, PR #1799 round 2 (`7cde4891`).** Same setup and reads as round 1, and the same result for every group: K8 is `[x]` and `☐ task` in one list with no empty bullet; K1–K7, K9 and K10 match their checks; `end` is the last text paragraph. Run folder trashed.
+
+**Result (2026-12-06) ✅ PASS — Sky, PR #1799 round 3 (`599f905f`).** Same setup and reads as round 1, and the same result for every group, K8 included: no empty bullet. Run folder trashed.
+
+**Result (2026-12-06) ✅ PASS — Sky, PR #1799 round 4 (`26111866`).** Same setup and reads as round 1, and the same result for every group, K8 included: no empty bullet. Run folder trashed.
 
 ---
 
@@ -8110,3 +8118,38 @@ Raw read, markdown doc: C1 bullets `x`, `y`. C2 bullets `item`, `z`. C3 bullets 
 
 **Result (2026-12-02) ✅ PASS** (Kit, PR #1726 @ 99eab2d2)
 Raw read, markdown doc: C1 bullets `x`, `y`. C2 and C3 bullets `item`, `z`. C4 one bullet `☐ task`. C5 bullets `bold` (bold: true), `z`. C6 bullets `\u000bx`, `z`. No empty bullet in any group. HTML doc: one bullet `a ` + Courier New `b`, then Heading 2 `x`, then `after`, no empty paragraph between. Docs trashed.
+
+### TC-DOC300: Source line breaks at a block's start or end add no empty paragraph or bullet (#1229) ⚠️ destructive
+
+**Purpose:** HTML with source line breaks just inside a block's tags, as pretty-printed HTML writes it, kept them as text. Each one reached the Docs API as a paragraph break, so `<p>\n  Hello\n</p>` added empty paragraphs around `Hello` and indented it with spaces, and `<li>a\n</li>` added an empty bullet. A `<pre>` likewise kept the line break right after its start tag as an empty first line of the code. Whitespace holding a line break at a block's start or end is now dropped, and so is that one line break after `<pre>`, as a browser renders both. An `&nbsp;`, the rest of a `<pre>`'s text, and tagless text keep theirs.
+
+**Steps**
+1. `create_doc(title="TC-DOC300", folder_id={FOLDER_ID}, content=...)` with this HTML (each `\n` a real newline): `<p>a\n</p><p>b</p><p>\n  Hello\n</p>\n<p>World</p><h1>\n  Title\n</h1><h2>\n  <a href="https://example.com">link</a>\n</h2><ul>\n  <li>\n    one\n  </li>\n  <li>[x]\n</li>\n  <li>[ ]\ntask</li>\n</ul><blockquote>\n  <p>\n    quoted\n  </p>\n</blockquote><p>before spacer</p><p>\n</p><p>\n&nbsp;x\n</p><pre>\n  code\n</pre><p>end</p>`
+2. `create_doc(title="TC-DOC300 bare", folder_id={FOLDER_ID}, content=...)` with `<p>x</p>\nline1\n\nline2\n` (tagless text after a tag, ending in a newline)
+3. `create_doc(title="TC-DOC300 round 1", folder_id={FOLDER_ID}, content=...)` with this HTML (each `\n` a newline, each `\r` a lone carriage return): `<xmp>\nxcode</xmp><table><tr><td><pre>\ncell code</pre></td></tr></table><p>\r  cr\r</p><p>x</p>\n  line1\n  line2` (PR #1799 QA round 1)
+4. `create_doc(title="TC-DOC300 round 2", folder_id={FOLDER_ID}, content=...)` with this HTML (each `\r` a lone carriage return), through a client that sends the lone CRs as written: `<p>a\rb</p><pre>c\rd</pre><p>x</p>\re\rf` (PR #1799 QA round 2)
+5. `create_doc(title="TC-DOC300 round 3", folder_id={FOLDER_ID}, content="<p>a&#13;b</p><pre>c&#13;d</pre><p>end</p>")` (each `&#13;` the literal character reference; PR #1799 QA round 3)
+6. `get_doc_structure(doc_id=<id>)` for all five docs, and the raw `documents().get()` for the link, the code blocks' font and the table cell
+
+**Checks**
+- Step 2's doc: paragraphs `x`, `line1`, an empty paragraph, `line2`, and nothing after `line2` but the closing empty paragraph every Doc keeps (the one after `end` in step 1's doc too): no empty paragraph before `line1` or added after `line2` (the blank line between them is the text's own)
+- Paragraphs `a`, `b`, `Hello`, `World` in that order, with no leading spaces and no empty paragraph between them
+- A Heading 1 `Title`, then a Heading 2 whose whole text is `link`, linked to `https://example.com`
+- Three bullets in one list: `one`, `[x]` (plain text, not a checkbox), and an unchecked checkbox item `task`, with no empty bullet among them
+- A quoted paragraph `quoted`, with no empty paragraph before or after it
+- After `before spacer`, exactly one empty paragraph, then a paragraph whose text is a no-break space then `x` (` x`)
+- A Courier New paragraph `  code` (two leading spaces kept, no empty line before it), then `end` as the last paragraph
+- No other empty paragraph or bullet anywhere in the doc
+- Step 3's doc: a Courier New paragraph that opens with a line break, `\u000bxcode` (`<xmp>` keeps the line break after it, as a browser does; only `<pre>` and `<listing>` drop it); a table whose cell text is Courier New `cell code` with no line break before it; a paragraph `cr` with no empty paragraph around it; then `x`, `  line1` and `  line2`, each line keeping its two leading spaces
+- Step 4's doc: a paragraph `a b` (the CR read as a soft break, a space, not `ab`); a Courier New paragraph `c\u000bd` (the code's own line break); `x`; then two paragraphs `e` and `f` (tagless text's line break is a paragraph break)
+- Step 5: `create_doc` succeeds (no `error`); the doc reads `a b`, a Courier New `c d`, then `end` (each `&#13;` a space, as a browser draws it, not dropped)
+
+**Cleanup:** `delete_file` all five docs
+
+**Result (2026-12-06) ✅ PASS — Sky, PR #1799 round 1 (`e09f57cb`).** `mcp-gee-sweet-sky` (OAuth), run folder in the Shared Drive, read raw with `documents().get()`. Step 2's doc: `x`, `line1`, an empty paragraph, `line2`, then only the Doc's own closing paragraph (the AST ends at `line2`). Step 1's doc: `a`, `b`, `Hello`, `World` with no leading spaces or empty paragraphs; `HEADING_1` `Title`; `HEADING_2` `link`, linked to `https://example.com`; one bulleted list `one`, `[x]`, `☐ task`; quoted `quoted`; `before spacer`, one empty paragraph, ` x`; Courier New `  code` with two leading spaces and no empty line before it; `end`, then only the Doc's closing paragraph. Run folder trashed.
+
+**Result (2026-12-06) ✅ PASS — Sky, PR #1799 round 2 (`7cde4891`).** `mcp-gee-sweet-sky` (OAuth), run folder in the Shared Drive, read raw with `documents().get()`. Steps 1 and 2 match round 1 exactly. Step 3's doc, created through a stdio session of the same server so the lone CRs arrive as written: Courier New `\u000bxcode`; then the empty paragraph the emitter always keeps before a table; a table whose one cell is Courier New `cell code` with no line break before it; `cr` with no empty paragraph around it; `x`, `  line1`, `  line2`, each with its two leading spaces; then only the Doc's closing paragraph. Separate probe, outside this case: a lone CR *inside* a block's text (`<p>a\rb</p>`) reached the Doc as `ab`. That was sent back in this round. Run folder trashed.
+
+**Result (2026-12-06) ✅ PASS — Sky, PR #1799 round 4 (`26111866`).** Same setup and reads as round 3. Steps 3 and 4 were created through a stdio session of the same server. Steps 1–4 match round 3 exactly. Step 5: `create_doc` succeeded with no `error`, giving `a b`, Courier New `c d`, `end`, then only the Doc's closing paragraph. Separate probe, outside this case: `<img alt="a&#13;b">` with an unreachable src wrote the fallback text `a b`. A link `href="https://example.com/a&#13;b"` was stored with the CR (`https://example.com/a\rb`). That's harmless, since a browser strips a CR from a URL when the link is followed. Run folder trashed.
+
+**Result (2026-12-06) ✅ PASS — Sky, PR #1799 round 3 (`599f905f`).** Same setup and reads as round 2. Steps 3 and 4 were created through a stdio session of the same server. Steps 1–3 match round 2 exactly. Step 4's doc: `a b`, Courier New `c\u000bd`, `x`, `e`, `f`, then only the Doc's closing paragraph. Separate probe, outside this case: a `&#13;` reference still reaches the Docs API as a CR. `<p>a&#13;b</p>` gave `ab` and `<pre>c&#13;d</pre>` gave `cd`. With both in one doc, plus a following `<p>end</p>`, `create_doc` failed with a 400 (`deleteParagraphBullets: Index 12 must be less than the end index`) and left an empty doc. That was sent back in this round. Run folder trashed.
