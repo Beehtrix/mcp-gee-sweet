@@ -1,0 +1,2195 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="MCP server for Google Workspace — Sheets, Drive, Docs, Calendar">
+      
+      
+      
+        <link rel="canonical" href="https://khuisman.github.io/mcp-gee-sweet/0.9.7/known-limitations/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Known Limitations - mcp-gee-sweet</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#known-limitations" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="mcp-gee-sweet" class="md-header__button md-logo" aria-label="mcp-gee-sweet" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            mcp-gee-sweet
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Known Limitations
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/khuisman/mcp-gee-sweet" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    khuisman/mcp-gee-sweet
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="mcp-gee-sweet" class="md-nav__button md-logo" aria-label="mcp-gee-sweet" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    mcp-gee-sweet
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/khuisman/mcp-gee-sweet" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    khuisman/mcp-gee-sweet
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started with Claude Desktop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../auth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Authentication
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sync-folder/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sync_folder
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../client-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Client Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Principles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design Docs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/docs-ast-pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docs AST Pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Decisions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/decision-fork/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project Fork
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/decision-composite-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Composite Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/decision-testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing Approach
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/decision-publishing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publishing Strategy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    QA Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    QA Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    QA Run Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/fixtures.template/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    QA Fixtures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_5" id="__nav_7_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Test Cases
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Test Cases
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/tests/calendar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calendar
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/tests/docs.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/tests/drive.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Drive
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/tests/gmail/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gmail
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/tests/infra/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Infrastructure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/tests/sheets_read/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sheets — Read
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/tests/sheets_write/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sheets — Write
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/tests/sheets_charts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sheets — Charts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/tests/sheets_mgmt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sheets — Structure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notes-read/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Read API Notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="known-limitations">Known Limitations<a class="headerlink" href="#known-limitations" title="Permanent link">&para;</a></h1>
+<p>Constraints imposed by the Google Docs/Drive/Sheets APIs or by current implementation scope.
+Each entry describes what the limitation is, why it exists, and the available workaround (if any).</p>
+<hr />
+<h2 id="google-docs">Google Docs<a class="headerlink" href="#google-docs" title="Permanent link">&para;</a></h2>
+<h3 id="setting-a-named-style-clears-the-paragraphs-inline-text-styles">Setting a named style clears the paragraph's inline text styles<a class="headerlink" href="#setting-a-named-style-clears-the-paragraphs-inline-text-styles" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> Writing a <code>namedStyleType</code> onto a paragraph that already has inline text
+styles removes those styles — reproduced with <code>strikethrough</code>, and it happens even when
+the named style being written is the one the paragraph already had.</p>
+<p><strong>Why:</strong> The Docs API's <code>updateParagraphStyle</code> with a <code>namedStyleType</code> re-applies the
+named style's own text properties to the paragraph's runs, so per-run formatting is not
+preserved — that part is API behaviour.</p>
+<p><strong>Where it bites:</strong> <code>style_doc_range(named_style_type=...)</code>, and
+<code>insert_softbreak_paragraph</code> when a <code>named_style_type</code> is passed.</p>
+<p><strong>Workaround:</strong> A range dict carrying <code>named_style_type</code> plus text-style fields applies
+the paragraph style first and the text styles after, so the text styles named in the
+same call survive — a separate call is only needed to restore per-run formatting the
+paragraph already had elsewhere, after reading the runs to know it. Passing only
+text-style fields never takes the <code>namedStyleType</code> path.</p>
+<hr />
+<h3 id="blank-paragraph-before-every-table">Blank paragraph before every table<a class="headerlink" href="#blank-paragraph-before-every-table" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> A blank paragraph always appears in the document structure immediately before each
+table, even when none was written in the source HTML/Markdown.</p>
+<p><strong>Why:</strong> <code>insertTable</code> is a structural Docs API operation that requires at least one paragraph
+before the table. When phase-1 <code>insertText</code> is used to write document content, it displaces the
+document's initial empty paragraph to the position just before the table. Attempting to remove
+this paragraph via <code>deleteContentRange</code> is rejected by the API ("Invalid deletion range") because
+the paragraph is a required structural element — even though the Google Docs UI allows the
+equivalent manual deletion.</p>
+<p><strong>Workaround:</strong> The emitter collapses the blank paragraph to zero visual height using
+<code>updateParagraphStyle</code> (<code>spaceAbove/spaceBelow = 0</code>, <code>lineSpacing = 1</code>) and <code>updateTextStyle</code>
+(<code>fontSize = 1pt</code>). The paragraph remains in the document structure but is invisible in the
+rendered output. The one exception is a paragraph between two tables: it keeps its height, as
+the blank line that keeps the tables from touching and reading as one (#1098). Every such
+paragraph is also reset to plain <code>NORMAL_TEXT</code>, with no bullet, indent, or border (#1097),
+except that one between two quoted tables in the same quote takes the quote's indent and
+bar (#1122).
+Related: #190.</p>
+<hr />
+<h3 id="text-typed-after-a-documents-final-table-overlaps-it">Text typed after a document's final table overlaps it<a class="headerlink" href="#text-typed-after-a-documents-final-table-overlaps-it" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> When content written by <code>create_doc</code>, <code>write_doc_content</code>, <code>create_doc_from_file</code>,
+<code>update_doc_from_file</code>, or <code>upload_file</code>'s Markdown Doc ends in a table, text typed after that
+table later in the Docs editor is drawn over the table's last row. Each line typed there
+overprints the one before it too: every paragraph started from that text by Enter takes the same
+spacing. This applies to every document that ends in a table, not only one whose table reaches
+the bottom margin. Text written there by <code>insert_doc_text</code> doesn't overlap: the tool gives it the
+document's normal line spacing back (#1439), and reports <code>trailingParagraphReset: true</code> when it
+does.</p>
+<p><strong>Why:</strong> A Docs body always ends in a paragraph, so a document ending in a table has an empty one
+after it. When the table reaches the bottom margin, that paragraph spills onto a blank last page
+of its own. Since the emitter can't tell whether a table reaches the margin, it collapses that
+paragraph in every document ending in a table (<code>spaceAbove/spaceBelow = 0</code>, <code>lineSpacing = 1</code>,</p>
+<h1 id="1100-and-text-added-there-inherits-the-1-line-spacing-its-font-size-is-left-alone-so-the">1100), and text added there inherits the 1% line spacing. Its font size is left alone, so the<a class="headerlink" href="#1100-and-text-added-there-inherits-the-1-line-spacing-its-font-size-is-left-alone-so-the" title="Permanent link">&para;</a></h1>
+<p>text keeps the document's size.</p>
+<p><strong>Workaround:</strong> In the Docs editor, select the added text and set its line spacing back
+(Format &gt; Line &amp; paragraph spacing &gt; Single). From the tools, <code>style_doc_range</code> over the added
+text's range with <code>line_spacing</code>, <code>space_above</code> and <code>space_below</code> all <code>null</code> gives it the
+document's normal spacing back, and touches no other paragraph. Use <code>get_doc_structure</code> for the
+range.</p>
+<hr />
+<h3 id="a-quoted-table-is-a-table-inside-a-1x1-wrapper-table">A quoted table is a table inside a 1x1 wrapper table<a class="headerlink" href="#a-quoted-table-is-a-table-inside-a-1x1-wrapper-table" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> A table inside a blockquote (Markdown <code>&gt; | a | b |</code>, or HTML <code>&lt;blockquote&gt;&lt;table&gt;</code>)
+is written into the one cell of a 1x1 wrapper table, whose left border is the quote's
+gray bar (#1122). <code>get_doc_structure</code> reports the wrapper as the top-level table, with the
+quoted table nested in its cell, so table tools that take a table's position
+(<code>insert_table_row_or_column</code>, <code>merge_table_cells</code>, and so on) reach the wrapper, not the table you
+see. Removing the wrapper in the Docs editor removes the bar but leaves the table.</p>
+<p><strong>Why:</strong> The Docs API can't give a table a paragraph border, so a bar beside a table has to
+come from a table cell's border. Without the wrapper, a quoted table sat at the quote's
+indent with a gap in the bar beside it.</p>
+<p><strong>Workaround:</strong> To edit a quoted table's rows or columns with the table tools, pass the
+quoted table's own <code>table_start_index</code>: one more than the wrapper cell's
+<code>paragraphStartIndex</code> in <code>get_doc_structure</code>, since the cell's first paragraph is an empty
+line before the table. Or rewrite the content with <code>write_doc_content</code>. <code>get_doc_as_markdown</code> reads the wrapper back
+as the quoted table (<code>&gt; | a | b |</code>).</p>
+<hr />
+<h3 id="get_doc_structure-top-level-body-elements-only"><code>get_doc_structure</code> — top-level body elements only<a class="headerlink" href="#get_doc_structure-top-level-body-elements-only" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> <code>get_doc_structure</code> reports elements in the document body at the top level only.
+Content inside nested table cells (tables within table cells) is not exposed.</p>
+<p><strong>Why:</strong> The tool walks the body content array one level deep. Deeply nested structures require
+recursive traversal that is not currently implemented.</p>
+<p><strong>Workaround:</strong> For inspecting nested cell content, fetch the raw document via the Docs API
+<code>documents.get</code> endpoint (accessible via <code>batch_update</code> passthrough or by reading the raw API
+response). Related: #133.</p>
+<hr />
+<h3 id="nested-tables-not-supported-via-markdown-input">Nested tables not supported via Markdown input<a class="headerlink" href="#nested-tables-not-supported-via-markdown-input" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> Markdown content passed to <code>create_doc</code>/<code>write_doc_content</code> (<code>content_format='markdown'</code>)
+or <code>create_doc_from_file</code> (<code>.md</code> files) cannot produce a nested table — a table inside a table
+cell.</p>
+<p><strong>Why:</strong> GFM's pipe-table syntax has no way to write a table inside another table's cell.</p>
+<p><strong>Workaround:</strong> Supply raw HTML instead — the HTML→AST pipeline fully supports nested tables
+(see #109). Related: <code>docs/qa/tests/docs_content.md</code> TC-DOC51.</p>
+<hr />
+<h3 id="markdown-input-doesnt-read-footnotes-definition-lists-or-other-python-markdown-extra-syntax">Markdown input doesn't read footnotes, definition lists, or other Python-Markdown <code>extra</code> syntax<a class="headerlink" href="#markdown-input-doesnt-read-footnotes-definition-lists-or-other-python-markdown-extra-syntax" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> Markdown passed to <code>create_doc</code>/<code>write_doc_content</code> (<code>content_format='markdown'</code>),
+<code>create_doc_from_file</code>/<code>update_doc_from_file</code>, or <code>upload_file(source_format='markdown')</code> is read
+as CommonMark plus GitHub-flavored Markdown (tables, strikethrough, task lists, autolinks). These
+constructs from Python-Markdown's <code>extra</code> extension aren't part of that:</p>
+<ul>
+<li>Footnotes: <code>Text[^1]</code> and <code>[^1]: …</code>. A note written as prose (<code>[^1]: This is the note.</code>)
+  stays literal text, both the <code>[^1]</code> marker and the note line. A note of a single word or URL
+  (<code>[^1]: note</code>) is a valid CommonMark link reference definition instead, so the note line
+  disappears and the marker shows as <code>^1</code>. It's linked when the note is a URL; otherwise the
+  link is dropped (no scheme, #1120) and reported in <code>dropped_links</code>.</li>
+</ul>
+<p>These come out as literal text:</p>
+<ul>
+<li>Definition lists: <code>Term</code> followed by <code>: definition</code>.</li>
+<li>Abbreviations: <code>*[HTML]: Hyper Text Markup Language</code>.</li>
+<li>Attribute lists: <code>{#id}</code> or <code>{.class}</code> after a heading or paragraph.</li>
+<li>Markdown inside an HTML block marked <code>markdown="1"</code>; the block's contents stay as written.</li>
+</ul>
+<p><strong>Why:</strong> <code>upload_file</code> converted with Python-Markdown <code>extra</code> until #1102 moved it onto this
+server's CommonMark/GFM converter, which the Docs tools already used. They never read these
+constructs.</p>
+<p><strong>Workaround:</strong> Write a footnote as an inline parenthetical or a "Notes" list at the end (creating
+real Docs footnotes is #149), a definition list as <code>**Term**: definition</code> lines, and put HTML that
+needs Markdown inside it as HTML instead.</p>
+<hr />
+<h3 id="tildes-inside-words-and-cjk-text-strike-through-the-text-between-them">Tildes inside words and CJK text strike through the text between them<a class="headerlink" href="#tildes-inside-words-and-cjk-text-strike-through-the-text-between-them" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> GFM puts no word-boundary rule on strikethrough delimiters, so tildes inside words and
+CJK text pair across them: <code>100~200 and 300~400</code> strikes <code>200 and 300</code>, and <code>間~テ~書</code> strikes
+<code>テ</code>. A <code>~</code> run and a <code>~~</code> run never pair with each other: an attempt to pair them leaves both
+runs, and the text between them, literal, as GitHub does (<code>~a ~~b~ c~~</code> and <code>~~was ~5 ms~~</code> stay
+text). A clean pair elsewhere in the row still strikes: <code>~a~~b~~</code> strikes <code>b</code>, and
+<code>~gone~~ text ~gone2~</code> strikes <code>gone2</code>.</p>
+<p><strong>Why:</strong> GitHub's own renderer behaves exactly this way (measured live on these shapes, #1612): a
+tilde run inside a word, between letters, digits or CJK characters, can open and close, so it
+takes part in the pairing, and a mixed-width attempt consumes the runs it tries without striking.
+Next to punctuation a run can only do one of the two: <code>.~a</code> can only open, and <code>a~.</code> can only
+close.</p>
+<p><strong>Workaround:</strong> Escape the tilde (<code>100\~200</code>) or wrap the text in an inline code span
+(<code>`100~200`</code>) when the strike is not wanted.</p>
+<hr />
+<h3 id="a-url-ends-where-emphasis-that-pairs-inside-it-begins">A URL ends where emphasis that pairs inside it begins<a class="headerlink" href="#a-url-ends-where-emphasis-that-pairs-inside-it-begins" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> A tilde inside a GFM extended autolink is part of the URL and never strikes
+(<code>see https://x.com/~~a~~/b</code> links the whole URL). A URL holding a <code>*</code> or <code>_</code> that pairs as
+emphasis ends at that delimiter instead: <code>www.a.com/*~~x~~*</code> links <code>www.a.com/</code> and strikes <code>x</code> in
+italics, where GitHub links <code>www.a.com/*~~x</code> and shows the rest as text. A <code>*</code> or <code>_</code> that never
+pairs stays part of the URL (<code>https://example.com/docs/_build/~x~/y</code> links whole), unless a strike
+that crosses the delimiter consumes it: <code>www.a.com/~~*b~~c*</code> links <code>www.a.com/</code> and strikes <code>*b</code>,
+leaving <code>c*</code> as text, where GitHub links <code>www.a.com/~~*b~~c</code>.</p>
+<p><strong>Why:</strong> The extended autolinks are made after emphasis pairs, so a paired delimiter splits the URL
+text, and the tildes past it are outside the link the reader sees (#1670). Which delimiters pair
+is predicted before the tildes pair, so a strike that crosses a predicted delimiter can still
+consume it (PR #1675 QA round 2). GitHub matches the URL first and leaves the <code>*</code> in it literal.</p>
+<p><strong>Workaround:</strong> Escape the <code>*</code> (<code>www.a.com/\*~~x~~\*</code>) or wrap the URL in angle brackets
+(<code>&lt;https://www.a.com/*~~x~~*&gt;</code>).</p>
+<hr />
+<h3 id="a-github-anchor-for-an-underlined-heading-with-a-soft-break-doesnt-resolve">A GitHub <code>#anchor</code> for an underlined heading with a soft break doesn't resolve<a class="headerlink" href="#a-github-anchor-for-an-underlined-heading-with-a-soft-break-doesnt-resolve" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> A Markdown setext (<code>===</code>/<code>---</code>) heading split across a soft break — <code>Heading one</code> on
+one line, <code>heading two</code> on the next, underline under it — written by <code>create_doc</code>,
+<code>write_doc_content</code>, <code>upload_file</code> (a <code>'markdown'</code> source with <code>convert_to_doc=True</code>),
+<code>create_doc_from_file</code> or <code>update_doc_from_file</code> keeps the break's hyphen
+in its slug: both schemes slug the heading <code>heading-one-heading-two</code>. GitHub's own anchor for
+the same heading is <code>#heading-oneheading-two</code> (github-slugger drops the <code>\n</code> with no separator,
+measured 2026-11-20, UTC), so a <code>#heading-oneheading-two</code> link copied from GitHub strips to plain
+text instead of resolving. The GitLab spelling, <code>#heading-one-heading-two</code>, resolves.</p>
+<p><strong>Why:</strong> The write collapses the soft break to a space — the same thing a browser's rendering
+does with the <code>\n</code> GitHub leaves in its HTML — and the break's position can't be recovered at
+resolve time; guessing which hyphen was the break could point a link at the wrong heading. A
+residual edge of the #1357 anchor family, recorded here under its chain stop (#1553).</p>
+<p><strong>Workaround:</strong> Write the heading on one line, or spell the anchor with the hyphen the collapse
+produces.</p>
+<hr />
+<h3 id="percent-encoded-and-non-ascii-anchor-edges">Percent-encoded and non-ASCII <code>#anchor</code> edges<a class="headerlink" href="#percent-encoded-and-non-ascii-anchor-edges" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> Four edges of the percent-decoding retry and its fuzzy fallback, none hit in use
+(#1579). An ASCII percent-encoded anchor that decodes to a space still doesn't resolve:
+<code>#Getting%20Started</code> for a "Getting Started" heading decodes to <code>Getting Started</code> —
+unquoting keeps the case; the lowercase in a slug comes from slugifying — which matches no
+slug (every scheme hyphenates the space), and the literal form's fuzzy tokens are
+<code>getting</code>, <code>20</code>, <code>started</code> — the <code>%20</code> reads as the word "20" — so it strips. One whose
+percent-encoding ends in digits can mis-link the other way: <code>#Step%201</code> among headings
+"Step 1" and "Step 201" resolves to "Step 201", on the literal tokens <code>step</code>/<code>201</code>. No
+normalization spans the composed/decomposed divide: <code>#caf%C3%A9</code> resolves for a composed
+"Café", <code>#cafe%CC%81</code> only for a heading whose stored text is itself decomposed — neither
+matches the other's heading. And an unencoded non-ASCII stale anchor mis-links through the
+same ASCII-only token comparison: <code>#step-1-実行</code> resolves to the first "Step 1" heading, the
+CJK letters dropping out of the match.</p>
+<p><strong>Why:</strong> These are the cost of what the retry deliberately refuses (#1553 review): the
+decoded form never reaches the fuzzy match, because a decoded anchor's non-ASCII letters
+drop out of the token comparison and a stale anchor would resolve to whichever heading
+shares its ASCII words — a wrong-section link is worse than none. The retry does lowercase
+every candidate form before the exact match — every scheme slugifies lowercase, so an
+anchor percent-encoded from an uppercase character (<code>#Caf%C3%A9</code> for a "Café") and a typed
+uppercase one (<code>#Ελλάδα</code> for an "Ελλάδα") both resolve through it — but that's as far as the
+guessing goes. The same refusal keeps
+NFC/NFD normalization out: which spelling a heading's stored text uses is real content, and
+matching either would guess. The literal anchor keeps the fuzzy fallback, so an unencoded
+non-ASCII stale anchor still slips through on that side. A residual edge of the #1357
+anchor family, recorded under its chain stop.</p>
+<p><strong>Workaround:</strong> A typed anchor needs neither step: the lowercase retry runs for it too, so
+an uppercase one whose literal tokens name no heading (<code>#Ελλάδα</code> resolves for an "Ελλάδα"
+heading) resolves as typed. Paste the anchor decoded — the way the address bar shows it
+after the jump — which fixes the space case (<code>[x](#Getting Started)</code> resolves through the
+spaced-link rule); a mixed anchor like <code>#Café</code>, whose ASCII letters fuzzy-match some
+heading, already resolved through them, and there the retry switches which heading it
+names only when its lowercased form exactly names a different heading. Neither spelling
+fixes a composed/decomposed pair: the pasted anchor still carries its own spelling against
+a heading spelled the other way, whichever case it arrives in. For that case — or instead
+of the paste — spell the anchor exactly as the heading's own slug: <code>#getting-started</code>, not
+<code>#Getting%20Started</code>.</p>
+<hr />
+<h3 id="get_doc_as_markdown-exports-a-table-or-quote-that-ends-a-lists-last-item-outside-the-list"><code>get_doc_as_markdown</code> exports a table or quote that ends a list's last item outside the list<a class="headerlink" href="#get_doc_as_markdown-exports-a-table-or-quote-that-ends-a-lists-last-item-outside-the-list" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> A table inside a list's last item (<code>1. a\n\n   | x |\n   |---|\n</code>) is written to the
+Doc indented under the item, but <code>get_doc_as_markdown</code> exports it at the margin, after the list.
+A quote that ends a list's last item (<code>- a\n\n  &gt; q\n</code>) exports as a deeper quote at the margin
+(<code>&gt; &gt; q</code>). So does a paragraph, code block, heading, or rule inside the last item of a <em>quoted</em>
+list (<code>&gt; - a\n&gt;\n&gt;   b\n</code> exports <code>b</code> as <code>&gt; &gt; b</code>). Any of these exports inside its item when the
+list goes on after it: a later item of the list, a sublist nested under the item (of either
+type), or a paragraph indented in the item. A paragraph, code block, or heading inside an item of
+an unquoted list always exports inside it.</p>
+<p><strong>Why:</strong> The export finds a block inside an item from its indent (#1302). A table's indent isn't
+reported anywhere in the Docs API: the JSON of a table inside an item matches one at the margin
+(checked live). A quote's is, but a quote inside an item sits exactly where a deeper quote at the
+margin would (a quote in a top-level item is at 72pt, like a margin <code>&gt; &gt;</code>), so the indent can't
+tell them apart. A block inside a quoted list's item is written the same way, at the item's text
+indent plus the quote's and with the quote's border, which is exactly where a deeper quote at the
+margin goes. Such a block counts as inside an item only when the list goes on after it, which
+it never does after a list's last item. Reading an ambiguous quote as the margin quote keeps every
+quote level; reading it into the item would drop one.</p>
+<p><strong>Workaround:</strong> None in the export. Indent the table or quote under its item by hand in the
+exported Markdown. Related: <code>docs/qa/tests/docs_content.md</code> TC-DOC244.</p>
+<hr />
+<h3 id="a-list-inside-a-blockquote-draws-its-own-quote-bar-offset-from-the-quotes">A list inside a blockquote draws its own quote bar, offset from the quote's<a class="headerlink" href="#a-list-inside-a-blockquote-draws-its-own-quote-bar-offset-from-the-quotes" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> In Markdown or HTML content written to a Doc, a list inside a blockquote shows its gray
+left bar at the list item's indent, not at the quote's. A quote that mixes paragraphs and list
+items therefore shows two bars, the items' sitting to the right of the paragraphs'. For example,
+<code>create_doc(content="&gt; quote text\n&gt;\n&gt; - item\n", content_format="markdown")</code> gives "quote text"
+a bar at the quote indent and "item" a second bar further right. The same mechanism puts a nested
+item's bar at its own, deeper indent. Reading the Doc back with <code>get_doc_as_markdown</code> is
+unaffected: every item comes back at its correct quote depth.</p>
+<p><strong>Why:</strong> Docs has no blockquote style, so a quoted paragraph gets a left border and an indent.
+Docs draws a paragraph's <code>borderLeft</code> at its <code>indentStart</code>, and there's no separate setting for
+where the border goes. A list item needs its own <code>indentStart</code> too, past the quote's: it's where
+the item's wrapped lines start, under the text rather than under the bullet. Setting a quoted
+item's <code>indentStart</code> to the quote indent does join the two bars, but then every wrapped line lands
+left of the item's bullet and nested items lose their indent after the first line. One paragraph
+can't have both the quote's bar position and a list's hanging indent, so the offset bar is the
+lesser problem.</p>
+<p><strong>Workaround:</strong> None that keeps a real list. To get one continuous bar, keep the list outside the
+quote, or write each item as its own quoted paragraph starting with a bullet character, which isn't
+a Markdown list marker: <code>&gt; • one\n&gt;\n&gt; • two\n</code>. Keep the blank <code>&gt;</code> line between items, or the
+lines join into one paragraph. Decided in #1242.</p>
+<hr />
+<h3 id="a-list-that-doesnt-start-at-1-can-be-literal-numbers-not-a-docs-list">A list that doesn't start at 1 can be literal numbers, not a Docs list<a class="headerlink" href="#a-list-that-doesnt-start-at-1-can-be-literal-numbers-not-a-docs-list" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> In Markdown or HTML content written to a Doc, <code>3. a</code> or <code>&lt;ol start="3"&gt;</code> shows the
+right numbers, but unless it continues the list before it, its items are plain paragraphs
+holding the number, a tab and the text, at a list's hanging indent. Docs doesn't treat them
+as a list: pressing Enter in one doesn't add an item, and adding or removing one doesn't
+renumber the rest. <code>get_doc_as_markdown</code> reads them back as list items.</p>
+<p>A top-level list that starts where the last top-level list stopped (<code>1. a</code>, a code block,
+<code>2. b</code>) stays a real list: it joins that list. It's literal instead when another list comes
+between them, or a table, an empty paragraph or a quote two levels deep (each would read back
+from the Doc as inside the first list's last item), or when it's in a different blockquote or
+has a different number. A nested list that doesn't start at 1 is always literal, written in its
+level's glyph (<code>c.</code>, <code>iv.</code>). So are <code>&lt;ol reversed&gt;</code> and a list with an <code>&lt;li value&gt;</code>.</p>
+<p>A literal item that's both quoted and nested in a list reads back through <code>get_doc_as_markdown</code>
+as a plain paragraph: its marker and tab as text, at the quote depth its indent gives. The Doc
+itself shows it correctly. An indent adds the item's list level to its quote depth, and nothing
+in the Doc separates the two. A quoted literal item at the top of a list, with a digit marker,
+reads back as a list item.</p>
+<p>Markdown has no marker for a negative number or one of 10 or more digits, so
+<code>get_doc_as_markdown</code> exports such an item (<code>&lt;ol reversed&gt;</code> counting past zero) as a paragraph
+that opens with its number (<code>-1. c</code>), inside its parent item, and writing that back gives a
+paragraph, not a list item. Items nested under such an item are exported one level up, as items
+of its parent, since Markdown has no list item there to nest them under. It exports a nested list starting past 1 under a <code>&lt;!-- --&gt;</code> line,
+which renders as nothing, so the list keeps its numbers.</p>
+<p>A marker too wide for a list's 18pt gap (<code>100.</code>, or <code>10.</code> in a heading) starts further left, so
+its text stays lined up with the other items. A marker wider than the level's whole text indent
+moves the item's text right, leaving the blocks and sublists under it behind. The width is
+estimated from Arial at the default sizes, so a much wider font can still overrun it.</p>
+<p><strong>Why:</strong> <code>NestingLevel.startNumber</code> is read-only: no <code>batchUpdate</code> request writes it, and
+deleting a list's first items renumbers the rest from 1 (confirmed live). Only Drive's HTML
+import sets it, and importing over an existing Doc removes its headers, named styles and
+margins. See <code>docs/design/list-start-numbers.md</code>.</p>
+<p><strong>Workaround:</strong> To get a real list, start it at 1, or write it through Drive's import
+(<code>upload_local_file(convert=True)</code>), which creates a new Doc.</p>
+<hr />
+<h3 id="the-gap-between-paragraphs-is-set-on-each-paragraph">The gap between paragraphs is set on each paragraph<a class="headerlink" href="#the-gap-between-paragraphs-is-set-on-each-paragraph" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> <code>create_doc</code>, <code>write_doc_content</code>, <code>create_doc_from_file</code>, <code>update_doc_from_file</code>, and
+<code>upload_file</code> (Markdown source) put 10pt below a paragraph that another paragraph follows, in the
+paragraph's own style rather than in NORMAL_TEXT, so a change to NORMAL_TEXT in the Docs UI doesn't
+reach those paragraphs. <code>apply_theme</code> with a NORMAL_TEXT <code>space_above</code> or <code>space_below</code> does: it
+removes the 10pt from every NORMAL_TEXT body paragraph that has exactly that value, including one
+a person set by hand. A doc whose NORMAL_TEXT has nonzero spacing gets no gaps when it's written,
+but a NORMAL_TEXT set to 0 can't be told from the default, so that doc gets them.</p>
+<p>The same 10pt goes on each side of a list (#1389), but not on a list inside a quote: the list's
+indent differs from the paragraphs beside it, so Docs wouldn't draw the quote bar across the gap,
+and a quoted list sits tight against the quoted paragraphs around it.</p>
+<p><code>get_doc_theme</code> leaves 8pt and 10pt out of NORMAL_TEXT's <code>space_above</code> and <code>space_below</code>, since
+that's what those values are on a server-written doc, so it also misses them on a paragraph set
+to one by hand.</p>
+<hr />
+<h3 id="a-horizontal-rule-is-a-bordered-paragraph-not-a-docs-horizontal-line">A horizontal rule is a bordered paragraph, not a Docs horizontal line<a class="headerlink" href="#a-horizontal-rule-is-a-bordered-paragraph-not-a-docs-horizontal-line" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> A Markdown thematic break (<code>---</code>, <code>***</code>, <code>___</code>) or an HTML <code>&lt;hr&gt;</code> written by <code>create_doc</code>,
+<code>write_doc_content</code>, <code>create_doc_from_file</code>, <code>update_doc_from_file</code>, or <code>upload_file</code> (Markdown
+source) appears as a thin gray line, but in Docs it's an empty paragraph with a bottom border
+(6pt, or 4pt inside a quote), not the element Insert &gt; Horizontal line adds, so editing it in Docs
+behaves like editing a paragraph. Inside a quote the line sits closer to the text below it than
+to the text above: space below it would break the quote bar. <code>get_doc_as_markdown</code> reads both
+kinds of line back as <code>---</code> (<code>***</code> when it's the document's first line, where <code>---</code> would open
+front matter). A native line that shares a list item's paragraph but comes before its text
+exports at the margin, ending the list there. An <code>&lt;hr&gt;</code> inside a table cell is dropped: a cell
+holds no paragraph styling the converter writes (#1327).</p>
+<p><strong>Why:</strong> The Docs API has no request that inserts a horizontal line (#1096).</p>
+<p><strong>Workaround:</strong> For a native line, use Insert &gt; Horizontal line in the Docs UI, or convert the
+file with <code>upload_local_file(convert=True)</code>, whose Drive import draws native lines (with the other
+differences listed under Google Drive below).</p>
+<hr />
+<h3 id="a-named-range-isnt-a-bookmark-docs-lists">A named range isn't a bookmark Docs lists<a class="headerlink" href="#a-named-range-isnt-a-bookmark-docs-lists" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> <code>create_named_range</code> with no <code>end_index</code> (and the deprecated <code>create_bookmark</code>)
+creates a one-character named range. It doesn't appear under Insert &gt; Link &gt; "Headings,
+bookmarks, and tabs", and no link can point to it.</p>
+<p><strong>Why:</strong> The Docs API has no request that creates a bookmark; only the Docs UI can.</p>
+<p><strong>Workaround:</strong> Link to a heading instead: every heading has a <code>headingId</code> (<code>get_doc_structure</code>)
+that a link can target. <code>create_named_range</code>'s description says so first (#1076).</p>
+<hr />
+<h3 id="no-first-page-only-header-or-footer">No first-page-only header or footer<a class="headerlink" href="#no-first-page-only-header-or-footer" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> <code>create_header_or_footer</code> creates a doc's default header or footer, shown on every
+page. It can't create one shown only on the first page, and the deprecated <code>create_header</code>
+and <code>create_footer</code> return an error for <code>FIRST_PAGE_HEADER</code> and <code>FIRST_PAGE_FOOTER</code>.</p>
+<p><strong>Why:</strong> The Docs API's header type takes only <code>DEFAULT</code>. Setting the doc's
+<code>useFirstPageHeaderFooter</code> and then creating a header still makes only the default one
+(checked live, #1527).</p>
+<p><strong>Workaround:</strong> In the Docs UI, Insert &gt; Headers &amp; footers, then check "Different first page".</p>
+<hr />
+<h3 id="get_doc_as_markdown-exports-a-left-aligned-table-column-as-not-"><code>get_doc_as_markdown</code> exports a left-aligned table column as <code>---</code>, not <code>:--</code><a class="headerlink" href="#get_doc_as_markdown-exports-a-left-aligned-table-column-as-not-" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> In a table written by <code>create_doc</code>, <code>write_doc_content</code>, <code>create_doc_from_file</code>,
+<code>update_doc_from_file</code>, or <code>upload_file</code> (Markdown source), or converted from <code>.md</code> by Drive's import,
+a column written with <code>:--</code> (or an HTML cell with <code>text-align: left</code>) reads back from
+<code>get_doc_as_markdown</code> and <code>export_revision</code> as an unaligned <code>---</code> column. Centered (<code>:-:</code>) and
+right-aligned (<code>--:</code>) columns keep their delimiters. A Markdown renderer draws an unaligned body cell
+on the left, but may center an unaligned header cell, as a browser does a bare <code>&lt;th&gt;</code>. A table from a
+Drive <code>.docx</code> import keeps its <code>:--</code> columns when some cell in the table has no alignment of its own;
+one whose every cell sets an alignment reads like the tables above.</p>
+<p><strong>Why:</strong> Those tables store a left alignment (<code>START</code>) on every cell, aligned or not, so a
+left-aligned column and an unaligned one are the same in the Doc. Reading <code>START</code> as <code>:--</code> exported
+every unaligned column as <code>:--</code> (#1503). So <code>START</code> is read as <code>:--</code> only in a table where some cell
+paragraph has no alignment, as an unaligned cell from a <code>.docx</code> import does.</p>
+<p><strong>Workaround:</strong> Restore <code>:--</code> in the exported Markdown by hand.</p>
+<hr />
+<h3 id="get_doc_as_markdown-nested-tables-temporary-image-urls-and-inline-vs-block-code-ambiguity"><code>get_doc_as_markdown</code> — nested tables, temporary image URLs, and inline-vs-block code ambiguity<a class="headerlink" href="#get_doc_as_markdown-nested-tables-temporary-image-urls-and-inline-vs-block-code-ambiguity" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> <code>get_doc_as_markdown</code> (#300) has three read-side gaps, each rooted in a genuine
+Markdown-format or Docs-API constraint rather than missing implementation:</p>
+<ol>
+<li>A table nested inside another table's cell has no Markdown table syntax to express — the
+   mirror image of the write-side limitation above. That cell renders a placeholder note
+   (<code>*(nested table omitted...)*</code>) instead.</li>
+<li>An inline image resolves to Drive's temporary <code>contentUri</code>, which expires (roughly 30
+   minutes). The exported Markdown's <code>![alt](url)</code> links go stale if consumed well after
+   generation.</li>
+<li>Both inline code (<code>`x`</code>) and a fenced code block (<code>```...```</code>) are written to the Docs
+   API identically — a run (or every run in a paragraph) with <code>font_family="Courier New"</code> — see
+   <code>docs/design/markdown-support.md</code>'s mapping table. There is no other marker to tell them
+   apart on read. <code>get_doc_as_markdown</code> treats a paragraph as a fenced block only when <em>every</em>
+   run in it is code-styled; a paragraph containing nothing but a single inline code span (no
+   surrounding text) is indistinguishable from a one-line code block and renders as a fenced
+   block either way. An all-code paragraph with a linked run renders as inline code spans
+   instead, since a fenced block can't carry a link.</li>
+</ol>
+<p><strong>Why:</strong> (1) and (3) are Docs-representation-level ambiguities, not gaps in this tool's
+traversal; (2) is inherent to how Drive serves inline image bytes.</p>
+<p><strong>Workaround:</strong> For full fidelity on any of these three cases, use <code>get_doc_structure</code> (or the
+raw Docs API via <code>batch_update</code> passthrough) instead. Related: docs/design/doc-to-markdown.md.</p>
+<hr />
+<h3 id="get_doc_as_markdown-an-image-in-a-styled-span-beside-an-emoji-loses-its-style-on-re-import"><code>get_doc_as_markdown</code> — an image in a styled span beside an emoji loses its style on re-import<a class="headerlink" href="#get_doc_as_markdown-an-image-in-a-styled-span-beside-an-emoji-loses-its-style-on-re-import" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> A styled span whose edge sits beside an emoji or a symbol — <code>👍</code> directly before a bold
+image and its text — exports in the split rendering (<code>👍![logo](u) **b**</code>), so the image itself
+comes back unstyled when the exported Markdown is re-imported through <code>update_doc_from_file</code> or
+any other Markdown-writing tool.</p>
+<p><strong>Why:</strong> GitHub's renderer (cmark-gfm) breaks an emphasis marker's flanking rule beside a
+character in the S categories — an emoji or a symbol is neither whitespace nor punctuation
+there — so the grouped form <code>👍**![logo](u) b**</code> renders as literal asterisks on GitHub.
+markdown-it-py 4.3 (CommonMark 0.31.2, this server's re-import side) counts those same
+categories as punctuation and would keep the span, but the export targets GitHub's rendering
+(#1610, #1644): the round trip is the accepted trade-off, and a unit test parses the grouped
+form to keep the choice visible.</p>
+<p><strong>Workaround:</strong> Keep a space between the emoji and the styled span — <code>👍 **![logo](u) b**</code>
+round-trips with the image's style intact.</p>
+<hr />
+<h3 id="export_revision-on-a-google-doc-links-images-and-vanishing-revision-ids"><code>export_revision</code> on a Google Doc — links, images, and vanishing revision IDs<a class="headerlink" href="#export_revision-on-a-google-doc-links-images-and-vanishing-revision-ids" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> <code>export_revision</code> (#959) returns a Doc revision as Markdown through the same converter
+as <code>get_doc_as_markdown</code>, with these differences and gaps:</p>
+<ol>
+<li>A link to a heading renders as a GitHub-style <code>#slug</code> anchor, not as a docs.google.com URL.
+   A link to a bookmark, or to a heading that doesn't render as one (a heading in a table
+   cell, a bulleted task-item heading, or a bulleted Title/Subtitle), is dropped and leaves its
+   text. An image renders as <code>image:sha256-&lt;hash&gt;</code>, with no viewable URL: the temporary Doc's
+   image URLs stop working once it's deleted, so an old revision's images can't be viewed this
+   way.</li>
+<li>The export doesn't include comments, which aren't part of a revision.</li>
+<li>A revision ID from <code>list_revisions</code> can stop existing: Docs folds a recent revision into the
+   next one while editing continues (measured: edits 90 seconds and 5 minutes later both merged it).
+   The export then fails with an error saying to list revisions again.</li>
+<li>Each call creates and removes a temporary Google Doc holding the revision's full content,
+   which takes several seconds. A user identity (OAuth, or ADC with user credentials) creates it
+   in My Drive root, not shared with anyone. That needs room in My Drive and permission to
+   create files there, even when <code>DRIVE_FOLDER_ID</code> is a Shared Drive with room: a full My Drive,
+   or a Workspace policy that blocks creating files in My Drive, makes the export fail. A service
+   account has no My Drive storage, so it uses the default folder, which must be a Shared Drive.
+   The source Doc's own sharing doesn't limit who can see that copy:</li>
+<li>Every member of the Shared Drive can open it while the export runs, including the image
+     downloads.</li>
+<li>A Content manager can only trash it, not delete it, so it stays in the Shared Drive's
+     trash for 30 days, where the drive's managers can see it.</li>
+<li>If removal fails, the copy stays live, and the result's <code>warning</code> names the Doc to delete
+     by hand.</li>
+</ol>
+<p><strong>Why:</strong> The Docs API reads only a document's current state, so the revision is exported as DOCX
+and imported into a temporary Doc to be read. That Doc's ID, heading IDs, and image URLs are new
+on every import, so (1) replaces them with values that stay the same between exports and keep
+diffs clean. A bookmark has no text to make a stable anchor from, and an invented one could be
+matched to the wrong heading if the Markdown is written back. (3) is how Drive keeps Docs
+revision history. (4) follows from that import: a service account can create files only in a
+Shared Drive, and member access there is inherited, so the copy's permissions can't be narrowed.</p>
+<p><strong>Workaround:</strong> For (1), diff one revision's export against another's, not against
+<code>get_doc_as_markdown</code> output. For (3), export a revision only after editing has settled. For
+(4), when a revision's content shouldn't reach the Shared Drive's members, export it with a user
+identity (OAuth), or point <code>DRIVE_FOLDER_ID</code> at a Shared Drive whose membership matches the
+source Doc's audience.
+Related: docs/design/doc-revision-export.md.</p>
+<hr />
+<h2 id="google-drive">Google Drive<a class="headerlink" href="#google-drive" title="Permanent link">&para;</a></h2>
+<h3 id="a-service-identity-can-create-files-only-in-a-shared-drive">A service identity can create files only in a Shared Drive<a class="headerlink" href="#a-service-identity-can-create-files-only-in-a-shared-drive" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> A service identity (a service account, or ADC that resolves to one) can't create a
+file in My Drive, including a My Drive folder someone has shared with it. A tool that creates a
+Drive file there gets a storage-quota error:</p>
+<ul>
+<li><code>create_doc</code>, <code>create_doc_from_file</code>, <code>create_spreadsheet</code>, <code>import_csv_to_sheet</code>,
+  <code>upload_file</code>, <code>upload_local_file</code>, <code>upload_local_folder</code>, and <code>sync_folder</code> when it uploads.</li>
+<li><code>copy_file</code>: with no <code>folder_id</code>, the copy goes in the original's folder when this account can
+  see it, else in its My Drive root.</li>
+<li>The local images a Docs edit uploads (<code>create_doc</code>, <code>create_doc_from_file</code>,
+  <code>write_doc_content</code>, <code>update_doc_from_file</code>, <code>insert_local_images</code>): to <code>folder_id</code>, else the
+  default folder, else the doc's own folder.</li>
+<li>The <code>(resized)</code> copy <code>auto_downscale</code> makes of a Drive image: next to the original, or, when
+  the original's folder isn't visible, where the edit's local images go (<code>insert_inline_image</code>:
+  the default folder).</li>
+<li>The backup copy <code>write_doc_content</code> and <code>update_doc_from_file</code> make next to the doc. A quota
+  failure there doesn't stop the edit: the content is replaced without a backup, and the result
+  says why.</li>
+<li>The temporary Doc <code>export_revision</code> creates to read a Doc's revision, in the default folder.</li>
+</ul>
+<p><strong>Why:</strong> A file belongs to the identity that creates it and counts against that identity's
+storage, and a service account has no My Drive storage. Sharing a My Drive folder with it gives
+it access, not storage. A Shared Drive's files belong to the drive, so a service identity that is
+a member who can add files (Contributor or higher) can create files there.</p>
+<p><strong>Workaround:</strong> Pass a Shared Drive folder as the tool's <code>folder_id</code>, or set <code>DRIVE_FOLDER_ID</code> to
+one so it becomes the default. Or create the file in Drive yourself, share it with the service
+account, and fill it with <code>write_doc_content</code> or <code>update_cells</code>. Or authenticate as a user (OAuth,
+or ADC with user credentials), which can use My Drive or a Shared Drive. <code>server://auth-status</code>
+shows the current auth method.</p>
+<h3 id="converting-md-on-upload-uses-drives-markdown-import-which-renders-differently">Converting <code>.md</code> on upload uses Drive's Markdown import, which renders differently<a class="headerlink" href="#converting-md-on-upload-uses-drives-markdown-import-which-renders-differently" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> <code>upload_local_file(convert=True)</code>, <code>upload_local_folder(convert=True)</code>, and
+<code>sync_folder(convert_markdown=True)</code> hand a <code>.md</code> file to Drive's own Markdown importer. The
+Docs tools (<code>create_doc</code>, <code>write_doc_content</code>, <code>create_doc_from_file</code>, <code>update_doc_from_file</code>)
+use this server's converter instead. The same Markdown comes out differently:</p>
+<ul>
+<li><strong>Bullets</strong> show the source's own marker: a <code>-</code> list shows <code>-</code> at every level, a top-level
+  <code>+</code> list <code>+</code>, and a top-level <code>*</code> list ●. This server's converter uses ● / ○ / ■ by level,
+  whatever the marker.</li>
+<li><strong>Numbered lists</strong> use <code>1.</code> numbering at every level, not <code>a.</code> / <code>i.</code> for nested levels. A
+  <code>1)</code> list keeps the <code>)</code>. A top-level item after a nested numbered sub-list can repeat the
+  previous number (1, 2, 2). A numbered list can also join the numbered sub-list before it,
+  even across a heading, so it continues that sub-list's count (2., 3., 4.) instead of starting
+  at 1.</li>
+<li><strong>Numbers of 100 or more</strong> don't line up: an item's wrapped line starts left of its first
+  line's text, and a paragraph under the item doesn't line up with the item's text.</li>
+<li><strong>Fenced code blocks</strong> become a gray rounded monospace box with syntax colors and a language
+  label, with each source line as its own 9pt paragraph. A fence with no language, or one Drive
+  doesn't recognize, is labeled "None", a word that isn't in the source.</li>
+<li><strong>A fenced code block in a list item or a blockquote</strong> sits at the page margin at full width,
+  outside the item or the quote (seen one and two quotes deep). A list continues correctly after
+  it.</li>
+<li><strong>Indented code blocks</strong> render as the same gray box as a fence with no language, labeled
+  "None".</li>
+<li><strong>Inline code</strong> is green monospace rather than Courier New, so <code>get_doc_as_markdown</code> reads it
+  back as plain text, without backticks.</li>
+<li><strong>Blockquotes</strong> are indented but have no left border.</li>
+<li><strong>Task lists</strong> become native Docs checklists rather than <code>☐</code> / <code>☑</code> text. A numbered task list
+  loses its numbers, and a plain item after its task items restarts at 1. A task list two quotes
+  deep isn't a checklist at all: it shows dash bullets with the literal <code>[ ]</code> / <code>[x]</code> text (one
+  quote deep it's a checklist).</li>
+<li><strong>Sub-lists indented by 2 spaces</strong> under a numbered item don't nest; 3 or more spaces do. A
+  list nested under such a sub-list is joined onto its parent item's text as literal text ("Child
+  one 1. Grandchild one 2. Grandchild two"), and the items after it are renumbered.</li>
+<li><strong>A pipe table right under a list item or a quote line</strong>, with no blank line between them,
+  becomes literal text on the end of that line. After a paragraph or a heading, the table is
+  built.</li>
+<li><strong>A paragraph between two items of an HTML list</strong> (<code>&lt;ol&gt;&lt;li&gt;…&lt;/li&gt;&lt;p&gt;…&lt;/p&gt;&lt;li&gt;…&lt;/li&gt;&lt;/ol&gt;</code>)
+  is joined onto the start of the next item's text, with no space ("Loose in the listLoose two").</li>
+<li><strong>Extra empty paragraphs</strong> appear around paragraphs, rules, lists, and tables. A table gets a
+  visible empty line above it when it starts the document, and between it and a paragraph
+  directly before it.</li>
+<li><strong>Inline HTML:</strong> <code>&lt;del&gt;</code> and <code>&lt;mark&gt;</code> aren't rendered as strikethrough or highlight, and a
+  <code>&lt;br&gt;</code> splits its paragraph in two, with an empty paragraph between, instead of starting a new
+  line in the same paragraph.</li>
+<li><strong>Images</strong> with a local path or <code>drive:</code> source aren't embedded. Only this server's converter
+  uploads and shares those. A local path with a space in it shows as the literal
+  <code>![alt](path)</code> text.</li>
+<li><strong>An image Docs can't display</strong>, such as an SVG badge from shields.io, leaves an empty line or
+  a gap in the sentence, with no alt text, linked or not. This server's converter writes its alt
+  text in its place (#1099), except in a heading, where it leaves the image out so the heading's
+  text and its link target stay as written.</li>
+<li><strong>A protocol-relative image</strong> (<code>//host/image.png</code>) shows nothing. This server's converter
+  fetches it over <code>https://</code> (#1180).</li>
+<li><strong>Relative and <code>#anchor</code> links</strong> don't work. A relative link such as <code>./guide.md</code> points to
+  <code>http://./guide.md</code>, and a link to a heading (<code>#section</code>) opens nothing. This server's
+  converter drops a relative link's target, keeping its text, and points an anchor link at its
+  heading, or drops it when no heading matches.</li>
+<li><strong><code>www.</code> links</strong>, bare (<code>www.example.com</code>) or written (<code>[x](www.example.com)</code>), point to
+  <code>http://</code>. This server's converter gives both <code>https://</code> (#1180, #1281).</li>
+</ul>
+<p><strong>Why:</strong> The rendering is Drive's, not this server's. These tools upload the file and set a Google
+Doc as the target type, and Drive's importer converts it. QA recorded the differences above in
+the #1044 Markdown baselines (<code>docs/qa/results/2026-10-18-markdown.md</code>,
+<code>2026-10-18-markdown-phase2.md</code>, <code>2026-10-22-markdown-boundaries-state.md</code>,
+<code>2026-11-05-markdown.md</code>, <code>2026-11-08-markdown.md</code>, #1429); the <code>www.</code> scheme in PR #1298's QA
+round 1. Drive can change this rendering without a release of this server: fenced code blocks
+looked different in the 2026-10-18 and 2026-11-05 baselines, and the bullet-glyph and
+indented-code entries above were corrected from the 2026-11-08 pass. Routing these tools through
+this server's converter is a design question (#1113).</p>
+<p><strong>Workaround:</strong> For a single file, use <code>create_doc_from_file</code>, and <code>update_doc_from_file</code> to
+refresh it. They render <code>.md</code> the same way as the other Docs tools. There's no equivalent for a
+whole folder or for <code>sync_folder</code>'s change tracking yet. Related: <code>get_doc_as_markdown</code> exports a
+Drive-imported list as blockquoted numbered items (#1104).</p>
+<h3 id="sync_folder-renaming-a-long-named-convert_markdown-doc-in-drive-unlinks-it"><code>sync_folder</code> — renaming a long-named <code>convert_markdown</code> Doc in Drive unlinks it<a class="headerlink" href="#sync_folder-renaming-a-long-named-convert_markdown-doc-in-drive-unlinks-it" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> <code>sync_folder(convert_markdown=True)</code> normally keeps matching a converted Doc to its
+local <code>.md</code> file even after the Doc is renamed in Drive. That doesn't hold for a <code>.md</code> filename
+longer than 103 UTF-8 bytes, <code>.md</code> included: 101+ ASCII characters, or 34+ CJK characters,
+before the <code>.md</code>. (Drive's 124-byte cap, minus the 21-byte <code>geeSweetConvertSource</code> key.)
+Names of 103 bytes or less still survive a rename. If a Doc converted from a longer name
+is renamed in Drive, the next sync no longer recognizes it. The local file then reads as "local
+only" and is uploaded again as a new Doc, and the renamed one is left as an ordinary,
+unrelated Doc.</p>
+<p><strong>Why:</strong> <code>sync_folder</code> records the source filename in a Drive custom property, and Drive caps
+each property's key + value at 124 bytes. A name too long to fit is stored as a <code>sha256:</code>
+digest, which can't be read back. The source name is then taken from the Doc's own display
+name, which keeps its <code>.md</code> suffix, and checked against the digest. After a rename, the two no
+longer agree (#805).</p>
+<p><strong>Workaround:</strong> Don't rename these Docs in Drive. To change the name, rename the local file and
+delete the old Doc in Drive; the next sync converts the file again under its new name. Renaming
+both sides to the same new name doesn't restore the link, because the digest still records the
+old name.</p>
+<h3 id="sync_folder-a-convert_markdown-doc-edited-in-drive-needs-a-manual-resolve"><code>sync_folder</code> — a <code>convert_markdown</code> Doc edited in Drive needs a manual resolve<a class="headerlink" href="#sync_folder-a-convert_markdown-doc-edited-in-drive-needs-a-manual-resolve" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> Once a converted Doc is edited in Drive, every <code>sync_folder</code> run reports it under
+<code>conflicts</code>, including after the local <code>.md</code> is edited too. Editing or touching the local file
+doesn't clear the conflict. Clearing it takes a call that names the Doc in <code>resolve</code>.</p>
+<p><strong>Why:</strong> There's no reverse conversion (Doc → Markdown), so the Drive edit can't be downloaded,
+and uploading the local file would overwrite it. <code>sync_folder</code> used to do that silently and now
+refuses (#814), so which side wins is the caller's choice.</p>
+<p><strong>Workaround:</strong> Name the Doc in <code>resolve</code>. The right choice depends on whether the local file has
+edits of its own:</p>
+<ul>
+<li><strong>Only the Doc was edited:</strong> copy the Drive edits into the local <code>.md</code> by hand, so the two
+  match, then sync with <code>resolve={"&lt;name&gt;": "keep_drive"}</code>. Nothing in Drive changes.</li>
+<li><strong>Both were edited:</strong> merge the Drive edits into the local <code>.md</code>, then sync with
+  <code>resolve={"&lt;name&gt;": "keep_local"}</code>, which uploads the merged file in place. Don't use
+  <code>keep_drive</code> here. It records the local file as matching the Doc, so its own edits would never
+  reach Drive.</li>
+<li><strong>To discard the Drive edit:</strong> sync with <code>"keep_local"</code> without merging. The edit stays in
+  the Doc's version history.</li>
+</ul>
+<p>Either way the Doc keeps its file ID, sharing, comments, and links. Preview the call with
+<code>dry_run=True</code> first.</p>
+<h3 id="sync_folder-a-convert_markdown-doc-from-before-814-can-stay-stuck-in-conflicts"><code>sync_folder</code> — a <code>convert_markdown</code> Doc from before #814 can stay stuck in <code>conflicts</code><a class="headerlink" href="#sync_folder-a-convert_markdown-doc-from-before-814-can-stay-stuck-in-conflicts" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> A converted Doc created before #814 has none of the properties #814's change
+detection uses, so it stays on the old <code>modifiedTime</code> comparison until it's next re-uploaded. If
+Drive's late <code>modifiedTime</code> update overwrote its restamp (the bug #814 fixed), it reads as
+"Drive newer" and is reported under <code>conflicts</code> on every sync. A conflict never uploads, so it
+never picks up the properties that would fix it.</p>
+<p><strong>Why:</strong> Migrating such a Doc means choosing a baseline revision for it. While it reads as Drive
+newer, <code>sync_folder</code> can't tell a lagging timestamp from a real Drive edit, so it doesn't guess.</p>
+<p><strong>Workaround:</strong> Sync once with <code>resolve={"&lt;name&gt;": "keep_drive"}</code>. That stamps the properties
+without changing the Doc's content, and from then on the Doc uses the new detection. Use it only
+when the local file matches the Doc: if the Doc <em>was</em> edited in Drive, copy those edits into the
+local file first. If the local file has edits of its own, merge and use <code>"keep_local"</code> instead,
+which re-uploads in place and stamps the same properties.</p>
+<h3 id="downloads-and-sync_folder-skip-names-that-arent-a-single-filename">Downloads and <code>sync_folder</code> skip names that aren't a single filename<a class="headerlink" href="#downloads-and-sync_folder-skip-names-that-arent-a-single-filename" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> Drive allows <code>/</code> in a file or folder name, and a name of <code>.</code> or <code>..</code>. <code>download_file</code>
+(with a directory as <code>local_path</code>), <code>download_folder</code>, and <code>sync_folder</code> refuse such a name
+instead of writing it, and report it under <code>failed</code> (<code>download_file</code> raises an error). A name
+containing <code>\</code> is refused too, on every OS. That includes a local file or folder whose name
+contains <code>\</code>, which macOS and Linux allow: <code>sync_folder</code> won't upload it.</p>
+<p><strong>Why:</strong> A Drive name is used as the local filename. One that isn't a single ordinary filename
+would land somewhere other than the requested folder. <code>\</code> is a separator on Windows, so it's
+refused everywhere, which means the same names are refused as path separators on every OS.
+(Other Windows filename rules, such as <code>:</code> or reserved names like <code>CON</code>, aren't checked here.)</p>
+<p><strong>Workaround:</strong> Rename the file or folder in Drive (or locally). For a single file,
+<code>download_file</code> with a full file path as <code>local_path</code> downloads it under that name.</p>
+<h3 id="downloads-replace-the-local-file-rather-than-rewriting-it">Downloads replace the local file rather than rewriting it<a class="headerlink" href="#downloads-replace-the-local-file-rather-than-rewriting-it" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> <code>download_file</code>, <code>download_folder</code>, and <code>sync_folder</code> write a download to a temporary
+<code>.gee-sweet-partial-*</code> file next to the destination, then rename it over the old file. The
+replacement is a new file, so:</p>
+<ul>
+<li>It keeps the old file's permission bits, and its owner and group only when the server may set
+  them (running as root, as the Docker image does). Running as a regular user, a file owned by
+  someone else becomes owned by the server's user; its group is kept if the server's user
+  belongs to that group. ACLs, extended attributes (macOS Finder tags,
+  the quarantine flag), and the creation time aren't carried over.</li>
+<li>Another hard link to the old file keeps the old content.</li>
+<li>The server needs write permission on the destination's <em>folder</em>, not just on the file. A
+  writable file inside a read-only folder can't be downloaded over.</li>
+<li>A FIFO or socket at the destination is refused instead of written to. A device such as
+  <code>/dev/null</code> is still written directly.</li>
+</ul>
+<p>A download the server is killed partway through leaves its <code>.gee-sweet-partial-*</code> file behind.
+<code>sync_folder</code> and <code>upload_local_folder</code> never upload one and list it under <code>skipped</code>; they
+don't delete it, since it may belong to a download that's still running.</p>
+<p><strong>Why:</strong> Writing into the existing file left a truncated file behind when a download failed
+partway, with a fresh mtime that made <code>sync_folder</code> upload it over the intact Drive copy (#844).
+A rename means the destination only ever holds the old content or the complete new content.</p>
+<p><strong>Workaround:</strong> Re-apply ACLs, tags, or ownership after downloading, if they matter. Delete a
+leftover <code>.gee-sweet-partial-*</code> file once no download into that folder is running.</p>
+<h3 id="import_csv_to_sheet-a-csv-of-very-large-rows-can-time-out"><code>import_csv_to_sheet</code> — a CSV of very large rows can time out<a class="headerlink" href="#import_csv_to_sheet-a-csv-of-very-large-rows-can-time-out" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> <code>import_csv_to_sheet</code> writes rows in chunks of at most 200,000 cells or 5 MB, so each
+request finishes well inside the 60 s request timeout. A single row is never split across
+requests, though, so a row over 5 MB on its own goes as one request at its full size, and up to
+four such requests are in flight at once. A row that large comes from its total size, not one
+cell: 100 cells of 50,000 characters, 2,000 columns of 2,500 characters, or 10,000 columns of
+500 all reach 5 MB. A file made of such rows can have chunks time out, and they come back in
+<code>failed_ranges</code>.</p>
+<p><strong>Why:</strong> Splitting a row would mean writing it in column ranges and reporting failures by
+column as well as by row. Rows this large are rare in a CSV.</p>
+<p><strong>Workaround:</strong> Raise <code>HTTP_TIMEOUT_SECONDS</code>, or import the file with
+<code>upload_local_file(convert=True)</code>, Drive's own conversion, which took an 80 MB file of
+40,000-character cells in one upload (#1529). It guesses the delimiter, though, and names the
+sheet after the file.</p>
+<h2 id="local-file-access">Local file access<a class="headerlink" href="#local-file-access" title="Permanent link">&para;</a></h2>
+<h3 id="local_file_accessroots-checks-a-path-before-its-used-not-as-its-used"><code>LOCAL_FILE_ACCESS=roots</code> checks a path before it's used, not as it's used<a class="headerlink" href="#local_file_accessroots-checks-a-path-before-its-used-not-as-its-used" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> A path is resolved, symlinks included, and checked against <code>LOCAL_FILE_ROOTS</code> just
+before the tool opens it. If a symlink inside a root is swapped to point outside it between
+that check and the open, the tool follows the new link.</p>
+<p><strong>Why:</strong> Closing the gap fully means descriptor-relative I/O (<code>openat</code>) through every local
+read and write, which is out of proportion here. No tool can create a symlink (downloads write
+regular files and <code>sync_folder</code> never creates links), so a remote caller can't stage the swap.
+It takes a local user with write access inside a root.</p>
+<p><strong>Workaround:</strong> Don't give untrusted local users write access to a directory listed in
+<code>LOCAL_FILE_ROOTS</code>.</p>
+<h3 id="roots-mode-can-refuse-a-path-spelled-in-a-different-case-on-macos"><code>roots</code> mode can refuse a path spelled in a different case on macOS<a class="headerlink" href="#roots-mode-can-refuse-a-path-spelled-in-a-different-case-on-macos" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> On a case-insensitive filesystem (macOS's default), a path whose directories are
+spelled with a different case than the configured root, such as <code>/Data/x.csv</code> under the root
+<code>/data</code>, can be refused even though it names a file inside the root.</p>
+<p><strong>Why:</strong> Containment is a test on the resolved path's text, and resolving keeps the caller's
+spelling of existing directories. A case mismatch can therefore refuse a path inside a root,
+but never allows one outside it. The always-refused credential files are matched by file
+identity instead, so a case variant of one of them is still refused.</p>
+<p><strong>Workaround:</strong> Spell paths with the same case as the <code>LOCAL_FILE_ROOTS</code> entry.</p>
+<h3 id="only-the-servers-own-files-are-protected">Only the server's own files are protected<a class="headerlink" href="#only-the-servers-own-files-are-protected" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> In every mode, tools can't read or write the server's own credential, config, cache,
+and log files. Any other secret is readable in <code>full</code> mode, or in <code>roots</code> mode when it's
+inside a root.</p>
+<p><strong>Why:</strong> The server can't know which other files are sensitive. <code>roots</code> mode is how an
+operator limits tools to directories meant for them.</p>
+<p><strong>Workaround:</strong> Use <code>LOCAL_FILE_ACCESS=roots</code> with roots that hold only files meant for the
+server.</p>
+<hr />
+<h2 id="mcp-clients">MCP clients<a class="headerlink" href="#mcp-clients" title="Permanent link">&para;</a></h2>
+<h3 id="some-clients-refuse-the-full-tool-set">Some clients refuse the full tool set<a class="headerlink" href="#some-clients-refuse-the-full-tool-set" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> With every tool registered (<code>ENABLED_TOOLS=all</code>), the server is over the tool cap of
+several MCP clients. VS Code with GitHub Copilot allows 128 tools per request. In our November 2026 test,
+Copilot looked tools up on demand and handled the full set, but a build that sends every tool with
+each request fails with "Cannot have more than 128 tools per request". Windsurf allows 100 tools across all servers.
+Cursor's cap depends on the model and reports "Too many MCP tools are enabled for this mode", or
+uses only part of the list.
+Google Antigravity is reported to reject a server with more than 100 tools.</p>
+<p><strong>Why:</strong> The caps are the clients' own. With <code>ENABLED_TOOLS</code> unset, every client but Claude Code lists
+the <code>default</code> tool group plus the three tool-search tools, which is under every current cap and at most
+the 40 older Cursor builds allowed (<a href="../configuration/#tool-groups">Tool groups</a> gives the current count). <code>all</code> registers
+every tool, for clients without a cap.</p>
+<p><strong>Workaround:</strong> Leave <code>ENABLED_TOOLS</code> unset, or set it (or <code>--include-tools</code>) to
+<a href="../configuration/#tool-groups">tool groups</a> and names whose total stays under your client's cap.
+Every group but <code>all</code> is under 100 tools. Per-client config is in
+<a href="../client-setup/#clients-with-a-tool-limit">Clients with a tool limit</a>.</p>
+<hr />
+<h2 id="google-api-requests">Google API requests<a class="headerlink" href="#google-api-requests" title="Permanent link">&para;</a></h2>
+<h3 id="a-write-that-times-out-may-still-have-been-applied">A write that times out may still have been applied<a class="headerlink" href="#a-write-that-times-out-may-still-have-been-applied" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> A Google API request fails with <code>Google API request timed out:</code> once Google sends
+nothing for <code>HTTP_TIMEOUT_SECONDS</code> (default 60). A read is retried once on a new connection;
+a write (create, update, delete, a <code>batchUpdate</code>) is not. A timed-out write may still have been
+applied, since Google can finish it after the connection stops answering.</p>
+<p><strong>Why:</strong> The client can't tell a dead connection from a request Google is still working on.
+Without the timeout, a silently dead connection hung a call for up to 30 minutes (#1129).
+Retrying a write automatically could apply it twice, such as a duplicate file or a repeated
+append.</p>
+<p><strong>Workaround:</strong> After a timed-out write, check its result (e.g. <code>list_files</code>, <code>get_sheet_data</code>)
+before repeating it. If a request legitimately takes Google longer than the timeout to start
+answering, such as a very large export or <code>batchUpdate</code>, raise <code>HTTP_TIMEOUT_SECONDS</code>. See
+<code>docs/decisions/decision-http-socket-timeout.md</code>.</p>
+<h2 id="gmail">Gmail<a class="headerlink" href="#gmail" title="Permanent link">&para;</a></h2>
+<h3 id="claude-desktop-never-shows-the-send-confirmation">Claude Desktop never shows the send confirmation<a class="headerlink" href="#claude-desktop-never-shows-the-send-confirmation" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> Under the default <code>GMAIL_SEND=confirm</code>, on the Chat tab, Claude Desktop 4.23118.0
+with the bundle installed (checked 2026-11-07) never showed this server's confirmation form:
+<code>send_message</code> returned <code>reason: no_elicitation</code> and left the email as a draft. Claude Desktop's
+own permission prompt may appear first, showing To, Subject and Body. Allowing it only saves the
+draft; nothing is sent.</p>
+<p><strong>Why:</strong> Not known. <code>no_elicitation</code> means the client didn't declare form elicitation, or (on a
+2025-11-25 connection) the request had no channel to ask on. Which protocol version Claude
+Desktop connects on hasn't been checked since 2026-07-28 connections gained the confirmation
+(#1235).</p>
+<p><strong>Workaround:</strong> Send the draft from Gmail's Drafts folder. The bundle install has no setting for
+<code>GMAIL_SEND</code>; on a stdio or SSE setup, <code>GMAIL_SEND=direct</code> sends at once.</p>
+<h3 id="a-2026-07-28-send-confirmation-expires-after-10-minutes-and-with-the-server-process">A 2026-07-28 send confirmation expires after 10 minutes and with the server process<a class="headerlink" href="#a-2026-07-28-send-confirmation-expires-after-10-minutes-and-with-the-server-process" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> On an MCP 2026-07-28 connection, the confirmation's answer comes back as a second
+round of the same tool call (#1235). An answer given after 10 minutes, after the server
+restarted, or (in a multi-worker HTTP deployment) to another worker fails the call with
+<code>Invalid or expired requestState</code> and sends nothing. The email stays an unsent draft in Gmail's
+Drafts folder, but that error doesn't say so or give its <code>draft_id</code>.</p>
+<p><strong>Why:</strong> mcp seals the state that carries the draft between the two rounds with a key held only
+by the server process, and expires it after 600 seconds. It refuses a state it can't verify
+before the tool runs, with fixed text, so the tool can't add the draft's location. The seal is
+what stops a client from swapping in another draft, so it isn't loosened.</p>
+<p>Calling <code>send_message</code> or <code>reply_to_message</code> again saves a second draft, so the tool docstrings
+tell the model to look for the held one first.</p>
+<p><strong>Workaround:</strong> Find the draft in Gmail's Drafts folder (or with <code>list_drafts</code>, through <code>run_read_tool</code> when
+the client doesn't list it) and send it from
+there, or call <code>send_draft</code> on it for a fresh confirmation.</p>
+<h3 id="the-changed-draft-check-has-a-short-window-before-the-send">The changed-draft check has a short window before the send<a class="headerlink" href="#the-changed-draft-check-has-a-short-window-before-the-send" title="Permanent link">&para;</a></h3>
+<p><strong>What:</strong> After the user confirms, the server reads the draft again and sends it only if its
+message ID is unchanged. An edit that lands between that read and Gmail's <code>drafts.send</code> would
+still be sent.</p>
+<p><strong>Why:</strong> <code>drafts.send</code> takes no precondition, so the check has to be a separate request. The
+window is the time between two back-to-back API calls.</p>
+<p><strong>Workaround:</strong> Don't edit a draft while its send confirmation is open.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "toc.integrate", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

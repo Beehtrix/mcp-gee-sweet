@@ -1,0 +1,1901 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="MCP server for Google Workspace — Sheets, Drive, Docs, Calendar">
+      
+      
+      
+        <link rel="canonical" href="https://khuisman.github.io/mcp-gee-sweet/0.9.7/sync-folder/">
+      
+      
+        <link rel="prev" href="../configuration/">
+      
+      
+        <link rel="next" href="../client-setup/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>sync_folder - mcp-gee-sweet</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#sync_folder-reference" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="mcp-gee-sweet" class="md-header__button md-logo" aria-label="mcp-gee-sweet" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            mcp-gee-sweet
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              sync_folder
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/khuisman/mcp-gee-sweet" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    khuisman/mcp-gee-sweet
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="mcp-gee-sweet" class="md-nav__button md-logo" aria-label="mcp-gee-sweet" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    mcp-gee-sweet
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/khuisman/mcp-gee-sweet" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    khuisman/mcp-gee-sweet
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started with Claude Desktop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../auth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Authentication
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sync_folder
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sync_folder
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#matching" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Matching
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deciding-the-action" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deciding the action
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Deciding the action">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-equal-mtimes-with-different-sizes-are-a-conflict" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why equal mtimes with different sizes are a conflict
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#direction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        direction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#use_checksum" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        use_checksum
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recursive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        recursive
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#local_path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        local_path
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dry_run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        dry_run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#convert_markdown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        convert_markdown
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resolve" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        resolve
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#result_local_path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        result_local_path
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#progress" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Progress
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../client-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Client Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Principles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design Docs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/docs-ast-pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docs AST Pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Decisions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/decision-fork/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project Fork
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/decision-composite-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Composite Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/decision-testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing Approach
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/decision-publishing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publishing Strategy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    QA Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    QA Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    QA Run Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/fixtures.template/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    QA Fixtures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_5" id="__nav_7_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Test Cases
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Test Cases
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/tests/calendar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calendar
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/tests/docs.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/tests/drive.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Drive
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/tests/gmail/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gmail
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/tests/infra/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Infrastructure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/tests/sheets_read/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sheets — Read
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/tests/sheets_write/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sheets — Write
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/tests/sheets_charts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sheets — Charts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qa/tests/sheets_mgmt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sheets — Structure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notes-read/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Read API Notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="sync_folder-reference"><code>sync_folder</code> reference<a class="headerlink" href="#sync_folder-reference" title="Permanent link">&para;</a></h1>
+<p><code>sync_folder</code> syncs files between a Google Drive folder and a local directory. Its tool description
+covers what a caller needs to pick the tool and call it. This page holds the full rules behind it.
+The tool isn't available when the server runs with <code>LOCAL_FILE_ACCESS=off</code>
+(<a href="../configuration/#local-file-access">configuration</a>).</p>
+<h2 id="matching">Matching<a class="headerlink" href="#matching" title="Permanent link">&para;</a></h2>
+<p>Files are matched by name. For a Google Workspace file (Doc, Sheet, Slides) the export extension is
+appended to form the local name: a Doc called <code>Notes</code> with <code>export_format='docx'</code> matches the local
+file <code>Notes.docx</code>. Workspace files are skipped entirely when no <code>export_format</code> is given, except a
+Doc produced by <code>convert_markdown</code>, which keeps its <code>.md</code> name and matches its local <code>.md</code> file
+directly, whatever <code>export_format</code> is (<a href="#convert_markdown">below</a>).</p>
+<p>A name that isn't a single ordinary filename (it contains <code>/</code> or <code>\</code>, is <code>.</code> or <code>..</code>, and so on),
+for a file or a subfolder on either side, is never synced. It's listed under <code>failed</code> (action
+<code>unsafe_name</code> in a <code>dry_run</code>), unless it exists only on the side this direction wouldn't act on,
+where it's skipped as usual.</p>
+<p>A <code>.gee-sweet-partial-*</code> temp file that an interrupted download left locally is never synced. It's
+listed under <code>skipped</code> (a <code>skip</code> action under <code>dry_run</code>).</p>
+<h2 id="deciding-the-action">Deciding the action<a class="headerlink" href="#deciding-the-action" title="Permanent link">&para;</a></h2>
+<p>For each matched name:</p>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Drive only, direction includes download</td>
+<td>download</td>
+</tr>
+<tr>
+<td>Drive only, direction is <code>upload</code></td>
+<td>skip</td>
+</tr>
+<tr>
+<td>Local only, direction includes upload</td>
+<td>upload</td>
+</tr>
+<tr>
+<td>Local only, direction is <code>download</code></td>
+<td>skip</td>
+</tr>
+<tr>
+<td>Both sides, mtimes within 5 s</td>
+<td>skip (already in sync)</td>
+</tr>
+<tr>
+<td>Both sides, mtimes within 5 s, byte sizes differ</td>
+<td>conflict, for every direction (content diverged, recency unknown)</td>
+</tr>
+<tr>
+<td>Both sides, mtimes within 5 s, sizes match, md5 differs</td>
+<td>conflict, for every direction (<code>use_checksum=True</code> only)</td>
+</tr>
+<tr>
+<td>Both sides, local newer by more than 5 s</td>
+<td>upload, if direction includes upload</td>
+</tr>
+<tr>
+<td>Both sides, Drive newer by more than 5 s</td>
+<td>download, if direction includes download</td>
+</tr>
+<tr>
+<td>Both sides, the newer side is one the direction can't copy from</td>
+<td>skip, listed under <code>conflicts</code></td>
+</tr>
+</tbody>
+</table>
+<p>Modified times are compared in UTC. When a file is uploaded, its Drive <code>modifiedTime</code> is set to the
+local file's mtime, so later syncs stay accurate. A <code>convert_markdown</code> Doc is the exception: its
+changes are tracked through Drive properties and revision history instead
+(<a href="#convert_markdown">below</a>).</p>
+<h3 id="why-equal-mtimes-with-different-sizes-are-a-conflict">Why equal mtimes with different sizes are a conflict<a class="headerlink" href="#why-equal-mtimes-with-different-sizes-are-a-conflict" title="Permanent link">&para;</a></h3>
+<p>Equal mtimes don't guarantee equal content. A rename in place (<code>mv</code> keeps the mtime) leaves a name
+pointing at different bytes with an unchanged timestamp, which a plain equal-mtime skip would hide
+for good. Drive's <code>size</code> is already in the folder listing, so the check costs one <code>stat</code> and runs
+during <code>dry_run</code> too. It's always a conflict, never a transfer: the mtimes agree, so which side is
+newer is unknown, and a directional sync already reports a conflict rather than overwrite a target it
+can tell is newer. It applies only to non-Workspace files, since Workspace and <code>convert_markdown</code>
+files report no <code>size</code>. A same-size content edit that also keeps the mtime still reads as in sync
+unless <code>use_checksum=True</code>: hashing every within-tolerance pair by default would make every sync
+read every file.</p>
+<h2 id="direction"><code>direction</code><a class="headerlink" href="#direction" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bidirectional</code> (default)</td>
+<td>The newer side wins. Drive-only files are downloaded, local-only files uploaded.</td>
+</tr>
+<tr>
+<td><code>upload</code></td>
+<td>Only pushes local changes to Drive. Drive-only and Drive-newer files are left alone.</td>
+</tr>
+<tr>
+<td><code>download</code></td>
+<td>Only pulls Drive changes locally. Local-only and local-newer files are left alone.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="use_checksum"><code>use_checksum</code><a class="headerlink" href="#use_checksum" title="Permanent link">&para;</a></h2>
+<p>With <code>use_checksum=True</code>, every name present on both sides is checked for a content match (the local
+file's md5 against Drive's <code>md5Checksum</code>) before the direction decision runs. A match is always in
+sync, however far apart the modified times are. That includes a pair whose mtimes are within
+tolerance and whose sizes match: a mismatch there means a same-size, mtime-preserving content change,
+reported as a conflict for every direction. A within-tolerance pair whose sizes already differ is
+reported by the size check without being read.</p>
+<p>Every such file is read, so this costs a full read of the folder's matched content on every sync
+(run concurrently, a few files at a time). It's skipped during <code>dry_run</code>, so a preview never turns
+into a full read of every file: an affected step's reason ends in
+<code>(checksum not verified in dry_run)</code>, since the real run may decide differently.</p>
+<p>It catches the cases mtime alone gets wrong:</p>
+<ul>
+<li>A local overwrite that keeps the mtime hides a real change.</li>
+<li>A local regeneration that rewrites the same bytes reads as "local newer".</li>
+<li>A file created by <code>upload_file</code> (inline content, no local mtime to stamp) carries its upload time
+  as <code>modifiedTime</code>, so a same-content local copy reads as changed.</li>
+</ul>
+<p>A local read failure for one file (deleted, permission denied) puts that name under <code>failed</code> instead
+of stopping the call. Only files with a real <code>md5Checksum</code> are hashed: Workspace files and
+<code>convert_markdown</code> Docs have none and always use the mtime comparison. When the mtimes disagree, a
+checksum mismatch changes nothing by itself; the name falls through to the same mtime-based decision
+as with <code>use_checksum=False</code>.</p>
+<h2 id="recursive"><code>recursive</code><a class="headerlink" href="#recursive" title="Permanent link">&para;</a></h2>
+<p>By default (<code>recursive=False</code>) only files directly inside <code>folder_id</code> and <code>local_path</code> are
+considered. Subfolders on either side are ignored.</p>
+<p>With <code>recursive=True</code>, subfolders matched by name (the same rules as files) are walked to any depth.
+A subfolder present on one side only is descended into, and created on the missing side, only when
+<code>direction</code> would create it there:</p>
+<ul>
+<li>A Drive-only subfolder is downloaded (its local directory created) when the direction includes
+  download, and left alone under <code>upload</code>.</li>
+<li>A local-only subfolder is uploaded (a Drive folder created) when the direction includes upload,
+  and left alone under <code>download</code>.</li>
+</ul>
+<p>A subfolder left alone this way is listed under <code>folders_skipped</code> (relative path, with a trailing
+<code>/</code>).</p>
+<h2 id="local_path"><code>local_path</code><a class="headerlink" href="#local_path" title="Permanent link">&para;</a></h2>
+<p>A missing <code>local_path</code> plans as empty. It's created only at the first local write (a download, or a
+Drive-only subfolder), so a <code>dry_run</code> or an upload-only sync never creates it.</p>
+<h2 id="dry_run"><code>dry_run</code><a class="headerlink" href="#dry_run" title="Permanent link">&para;</a></h2>
+<p>With <code>dry_run=True</code> no file or folder is created or transferred, <code>local_path</code> included. <code>uploaded</code>,
+<code>downloaded</code>, <code>skipped</code>, <code>conflicts</code> and <code>failed</code> are always empty in this mode, since nothing was
+done to report there. The result instead has an <code>actions</code> list with <code>{name, action, reason}</code> for every
+file considered at every level visited: the complete picture of what a real run would do and why.</p>
+<h2 id="convert_markdown"><code>convert_markdown</code><a class="headerlink" href="#convert_markdown" title="Permanent link">&para;</a></h2>
+<p>With <code>convert_markdown=True</code>, local <code>.md</code> files are uploaded through Drive's own import conversion,
+landing as Google Docs (still named <code>&lt;name&gt;.md</code>) instead of raw text files. It's the same mechanism as
+<code>upload_local_file</code>'s <code>convert</code> parameter, and a Doc created either way is recognized here.</p>
+<p>Drive's importer renders the Markdown, not this server's converter: <code>-</code> bullets at every level,
+fenced code in a gray monospace box with a language label (<code>None</code> when it has no recognized
+language), at the page margin even inside a list item, quotes without a border, and nested numbering
+<code>1.</code> rather than <code>a.</code>. The full list is in
+<a href="../known-limitations/">known limitations</a>. Leading YAML front matter is left out of the Doc.</p>
+<p>On later syncs the converted Doc is matched back to its local <code>.md</code> file directly, independent of
+<code>export_format</code> and of whether the later sync passes <code>convert_markdown=True</code> again, so edits
+round-trip instead of re-uploading a duplicate every run. Matching is limited to Docs carrying an
+internal Drive property this tool sets on conversion: a Doc a person happened to name <code>&lt;name&gt;.md</code> is
+never mistaken for one and never has its content overwritten.</p>
+<p>There is no reverse conversion. If the Doc is edited in Drive, or has no local counterpart at all,
+that entry is listed under <code>conflicts</code> instead of downloaded.</p>
+<p>A converted Doc's changes aren't judged from <code>modifiedTime</code>, which Drive updates minutes behind a
+Docs edit. The local <code>.md</code> is compared with the mtime recorded at its last upload, and a Drive edit is
+detected from the Doc's revision history (one extra metadata call per converted Doc per sync). A Doc
+edited in Drive is a conflict even when the local <code>.md</code> changed too, rather than being overwritten by
+the upload; clear it with <a href="#resolve"><code>resolve</code></a>. A local change made within seconds of the previous
+upload waits for a later sync. A Doc converted by an older version of this tool keeps the
+<code>modifiedTime</code> comparison until it's next re-uploaded.</p>
+<p>A <code>.md</code> previously synced with <code>convert_markdown=False</code> can't be promoted to a Doc in place. That
+entry is listed under <code>failed</code> with a message saying so; delete it in Drive and sync again to convert
+it.</p>
+<h2 id="resolve"><code>resolve</code><a class="headerlink" href="#resolve" title="Permanent link">&para;</a></h2>
+<p><code>resolve</code> clears <code>convert_markdown</code> conflicts one Doc at a time, keeping the Doc's file ID, and so its
+sharing, comments and links. It maps a name exactly as <code>conflicts</code> reports it (<code>sub/notes.md</code> under
+<code>recursive</code>) to one of:</p>
+<ul>
+<li><strong><code>keep_drive</code></strong>: accept the Doc's current Drive version as the new baseline. Nothing in Drive
+  changes, and the local <code>.md</code> is recorded as matching it, so use this only once the local file holds
+  exactly the Doc's content (carry the Drive edits in first). If the local file has edits of its own,
+  merge them and use <code>keep_local</code> instead, or those edits never reach Drive. From then on, a local
+  change uploads as usual. It also moves a Doc converted by an older version of this tool onto the
+  revision-history check.</li>
+<li><strong><code>keep_local</code></strong>: re-upload the local <code>.md</code> over the Drive version, in place. The Drive edits are
+  overwritten (they stay in the Doc's version history). Not allowed with <code>direction='download'</code>.</li>
+</ul>
+<p>Every name must be a <code>convert_markdown</code> Doc with a matching local <code>.md</code> that this sync would list
+under <code>conflicts</code>. Otherwise the call returns an error listing each bad name and changes nothing;
+there's no folder-wide form. With <code>dry_run=True</code>, <code>actions</code> previews each one as a <code>keep_drive</code> or
+<code>keep_local</code> action. If the Doc is edited in Drive again between the plan and the write, it stays
+under <code>conflicts</code>. Checking the names costs one read-only planning pass before a real run.</p>
+<h2 id="result_local_path"><code>result_local_path</code><a class="headerlink" href="#result_local_path" title="Permanent link">&para;</a></h2>
+<p>With <code>result_local_path</code> set, the result is written to that file or directory instead of returned
+inline, bypassing the response-size cap (<code>MAX_TOOL_RESPONSE_CHARS</code>,
+<a href="../configuration/">configuration</a>). This suits a large recursive sync or preview whose result would
+otherwise go over it. The call returns a manifest (<code>{local_path, bytes_written, folder_id, dry_run}</code>)
+instead of the sync result.</p>
+<p>It must not be <code>local_path</code> or a path inside it: <code>local_path</code> is scanned as sync input on every call,
+so a manifest written there would show up as a new local-only file on the next sync (and be uploaded
+on a real run). A path that resolves inside <code>local_path</code> raises <code>ValueError</code>. A path ending in <code>/</code> is
+a directory, created if missing. A file in place of a parent directory, or at a path ending in <code>/</code>,
+raises <code>ValueError</code>; an existing file at a plain file path is replaced. Both checks run before any
+transfer or local write.</p>
+<h2 id="progress">Progress<a class="headerlink" href="#progress" title="Permanent link">&para;</a></h2>
+<p>Transfers within each level run concurrently. If the caller supplied a <code>progressToken</code>, a
+<code>notifications/progress</code> update is sent as each upload or download completes. Skips and conflicts
+send none, and neither does a <code>dry_run</code>, since nothing is transferred. <code>progress</code> is a running count
+of transferred files with no <code>total</code> (a recursive walk doesn't know the file count up front); the
+message adds the running byte total, e.g. <code>notes.txt: upload_ok, 40231 bytes so far</code>.</p>
+<h2 id="result">Result<a class="headerlink" href="#result" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>uploaded</code>, <code>downloaded</code>, <code>skipped</code>, <code>conflicts</code>, <code>failed</code>: relative paths (the file name at the
+  top level, <code>subdir/name</code> for a nested match under <code>recursive</code>). Always empty under <code>dry_run</code>.</li>
+<li><code>folders_skipped</code>: relative subfolder paths not entered. Always empty without <code>recursive</code>.</li>
+<li><code>resolved</code>: the names <code>resolve</code> was applied to. A <code>keep_local</code> name is also under <code>uploaded</code>.</li>
+<li><code>size_bytes</code>: bytes transferred, uploads plus downloads.</li>
+<li><code>dry_run</code>: the flag as passed.</li>
+<li><code>actions</code>: under <code>dry_run</code> only, <code>{name, action, reason}</code> for every file considered at every level.</li>
+</ul>
+<p>Each <code>failed</code> entry is <code>{name, error}</code>, plus a <code>fileId</code> in one case: a <code>convert_markdown</code> upload whose
+<code>create()</code> succeeded in Drive but whose follow-up metadata call failed. That <code>fileId</code> names a real,
+already-created Drive file, not something the next sync will create again.</p>
+<p>A result over the response-size cap raises <code>ValueError</code>; a recursive sync or preview over many files
+is the most likely way to reach it. Pass <code>result_local_path</code> to write it to disk instead.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "toc.integrate", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
