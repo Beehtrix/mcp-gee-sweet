@@ -1,0 +1,1786 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="MCP server for Google Workspace — Sheets, Drive, Docs, Calendar">
+      
+      
+      
+        <link rel="canonical" href="https://khuisman.github.io/mcp-gee-sweet/develop/qa/runs/v0.9.7/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>QA Run Gate — v0.9.7 (ankylosaurus) - mcp-gee-sweet</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#qa-run-gate-v097-ankylosaurus" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="mcp-gee-sweet" class="md-header__button md-logo" aria-label="mcp-gee-sweet" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            mcp-gee-sweet
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              QA Run Gate — v0.9.7 (ankylosaurus)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/khuisman/mcp-gee-sweet" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    khuisman/mcp-gee-sweet
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="mcp-gee-sweet" class="md-nav__button md-logo" aria-label="mcp-gee-sweet" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    mcp-gee-sweet
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/khuisman/mcp-gee-sweet" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    khuisman/mcp-gee-sweet
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started with Claude Desktop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../auth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Authentication
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../sync-folder/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sync_folder
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../client-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Client Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Principles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design Docs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../design/docs-ast-pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docs AST Pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Decisions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../decisions/decision-fork/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project Fork
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../decisions/decision-composite-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Composite Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../decisions/decision-testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing Approach
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../decisions/decision-publishing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publishing Strategy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    QA Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    QA Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    QA Run Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fixtures.template/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    QA Fixtures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_5" id="__nav_7_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Test Cases
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Test Cases
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tests/calendar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calendar
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tests/docs.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tests/drive.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Drive
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tests/gmail/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gmail
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tests/infra/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Infrastructure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tests/sheets_read/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sheets — Read
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tests/sheets_write/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sheets — Write
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tests/sheets_charts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sheets — Charts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tests/sheets_mgmt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sheets — Structure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../notes-read/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Read API Notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="qa-run-gate-v097-ankylosaurus">QA Run Gate — v0.9.7 (ankylosaurus)<a class="headerlink" href="#qa-run-gate-v097-ankylosaurus" title="Permanent link">&para;</a></h1>
+<p><strong>Release type:</strong> Stable
+<strong>Suite required:</strong> <strong>Full Regression</strong> (scoping audit below), including <code>docs_markdown.md</code>, the Markdown release gate (#1044)
+<strong>Status:</strong> ✅ <strong>Signed off for <code>develop</code> <code>8f78474e</code>.</strong> Every suite ran live on <code>c106f956</code> on 2026-12-05/06. By the user's decision (below), v0.9.7 waited on four fixes: #1416 (TC-D300), #1229 (TC-DOC294), and #1792 and #1795 (found in this pass). All four merged and their cases pass on servers built from their merge commits, and #1789, which merged after <code>c106f956</code>, passes its case on the release commit. The changelog gap the audit found is closed (PR #1788). The FAILs left open go to velociraptor, by the user's decision.</p>
+<p><strong>Results:</strong> inline <code>**Result (2026-12-05) … ankylosaurus release pass**</code> entries in <code>docs/qa/tests/*.md</code>, plus eight run on 2026-12-06 once the user approved them: 1,120 PASS, 10 FAIL, 43 PARTIAL, 21 SKIP (<code>docs/qa/results/2026-12-05.md</code>, which says how they're counted). The blocker re-checks on 2026-12-06 added ten more PASS entries (below); <code>docs/qa/results/2026-12-05.md</code> counts the pass at <code>c106f956</code> only.</p>
+<h2 id="sign-off-checklist">Sign-off checklist<a class="headerlink" href="#sign-off-checklist" title="Permanent link">&para;</a></h2>
+<ul>
+<li>[x] Scoping audit: Full Regression (below)</li>
+<li>[x] Every test file run live, <code>docs_markdown.md</code> included, plus TC-I02/TC-I24 by the two-subagent barrier</li>
+<li>[x] New defects filed: #1790, #1791, #1792, #1795; tooling: #1793</li>
+<li>[x] User decision on each open FAIL (below): hold for #1416 and #1229; the rest go to velociraptor</li>
+<li>[x] Cases the approval didn't cover: approved by the user and run on 2026-12-06 (TC-D135, D177, D259, CAL63, CAL77, GM44, GM45, GM67)</li>
+<li>[x] #1792 fixed (PR #1798, <code>e97e1ec5</code>) and re-checked live: TC-R48 and TC-W46 pass on a throwaway server from <code>e97e1ec5</code>'s source (this session's MCP servers loaded their code before the merge)</li>
+<li>[x] #1795 fixed (PR #1802, <code>b5ce8528</code>) and re-checked live: TC-DOC301 (Kit's new case), TC-DOC295 (R3 updated) and the inputs in the issue's table pass on a throwaway server from <code>b5ce8528</code>'s source, raw read and on screen. <code>develop</code> at <code>8f78474e</code> adds only #1803, a dev-only <code>uv.lock</code> bump</li>
+<li>[x] #1416 fixed (PR #1800, <code>7730af80</code>) and re-checked live: TC-D331 (Kit's new case) and TC-D300 pass on a throwaway server from <code>bf953110</code>'s source, which contains the fix. The 1,005-file upload returned in about 500 s with one progress notification per file</li>
+<li>[x] #1229 fixed (PR #1799, <code>bf953110</code>) and re-checked live: TC-DOC294 passes on the same server; K8's empty bullet is gone</li>
+<li>[x] PR #1788 (changelog, #1787) merged as <code>312252ad</code>: each of the 22 changes the release audit found without a release note has a <code>changelog.d/</code> fragment on <code>develop</code>, and PR #1788 records a decision for each of the 15 the audit marked unsure (folded into another entry, one <code>docs</code> entry, or no note, with the reason)</li>
+<li>[x] Every change merged after <code>c106f956</code> checked: #1789 (PR #1794, <code>2aa0726c</code>) passes TC-DOC300 in <code>docs_style.md</code> on a server from <code>8f78474e</code>, the release commit; #1229's own new case, TC-DOC300 in <code>docs_content.md</code>, passes there too. The rest are docs-only (<code>f1acdf29</code>) or <code>uv.lock</code>-only (<code>4c95a874</code> filelock, <code>8f78474e</code> packaging; neither is a direct dependency or imported by the package)</li>
+<li>[x] Run folders trashed (Aziz's and shard G's, which held the TC-D328 evidence sheet for #1616); QA browser has no tabs left open</li>
+<li>[ ] This PR merged; Kai runs <code>/release</code></li>
+</ul>
+<hr />
+<h2 id="pre-flight">Pre-flight<a class="headerlink" href="#pre-flight" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Worktree:</strong> Aziz's worktree reset to <code>origin/develop</code> before the pass. <code>develop</code> moved once at the start (PR #1781, #1778), and the worktree was reset again, to <code>c106f956</code>, the code under test on every server.</li>
+<li><strong>Lanes:</strong> Jay's PR #1781 was open when the pass was planned; it merged before any shard started, and no lane was mid-ticket after that. No open PR touched the release-pass prompt files.</li>
+<li><strong>Fixture keys:</strong> this worktree's <code>.env</code> has the <code>TEST_*</code> keys every planned suite needs.</li>
+<li><strong>Credentials:</strong> the pre-flight script read the fixture spreadsheet as both identities ("fixture readable as both identities").</li>
+<li><strong>Playwright:</strong> the shared QA browser verified signed into the fixture-owning account before any browser shard started (the fixture doc's tab title read <code>mcp-gee-sweet-qa-fixtures-doc - Google Docs</code>); each browser shard repeated the check in its own tab.</li>
+<li><strong>Disk:</strong> 89 GiB free of 466 GiB (80% used) at the start.</li>
+<li><strong>Approval (the user's words, this pass):</strong> "Approved for this ankylosaurus pass: writes to the fixture spreadsheet, doc and calendar; throwaway files in the Shared Drive; Gmail sends, drafts and label changes to the QA mailbox's plus-addresses; shares to TEST_PERMISSION_EMAIL and @example.com addresses; an "anyone with the link" reader share; and the role="owner" call in TC-D128." On 2026-12-06 the user also approved, by name, a public free/busy calendar rule on a throwaway calendar, a Workspace-domain reader share on a throwaway spreadsheet, reading the personal sender mailbox's QA replies and trashing them, and (for TC-D259) the anyone-with-the-link share in Aziz's session.</li>
+</ul>
+<h2 id="scoping-audit-why-full-regression">Scoping audit — why Full Regression<a class="headerlink" href="#scoping-audit-why-full-regression" title="Permanent link">&para;</a></h2>
+<p><code>git log v0.9.6..c106f956</code>: 178 commits (55 <code>fix(docs)</code>, the largest group). Behavior changes touch:</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Changes (issue / PR)</th>
+<th>Domain files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Docs conversion and style</td>
+<td>~55 <code>fix(docs)</code> commits: Markdown/HTML parsing, the emitter, the read side (<code>get_doc_as_markdown</code> through the doc cache, #1527), bullets and fonts (#1338, #1405), strikethrough (#1612, #1617, #1670), links (#1238, #1290)</td>
+<td><code>docs_content</code>, <code>docs_markdown</code>, <code>docs_style</code>, <code>docs_tables</code>, <code>docs_layout</code></td>
+</tr>
+<tr>
+<td>Tool surface</td>
+<td>tool groups and the per-client default (#1364, #1751), hidden-tool search (#1750), deprecation helpers (#1209), merged tools (#1525, #1526, #1527, #1528), comment tools on any file (#663, #664), <code>share_spreadsheet</code> deprecated (#665), JSON-looking text kept (#1569)</td>
+<td>every domain file</td>
+</tr>
+<tr>
+<td>Drive</td>
+<td><code>import_csv_to_sheet</code> grid, chunking, quota pause and cleanup (#1573, #1574, #1575, #1577, #1623), converted-upload restamp (#1415), <code>transfer_ownership</code> refusals (#1181)</td>
+<td><code>drive_files</code>, <code>drive_transfer</code>, <code>drive_sharing</code>, <code>drive_comments</code></td>
+</tr>
+<tr>
+<td>Sheets</td>
+<td><code>format_cells</code> keeps other formatting (#1766), <code>batch_update_cells</code> empty input (#32)</td>
+<td><code>sheets_write</code>, <code>sheets_mgmt</code>, <code>sheets_read</code></td>
+</tr>
+<tr>
+<td>Gmail</td>
+<td>send confirmation on MCP 2026-07-28 connections (#1235)</td>
+<td><code>gmail</code></td>
+</tr>
+<tr>
+<td>Infrastructure</td>
+<td>cache invalidation on Sheets/Calendar writes (#1265), auth-status lists (#1778), OAuth consent pages (#1513, #1567)</td>
+<td><code>infra</code></td>
+</tr>
+<tr>
+<td>Dependencies</td>
+<td>18 <code>chore(deps)</code>/<code>chore(deps-dev)</code> bumps</td>
+<td>Smoke-level</td>
+</tr>
+</tbody>
+</table>
+<p>Every domain file has behavior changes, so <code>docs/qa/runs/README.md</code> §"Scoped gating" calls for Full Regression.</p>
+<h2 id="shard-plan">Shard plan<a class="headerlink" href="#shard-plan" title="Permanent link">&para;</a></h2>
+<p>Code under test: <code>c106f956</code> on every server. Main-checkout prefixes <code>kai-oauth</code>, <code>oauth</code>, <code>kai-sa</code>, <code>sa</code>. Of the lane prefixes, only <code>jay</code> was used, once its worktree matched <code>c106f956</code> after #1781 merged (22:20Z, half an hour before the first shard); <code>rio</code> was in use by Rio, and no shard used the other lane prefixes.</p>
+<table>
+<thead>
+<tr>
+<th>Shard</th>
+<th>Prefix</th>
+<th>Cases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A, B, C</td>
+<td><code>kai-oauth</code>, <code>oauth</code>, <code>jay</code></td>
+<td><code>docs_content.md</code> in three ranges</td>
+</tr>
+<tr>
+<td>D</td>
+<td><code>kai-sa</code></td>
+<td><code>drive_transfer.md</code></td>
+</tr>
+<tr>
+<td>E</td>
+<td><code>sa</code></td>
+<td><code>drive_files.md</code>, <code>drive_sharing.md</code>, <code>drive_activity.md</code>, <code>drive_comments.md</code></td>
+</tr>
+<tr>
+<td>F</td>
+<td><code>sa</code></td>
+<td><code>sheets_read.md</code>, <code>sheets_write.md</code>, <code>sheets_charts.md</code></td>
+</tr>
+<tr>
+<td>G</td>
+<td><code>kai-oauth</code></td>
+<td>E's OAuth-only cases, TC-D128, TC-D307, TC-D152–D154</td>
+</tr>
+<tr>
+<td>H</td>
+<td><code>oauth</code></td>
+<td><code>docs_style.md</code></td>
+</tr>
+<tr>
+<td>I</td>
+<td><code>sa</code></td>
+<td><code>sheets_mgmt.md</code></td>
+</tr>
+<tr>
+<td>J</td>
+<td><code>kai-oauth</code></td>
+<td><code>calendar.md</code> (sole owner of the fixture calendar)</td>
+</tr>
+<tr>
+<td>K</td>
+<td><code>kai-oauth</code>, plus a direct-mode stdio harness from Aziz's worktree</td>
+<td><code>gmail.md</code></td>
+</tr>
+<tr>
+<td>L</td>
+<td><code>oauth</code></td>
+<td><code>docs_tables.md</code>, <code>docs_layout.md</code></td>
+</tr>
+<tr>
+<td>M</td>
+<td><code>sa</code>, plus throwaway stdio servers</td>
+<td><code>infra.md</code> (but TC-I02/I24), TC-D299, TC-CAL04, TC-D321 steps 2–3, TC-R03e</td>
+</tr>
+<tr>
+<td>N1–N7</td>
+<td><code>oauth</code>, <code>jay</code>, <code>kai-sa</code>, <code>sa</code>, <code>kai-oauth</code>, <code>jay</code>, <code>oauth</code></td>
+<td><code>docs_markdown.md</code>: MD001–008, MD009–016, MD101–109, MD110–117, MD201–204, MD401–516, MD301–303</td>
+</tr>
+<tr>
+<td>O</td>
+<td><code>kai-oauth</code></td>
+<td><code>drive_transfer.md</code> OAuth-only cases, TC-W45</td>
+</tr>
+<tr>
+<td>P</td>
+<td><code>kai-oauth</code>, plus throwaway stdio servers</td>
+<td><code>infra.md</code> OAuth legs, TC-I23 ×3</td>
+</tr>
+<tr>
+<td>Q</td>
+<td><code>kai-oauth</code></td>
+<td>TC-D328 ×3</td>
+</tr>
+<tr>
+<td>barrier pairs</td>
+<td><code>kai-sa</code></td>
+<td>TC-I24, TC-I02 (N=20 each)</td>
+</tr>
+<tr>
+<td>Aziz</td>
+<td><code>sa</code>, <code>kai-oauth</code>, <code>kai-sa</code>, <code>mcp-gee-sweet</code> (sender mailbox)</td>
+<td>TC-D136; the approval-gated cases on 2026-12-06; the #1792 clear check</td>
+</tr>
+</tbody>
+</table>
+<p>Each shard worked on copies of the fixture doc and spreadsheet in its own run folder. Run folders are trashed, except evidence named in "Failures".</p>
+<h2 id="failures">Failures<a class="headerlink" href="#failures" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>What fails</th>
+<th>Issue</th>
+<th>Regression since v0.9.6?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-D300</td>
+<td><code>upload_local_folder</code> of 1,005 files: no progress, uploads one at a time, a failed file isn't logged; the client's 1800 s idle timeout ends the call</td>
+<td>#1416</td>
+<td>No (as in v0.9.6)</td>
+</tr>
+<tr>
+<td>TC-DOC294</td>
+<td>HTML input: a source line break at a block's edge becomes an empty paragraph</td>
+<td>#1229</td>
+<td>No</td>
+</tr>
+<tr>
+<td>(side finding, sheets_mgmt)</td>
+<td>a tab named like a cell reference (<code>Q1</code>, <code>S28</code>, <code>FY24</code>) is sent unquoted. A whole-sheet read returns the first sheet's cell, and <code>clear_values(sheet="Q1")</code> cleared <code>Sheet1!Q1</code>, reported success, and left the tab untouched (confirmed live 2026-12-06)</td>
+<td>#1792</td>
+<td>No: the quoting rule dates from May 2026</td>
+</tr>
+<tr>
+<td>(side finding, TC-DOC295 R3)</td>
+<td>HTML that starts with an inline tag outside any block loses that text: <code>&lt;b&gt;Note:&lt;/b&gt; rest</code> becomes " rest", <code>&lt;b&gt;bold&lt;/b&gt;</code> alone builds nothing. TC-DOC295 doesn't check it; reproduced with <code>html_to_ast</code></td>
+<td>#1795</td>
+<td>No: v0.9.6 builds the same</td>
+</tr>
+<tr>
+<td>TC-I23</td>
+<td>an edit made outside the server is served from the Sheets caches for 15 s to ~3 min, until Drive's <code>modifiedTime</code> catches up (4 of 4, both identities)</td>
+<td>#1790</td>
+<td>Code unchanged; passed in v0.9.2 and v0.9.6, so the lag on Google's side likely varies</td>
+</tr>
+<tr>
+<td>TC-CAL31</td>
+<td><code>find_free_slots</code> compares timestamps as text; busy times in UTC against <code>-07:00</code> bounds drop a free slot</td>
+<td>#1791</td>
+<td>No: unchanged since May 2026</td>
+</tr>
+<tr>
+<td>TC-D328</td>
+<td>a 3,000-row long-cell import lost two chunks to 60 s timeouts under load (shard G); three later repeats passed</td>
+<td>#1616</td>
+<td>No: intermittent</td>
+</tr>
+<tr>
+<td>TC-D01</td>
+<td><code>create_spreadsheet</code> returns no web link</td>
+<td>#693</td>
+<td>No</td>
+</tr>
+<tr>
+<td>TC-DOC178</td>
+<td>nested-table placeholder runs into the cell text</td>
+<td>#893</td>
+<td>No</td>
+</tr>
+<tr>
+<td>TC-MD108 LX-05, LX-24 (EP-5 to EP-7)</td>
+<td>Drive's own Markdown import gets two list cases wrong</td>
+<td>#1444 (under #1113)</td>
+<td>No: Drive's engine</td>
+</tr>
+<tr>
+<td>TC-MD301 DS-04 (EP-5 to EP-7)</td>
+<td>Drive's import puts an empty paragraph above a leading code block; <code>docs/known-limitations.md</code> doesn't name it</td>
+<td>#1113</td>
+<td>No: Drive's engine</td>
+</tr>
+</tbody>
+</table>
+<p><strong>User decision (2026-12-06):</strong> TC-D300 (#1416) and TC-DOC294 (#1229) block v0.9.7; everything else goes to velociraptor. On Aziz's recommendation, the user then put #1792 and #1795 in ankylosaurus too: one clears the wrong tab without an error, the other drops user text without one.</p>
+<p><strong>Fixed in ankylosaurus and re-checked (2026-12-06):</strong> #1416 (PR #1800), #1229 (PR #1799), #1792 (PR #1798) and #1795 (PR #1802). Each one's cases pass on a server built from its merge commit; the checklist above names the cases. The other rows in the table stay open, assigned to velociraptor.</p>
+<p><strong>Was the pass rate-limited?</strong> (asked by the user) Only TC-D328 is a candidate. Shard G's imports took 290 s and 200 s against shard Q's 73–87 s later, while several shards loaded the same OAuth account. The logs show no 429, but <code>import_csv_to_sheet</code> logs nothing when it pauses or resends one. The failure was 60 s with no reply, which a 429 (answered at once, then resent) doesn't produce, so it reads as #1616's stall under load.</p>
+<h2 id="pending-approvals-and-deferred-cases">Pending approvals and deferred cases<a class="headerlink" href="#pending-approvals-and-deferred-cases" title="Permanent link">&para;</a></h2>
+<p>Left as SKIP by the user's decision: TC-D233 (a real <code>transfer_ownership</code>; undoing it needs a sign-in as <code>TEST_PERMISSION_EMAIL</code>) and TC-D204/D205 (<code>empty_trash</code> on a whole trash).</p>
+<p>Left as SKIP or PARTIAL because they need a person or an environment this machine doesn't have: OAuth consent in a browser (TC-I50–I52 and others in <code>infra.md</code>), a user ADC credential (TC-I11, TC-I30), TC-GM65 (a human answering the confirmation form), TC-GM35 (spam/trash fixtures, #1420), and the cases that need files shared with the test identity or a consumer gmail.com account (TC-D152–D154, TC-D307, TC-D329). Each result names its reason.</p>
+<h2 id="resource-usage">Resource usage<a class="headerlink" href="#resource-usage" title="Permanent link">&para;</a></h2>
+<p>Subagent tokens (harness figures where reported):</p>
+<table>
+<thead>
+<tr>
+<th>Shards</th>
+<th>Tokens</th>
+<th>Wall time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A, B, C, D, E</td>
+<td>~1.2M (A 196k, B 222k, D 207k, E 269k; C ~350 tool uses)</td>
+<td>22:50Z on 12-05, 17–82 min each</td>
+</tr>
+<tr>
+<td>F, G, H, I, J, L</td>
+<td>~1.6M (F ~250k, G 298k, H 236k, I 272k, J 342k, L 243k)</td>
+<td>9–36 min each</td>
+</tr>
+<tr>
+<td>K, M, O, P, Q</td>
+<td>~0.9M (K ~190k, M 338k, O ~120k, P ~150k)</td>
+<td>stopped 16:05–19:37 PT on a usage limit, resumed with <code>SendMessage</code></td>
+</tr>
+<tr>
+<td>N1–N7</td>
+<td>N5 ~1.5M with its eye review; the rest not totalled</td>
+<td>the Markdown run took most of the night (browser bottleneck below)</td>
+</tr>
+</tbody>
+</table>
+<p>Budget events: the session reached 98% of its budget at 00:01Z and five shards stopped on the 5-hour limit (16:05 PT), resumed after the 19:37 PT reset. No disk event (89 GiB free at the start).</p>
+<h2 id="process-notes">Process notes<a class="headerlink" href="#process-notes" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Browser bottleneck.</strong> <code>scripts/qa_browser_drive.py</code> attaches to the whole browser on every command: about 39 s per command with 12 tabs, against 0.5–2.5 s for a screenshot over one tab's own websocket. One shard lost ~2 h to attach timeouts. Mid-pass, Aziz wrote a per-tab stopgap (<code>fastshot.py</code>) and the Markdown shards finished on it; under load it needed a scroll read-back instead of <code>requestAnimationFrame</code>, which stops in a background tab, and two partial captures that looked verified were retaken. Rebuild: #1793. For <code>aziz.md</code> (through Bob, at the retro): time one command on each shared resource under the planned load before spawning.</li>
+<li><strong>Comparison method.</strong> N2 compared Docs PDF exports instead of editor screenshots (its own script had deleted the editor shots); its MD014–016 eye review was on the PDF renders. N3 and N4 read structure and Unicode bytes with fresh-interpreter scripts as the OAuth identity, since the tool channel normalizes U+0301, U+00A0 and U+2009 (as in v0.9.6).</li>
+<li><strong>Sampling caught.</strong> N6 sampled Run 2 (21 cells) and N5 sampled its eye review without approval; both were resumed and ran them in full (87/87 cells; every EP-1 and EP-5 page).</li>
+<li><strong>Reused case IDs.</strong> 12 case IDs are defined in two test files (TC-D249/D250/D280/D304, TC-D324, TC-D327–D329, TC-DOC191/230/234/291, and TC-W10 twice in one file). The first insertion put some results under the wrong case; shard Q caught it, and the results were re-inserted matching by case title. Renumbering them is a follow-up.</li>
+<li><strong>Stale case wording</strong> found by shards. None changed a verdict. Each is a case whose text predates a later change, for a docs follow-up:</li>
+<li>TC-CAL20/24/28 check "<code>calendar_cache.mark_dirty</code> called", but since #1265 event writes deliberately don't touch the calendar cache; drop the check. TC-CAL36 says "starting 2026-07-07", a Tuesday (run on Monday 2026-07-06, as the last pass did). TC-CAL31/32 don't say to pass <code>timezone</code>.</li>
+<li>TC-D145 says Docs doesn't distinguish <code>th</code>/<code>td</code>, but <code>th</code> now renders bold. TC-DOC41 says list runs are bold; they read <code>bold: null</code>. TC-DOC77 asks for <code>lineSpacing</code>/<code>spaceAbove</code>, which <code>get_doc_structure</code> doesn't expose. TC-DOC86 expects <code>Before \n After</code>; it's <code>Before \nAfter</code> (#1418, intended). TC-D12 asks for 500 repeats. TC-DOC48/50/90 need nested-table cell text that <code>get_doc_structure</code> doesn't report (checked on screen). TC-DOC58's size check names a menu path; size was read from the render. TC-DOC102 Case 8's heading still says "parser-level drop", but the image is now written as its alt-text fallback.</li>
+<li>TC-D166 is still titled "(unit test)", though it runs live, and the API answers 500, not 403/404.</li>
+<li>TC-I05/I06 tool lists predate <code>search_tools</code>, <code>run_read_tool</code> and <code>run_tool</code> (#1750). TC-I31 counts 11 Gmail tools; there are 15. TC-I40/I44 need <code>ENABLED_TOOLS=all</code>, since <code>list_spreadsheets</code> isn't in the per-client default view. TC-I59 step 5, TC-I69 check 4 and TC-I70 checks 1/3/4 use tool counts from before #1750. TC-I72 check 1: <code>share_file</code> is in <code>sheets</code> by design (<code>groups=("sheets",)</code>).</li>
+<li>Further notes per shard are in the shards' results files, kept outside the repo.</li>
+<li><strong>Markdown determinism (N7).</strong> Run 2 against Run 1: every TC-MD301/302/303 cell's pixels matched or differed only at the caret (128 pairs per DS run-pair set, 586 LONG screen pairs, 32 for MD303), and the LONG exports were byte-identical.</li>
+<li><strong>Blocker re-checks ran on throwaway servers.</strong> The team's MCP servers loaded their code at session start, before each fix merged, so each re-check ran on a stdio server started from <code>git archive &lt;merge commit&gt; src</code> with service-account auth and a scratch cache, and its import path was confirmed before the first call. Raw reads ran in a fresh interpreter on the same source. Two harness mistakes cost a re-run, and neither result counts: a <code>download_folder</code> argument it doesn't take (TC-D300's first attempt; its folder, restored from the trash, then listed 389 of 1,005 files while the restore was still bringing them back), and a list result parsed as JSON text (TC-D304's first attempt).</li>
+<li><strong>Another duplicated case ID.</strong> <code>develop</code> now has two different TC-DOC300 cases: #1229's in <code>docs_content.md</code> and #1789's in <code>docs_style.md</code>, both added during this pass. Both ran and passed; results were placed by title.</li>
+<li><strong>Shard reports in the test files.</strong> The insertion script copied each shard's trailing notes (cleanup, stale wording, a side-defect write-up, H1 wrap-ups) into the test files as sections under no case. Eleven Drive file and folder IDs in them were replaced before the first commit, but PR #1806 QA round 1 (Rio) found the sections themselves, plus Drive comment and reply IDs, browser tab IDs and a local home-directory path. Round 1's fix deleted the eleven sections, kept their useful content in the two notes above, and replaced the remaining IDs with placeholders. The insertion script needs to stop at a shard's trailing notes (retro item).</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.sections", "navigation.top", "toc.integrate", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
