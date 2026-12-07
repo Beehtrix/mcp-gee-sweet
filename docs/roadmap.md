@@ -24,7 +24,8 @@ Sheets, Drive, Docs, and Calendar are all covered — see [Tools](tools.md) for 
 | [**v0.9.4**](https://github.com/khuisman/mcp-gee-sweet/releases/tag/v0.9.4) | ✅ Security hotfix cut from v0.9.3: Pillow 13.0.0 for 12.3.0's open CVEs, which drops Python 3.10 ([#1158](https://github.com/khuisman/mcp-gee-sweet/issues/1158)). Nothing else from `develop` | Published 2026-10-22 |
 | [**v0.9.5**](https://github.com/khuisman/mcp-gee-sweet/releases/tag/v0.9.5) | ✅ Security hotfix cut from v0.9.4: requires `certifi>=2026.10.19` for the eMudhra/emSign CA incident ([#1217](https://github.com/khuisman/mcp-gee-sweet/issues/1217)). Nothing else from `develop` | Published 2026-10-24 |
 | [**v0.9.6 — Ornithomimus**](https://github.com/khuisman/mcp-gee-sweet/releases/tag/v0.9.6) | ✅ Launch release: Markdown → Docs fidelity (#1044 and its defects), Gmail sending safety, launch readiness, plus its locked fill | Published 2026-11-11 |
-| [**Ankylosaurus**](https://github.com/khuisman/mcp-gee-sweet/issues?q=is%3Aissue+label%3Aankylosaurus) | In flight since 2026-11-26: hardening and tool-surface cleanup (feature set done), plus its locked fill | Ships after release QA |
+| [**v0.9.7 — Ankylosaurus**](https://github.com/khuisman/mcp-gee-sweet/issues?q=is%3Aissue+label%3Aankylosaurus) | ✅ Hardening and tool-surface cleanup: a smaller per-client default tool set, tool search, merged tools and comments on any Drive file, plus its locked fill | Published 2026-12-06 |
+| [**Velociraptor**](https://github.com/khuisman/mcp-gee-sweet/issues?q=is%3Aissue+label%3Avelociraptor) | Next up: everyday actions in Docs, Gmail and Calendar, and removes what ankylosaurus deprecates | Next |
 
 Tiers 3, 3.5 and 4 are backlog with no assigned version: a ticket gets one when the maintainer places it in a named version. Breaking changes follow the deprecation policy in `docs/design.md`, "Renaming or Removing a Tool": one release of notice.
 
@@ -486,9 +487,9 @@ Feature set and fill set by the maintainer 2026-10-18, under the release-scoping
 
 Moved out 2026-10-18: [#379](https://github.com/khuisman/mcp-gee-sweet/issues/379) (unversioned, Joy decides whether to do it); [#378](https://github.com/khuisman/mcp-gee-sweet/issues/378) closed (ASYNC240 stays off). Everything else formerly here is under _ankylosaurus_ below.
 
-### ankylosaurus — hardening and tool-surface cleanup _(in flight, label [`ankylosaurus`](https://github.com/khuisman/mcp-gee-sweet/issues?q=is%3Aissue+label%3Aankylosaurus); gets its number at the cut)_
+### v0.9.7 — Ankylosaurus: hardening and tool-surface cleanup _(label [`ankylosaurus`](https://github.com/khuisman/mcp-gee-sweet/issues?q=is%3Aissue+label%3Aankylosaurus))_
 
-Fill candidates moved from v0.9.3 and the decision-needed backlog on 2026-10-18. The maintainer set its feature set, and locked its fill on 2026-11-26 (the "In flight" note below).
+**Published 2026-12-06.** Fill candidates moved from v0.9.3 and the decision-needed backlog on 2026-10-18. The maintainer set its feature set, and locked its fill on 2026-11-26 (the "In flight" note below).
 
 **Re-split 2026-10-24 (maintainer):** ankylosaurus is now hardening plus tool-surface cleanup. It carries all the breaking renames together: the comments generalization (moved from ornithomimus, below) and #665's `share_spreadsheet` removal. It also gets the docstring cleanup, and whatever the tool-reduction spike recommends.
 
