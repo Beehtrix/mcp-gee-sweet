@@ -7,6 +7,27 @@ Each entry describes what the limitation is, why it exists, and the available wo
 
 ## Google Docs
 
+### Setting a named style clears the paragraph's inline text styles
+
+**What:** Writing a `namedStyleType` onto a paragraph that already has inline text
+styles removes those styles — reproduced with `strikethrough`, and it happens even when
+the named style being written is the one the paragraph already had.
+
+**Why:** The Docs API's `updateParagraphStyle` with a `namedStyleType` re-applies the
+named style's own text properties to the paragraph's runs, so per-run formatting is not
+preserved — that part is API behaviour.
+
+**Where it bites:** `style_doc_range(named_style_type=...)`, and
+`insert_softbreak_paragraph` when a `named_style_type` is passed.
+
+**Workaround:** A range dict carrying `named_style_type` plus text-style fields applies
+the paragraph style first and the text styles after, so the text styles named in the
+same call survive — a separate call is only needed to restore per-run formatting the
+paragraph already had elsewhere, after reading the runs to know it. Passing only
+text-style fields never takes the `namedStyleType` path.
+
+---
+
 ### Blank paragraph before every table
 
 **What:** A blank paragraph always appears in the document structure immediately before each
@@ -34,11 +55,13 @@ Related: #190.
 ### Text typed after a document's final table overlaps it
 
 **What:** When content written by `create_doc`, `write_doc_content`, `create_doc_from_file`,
-`update_doc_from_file`, or `upload_file`'s Markdown Doc ends in a table, text added after that
-table later (typed in the Docs editor, or written by `insert_doc_text` at the document's end) is
-drawn over the table's last row. Each line added there overprints the one before it too: every
-paragraph started from that text, by Enter or a `"\n"`, takes the same spacing. This applies to
-every document that ends in a table, not only one whose table reaches the bottom margin.
+`update_doc_from_file`, or `upload_file`'s Markdown Doc ends in a table, text typed after that
+table later in the Docs editor is drawn over the table's last row. Each line typed there
+overprints the one before it too: every paragraph started from that text by Enter takes the same
+spacing. This applies to every document that ends in a table, not only one whose table reaches
+the bottom margin. Text written there by `insert_doc_text` doesn't overlap: the tool gives it the
+document's normal line spacing back (#1439), and reports `trailingParagraphReset: true` when it
+does.
 
 **Why:** A Docs body always ends in a paragraph, so a document ending in a table has an empty one
 after it. When the table reaches the bottom margin, that paragraph spills onto a blank last page
@@ -48,13 +71,10 @@ paragraph in every document ending in a table (`spaceAbove/spaceBelow = 0`, `lin
 text keeps the document's size.
 
 **Workaround:** In the Docs editor, select the added text and set its line spacing back
-(Format > Line & paragraph spacing > Single). From the tools,
-`apply_theme(theme={"NORMAL_TEXT": {"line_spacing": 100}}, overwrite=True)` sets single spacing
-on every `NORMAL_TEXT` paragraph, the collapsed ones included. That gives the paragraph after the
-table its height back, so the blank last page can return, and gives the collapsed blank
-paragraph before each table (see above) a 1pt line's height. Or write the added text
-as part of the content: `write_doc_content` or `update_doc_from_file` rewrites the document, and
-the paragraph after the table is collapsed again only if the new content still ends in a table.
+(Format > Line & paragraph spacing > Single). From the tools, `style_doc_range` over the added
+text's range with `line_spacing`, `space_above` and `space_below` all `null` gives it the
+document's normal spacing back, and touches no other paragraph. Use `get_doc_structure` for the
+range.
 
 ---
 
@@ -64,7 +84,7 @@ the paragraph after the table is collapsed again only if the new content still e
 is written into the one cell of a 1x1 wrapper table, whose left border is the quote's
 gray bar (#1122). `get_doc_structure` reports the wrapper as the top-level table, with the
 quoted table nested in its cell, so table tools that take a table's position
-(`insert_table_row`, `merge_table_cells`, and so on) reach the wrapper, not the table you
+(`insert_table_row_or_column`, `merge_table_cells`, and so on) reach the wrapper, not the table you
 see. Removing the wrapper in the Docs editor removes the bar but leaves the table.
 
 **Why:** The Docs API can't give a table a paragraph border, so a bar beside a table has to
@@ -133,6 +153,110 @@ constructs.
 **Workaround:** Write a footnote as an inline parenthetical or a "Notes" list at the end (creating
 real Docs footnotes is #149), a definition list as `**Term**: definition` lines, and put HTML that
 needs Markdown inside it as HTML instead.
+
+---
+
+### Tildes inside words and CJK text strike through the text between them
+
+**What:** GFM puts no word-boundary rule on strikethrough delimiters, so tildes inside words and
+CJK text pair across them: `100~200 and 300~400` strikes `200 and 300`, and `間~テ~書` strikes
+`テ`. A `~` run and a `~~` run never pair with each other: an attempt to pair them leaves both
+runs, and the text between them, literal, as GitHub does (`~a ~~b~ c~~` and `~~was ~5 ms~~` stay
+text). A clean pair elsewhere in the row still strikes: `~a~~b~~` strikes `b`, and
+`~gone~~ text ~gone2~` strikes `gone2`.
+
+**Why:** GitHub's own renderer behaves exactly this way (measured live on these shapes, #1612): a
+tilde run inside a word, between letters, digits or CJK characters, can open and close, so it
+takes part in the pairing, and a mixed-width attempt consumes the runs it tries without striking.
+Next to punctuation a run can only do one of the two: `.~a` can only open, and `a~.` can only
+close.
+
+**Workaround:** Escape the tilde (`100\~200`) or wrap the text in an inline code span
+(`` `100~200` ``) when the strike is not wanted.
+
+---
+
+### A URL ends where emphasis that pairs inside it begins
+
+**What:** A tilde inside a GFM extended autolink is part of the URL and never strikes
+(`see https://x.com/~~a~~/b` links the whole URL). A URL holding a `*` or `_` that pairs as
+emphasis ends at that delimiter instead: `www.a.com/*~~x~~*` links `www.a.com/` and strikes `x` in
+italics, where GitHub links `www.a.com/*~~x` and shows the rest as text. A `*` or `_` that never
+pairs stays part of the URL (`https://example.com/docs/_build/~x~/y` links whole), unless a strike
+that crosses the delimiter consumes it: `www.a.com/~~*b~~c*` links `www.a.com/` and strikes `*b`,
+leaving `c*` as text, where GitHub links `www.a.com/~~*b~~c`.
+
+**Why:** The extended autolinks are made after emphasis pairs, so a paired delimiter splits the URL
+text, and the tildes past it are outside the link the reader sees (#1670). Which delimiters pair
+is predicted before the tildes pair, so a strike that crosses a predicted delimiter can still
+consume it (PR #1675 QA round 2). GitHub matches the URL first and leaves the `*` in it literal.
+
+**Workaround:** Escape the `*` (`www.a.com/\*~~x~~\*`) or wrap the URL in angle brackets
+(`<https://www.a.com/*~~x~~*>`).
+
+---
+
+### A GitHub `#anchor` for an underlined heading with a soft break doesn't resolve
+
+**What:** A Markdown setext (`===`/`---`) heading split across a soft break — `Heading one` on
+one line, `heading two` on the next, underline under it — written by `create_doc`,
+`write_doc_content`, `upload_file` (a `'markdown'` source with `convert_to_doc=True`),
+`create_doc_from_file` or `update_doc_from_file` keeps the break's hyphen
+in its slug: both schemes slug the heading `heading-one-heading-two`. GitHub's own anchor for
+the same heading is `#heading-oneheading-two` (github-slugger drops the `\n` with no separator,
+measured 2026-11-20, UTC), so a `#heading-oneheading-two` link copied from GitHub strips to plain
+text instead of resolving. The GitLab spelling, `#heading-one-heading-two`, resolves.
+
+**Why:** The write collapses the soft break to a space — the same thing a browser's rendering
+does with the `\n` GitHub leaves in its HTML — and the break's position can't be recovered at
+resolve time; guessing which hyphen was the break could point a link at the wrong heading. A
+residual edge of the #1357 anchor family, recorded here under its chain stop (#1553).
+
+**Workaround:** Write the heading on one line, or spell the anchor with the hyphen the collapse
+produces.
+
+---
+
+### Percent-encoded and non-ASCII `#anchor` edges
+
+**What:** Four edges of the percent-decoding retry and its fuzzy fallback, none hit in use
+(#1579). An ASCII percent-encoded anchor that decodes to a space still doesn't resolve:
+`#Getting%20Started` for a "Getting Started" heading decodes to `Getting Started` —
+unquoting keeps the case; the lowercase in a slug comes from slugifying — which matches no
+slug (every scheme hyphenates the space), and the literal form's fuzzy tokens are
+`getting`, `20`, `started` — the `%20` reads as the word "20" — so it strips. One whose
+percent-encoding ends in digits can mis-link the other way: `#Step%201` among headings
+"Step 1" and "Step 201" resolves to "Step 201", on the literal tokens `step`/`201`. No
+normalization spans the composed/decomposed divide: `#caf%C3%A9` resolves for a composed
+"Café", `#cafe%CC%81` only for a heading whose stored text is itself decomposed — neither
+matches the other's heading. And an unencoded non-ASCII stale anchor mis-links through the
+same ASCII-only token comparison: `#step-1-実行` resolves to the first "Step 1" heading, the
+CJK letters dropping out of the match.
+
+**Why:** These are the cost of what the retry deliberately refuses (#1553 review): the
+decoded form never reaches the fuzzy match, because a decoded anchor's non-ASCII letters
+drop out of the token comparison and a stale anchor would resolve to whichever heading
+shares its ASCII words — a wrong-section link is worse than none. The retry does lowercase
+every candidate form before the exact match — every scheme slugifies lowercase, so an
+anchor percent-encoded from an uppercase character (`#Caf%C3%A9` for a "Café") and a typed
+uppercase one (`#Ελλάδα` for an "Ελλάδα") both resolve through it — but that's as far as the
+guessing goes. The same refusal keeps
+NFC/NFD normalization out: which spelling a heading's stored text uses is real content, and
+matching either would guess. The literal anchor keeps the fuzzy fallback, so an unencoded
+non-ASCII stale anchor still slips through on that side. A residual edge of the #1357
+anchor family, recorded under its chain stop.
+
+**Workaround:** A typed anchor needs neither step: the lowercase retry runs for it too, so
+an uppercase one whose literal tokens name no heading (`#Ελλάδα` resolves for an "Ελλάδα"
+heading) resolves as typed. Paste the anchor decoded — the way the address bar shows it
+after the jump — which fixes the space case (`[x](#Getting Started)` resolves through the
+spaced-link rule); a mixed anchor like `#Café`, whose ASCII letters fuzzy-match some
+heading, already resolved through them, and there the retry switches which heading it
+names only when its lowercased form exactly names a different heading. Neither spelling
+fixes a composed/decomposed pair: the pasted anchor still carries its own spelling against
+a heading spelled the other way, whichever case it arrives in. For that case — or instead
+of the paste — spell the anchor exactly as the heading's own slug: `#getting-started`, not
+`#Getting%20Started`.
 
 ---
 
@@ -209,6 +333,13 @@ itself shows it correctly. An indent adds the item's list level to its quote dep
 in the Doc separates the two. A quoted literal item at the top of a list, with a digit marker,
 reads back as a list item.
 
+Markdown has no marker for a negative number or one of 10 or more digits, so
+`get_doc_as_markdown` exports such an item (`<ol reversed>` counting past zero) as a paragraph
+that opens with its number (`-1. c`), inside its parent item, and writing that back gives a
+paragraph, not a list item. Items nested under such an item are exported one level up, as items
+of its parent, since Markdown has no list item there to nest them under. It exports a nested list starting past 1 under a `<!-- -->` line,
+which renders as nothing, so the list keeps its numbers.
+
 A marker too wide for a list's 18pt gap (`100.`, or `10.` in a heading) starts further left, so
 its text stays lined up with the other items. A marker wider than the level's whole text indent
 moves the item's text right, leaving the blocks and sublists under it behind. The width is
@@ -265,15 +396,50 @@ differences listed under Google Drive below).
 
 ---
 
-### `create_bookmark` doesn't create a bookmark Docs lists
+### A named range isn't a bookmark Docs lists
 
-**What:** `create_bookmark` creates a one-character named range. It doesn't appear under
-Insert > Link > "Headings, bookmarks, and tabs", and no link can point to it.
+**What:** `create_named_range` with no `end_index` (and the deprecated `create_bookmark`)
+creates a one-character named range. It doesn't appear under Insert > Link > "Headings,
+bookmarks, and tabs", and no link can point to it.
 
 **Why:** The Docs API has no request that creates a bookmark; only the Docs UI can.
 
 **Workaround:** Link to a heading instead: every heading has a `headingId` (`get_doc_structure`)
-that a link can target. Tracked in #1076.
+that a link can target. `create_named_range`'s description says so first (#1076).
+
+---
+
+### No first-page-only header or footer
+
+**What:** `create_header_or_footer` creates a doc's default header or footer, shown on every
+page. It can't create one shown only on the first page, and the deprecated `create_header`
+and `create_footer` return an error for `FIRST_PAGE_HEADER` and `FIRST_PAGE_FOOTER`.
+
+**Why:** The Docs API's header type takes only `DEFAULT`. Setting the doc's
+`useFirstPageHeaderFooter` and then creating a header still makes only the default one
+(checked live, #1527).
+
+**Workaround:** In the Docs UI, Insert > Headers & footers, then check "Different first page".
+
+---
+
+### `get_doc_as_markdown` exports a left-aligned table column as `---`, not `:--`
+
+**What:** In a table written by `create_doc`, `write_doc_content`, `create_doc_from_file`,
+`update_doc_from_file`, or `upload_file` (Markdown source), or converted from `.md` by Drive's import,
+a column written with `:--` (or an HTML cell with `text-align: left`) reads back from
+`get_doc_as_markdown` and `export_revision` as an unaligned `---` column. Centered (`:-:`) and
+right-aligned (`--:`) columns keep their delimiters. A Markdown renderer draws an unaligned body cell
+on the left, but may center an unaligned header cell, as a browser does a bare `<th>`. A table from a
+Drive `.docx` import keeps its `:--` columns when some cell in the table has no alignment of its own;
+one whose every cell sets an alignment reads like the tables above.
+
+**Why:** Those tables store a left alignment (`START`) on every cell, aligned or not, so a
+left-aligned column and an unaligned one are the same in the Doc. Reading `START` as `:--` exported
+every unaligned column as `:--` (#1503). So `START` is read as `:--` only in a table where some cell
+paragraph has no alignment, as an unaligned cell from a `.docx` import does.
+
+**Workaround:** Restore `:--` in the exported Markdown by hand.
 
 ---
 
@@ -302,6 +468,26 @@ traversal; (2) is inherent to how Drive serves inline image bytes.
 
 **Workaround:** For full fidelity on any of these three cases, use `get_doc_structure` (or the
 raw Docs API via `batch_update` passthrough) instead. Related: docs/design/doc-to-markdown.md.
+
+---
+
+### `get_doc_as_markdown` — an image in a styled span beside an emoji loses its style on re-import
+
+**What:** A styled span whose edge sits beside an emoji or a symbol — `👍` directly before a bold
+image and its text — exports in the split rendering (`👍![logo](u) **b**`), so the image itself
+comes back unstyled when the exported Markdown is re-imported through `update_doc_from_file` or
+any other Markdown-writing tool.
+
+**Why:** GitHub's renderer (cmark-gfm) breaks an emphasis marker's flanking rule beside a
+character in the S categories — an emoji or a symbol is neither whitespace nor punctuation
+there — so the grouped form `👍**![logo](u) b**` renders as literal asterisks on GitHub.
+markdown-it-py 4.3 (CommonMark 0.31.2, this server's re-import side) counts those same
+categories as punctuation and would keep the span, but the export targets GitHub's rendering
+(#1610, #1644): the round trip is the accepted trade-off, and a unit test parses the grouped
+form to keep the choice visible.
+
+**Workaround:** Keep a space between the emoji and the styled span — `👍 **![logo](u) b**`
+round-trips with the image's style intact.
 
 ---
 
@@ -353,20 +539,37 @@ Related: docs/design/doc-revision-export.md.
 
 ## Google Drive
 
-### Service account cannot create files in personal Drive
+### A service identity can create files only in a Shared Drive
 
-**What:** When authenticated as a service account (`AUTH_METHOD=service_account`), tools that
-create new files (`create_doc`, `create_doc_from_file`, `create_spreadsheet`) will fail with a
-permission error if the target folder is in a personal Google Drive.
+**What:** A service identity (a service account, or ADC that resolves to one) can't create a
+file in My Drive, including a My Drive folder someone has shared with it. A tool that creates a
+Drive file there gets a storage-quota error:
 
-**Why:** Service accounts have their own Drive storage quota separate from any user's personal
-Drive. They can only create files in shared drives or in folders explicitly shared with the
-service account.
+- `create_doc`, `create_doc_from_file`, `create_spreadsheet`, `import_csv_to_sheet`,
+  `upload_file`, `upload_local_file`, `upload_local_folder`, and `sync_folder` when it uploads.
+- `copy_file`: with no `folder_id`, the copy goes in the original's folder when this account can
+  see it, else in its My Drive root.
+- The local images a Docs edit uploads (`create_doc`, `create_doc_from_file`,
+  `write_doc_content`, `update_doc_from_file`, `insert_local_images`): to `folder_id`, else the
+  default folder, else the doc's own folder.
+- The `(resized)` copy `auto_downscale` makes of a Drive image: next to the original, or, when
+  the original's folder isn't visible, where the edit's local images go (`insert_inline_image`:
+  the default folder).
+- The backup copy `write_doc_content` and `update_doc_from_file` make next to the doc. A quota
+  failure there doesn't stop the edit: the content is replaced without a backup, and the result
+  says why.
+- The temporary Doc `export_revision` creates to read a Doc's revision, in the default folder.
 
-**Workaround:** Manually create the file in Drive and share it with the service account, then
-use `write_doc_content` or `update_cells` to populate it. Alternatively, use OAuth authentication
-(`AUTH_METHOD=oauth`) which authenticates as the user and has full personal Drive access.
-Related: project memory `service_account_limit`.
+**Why:** A file belongs to the identity that creates it and counts against that identity's
+storage, and a service account has no My Drive storage. Sharing a My Drive folder with it gives
+it access, not storage. A Shared Drive's files belong to the drive, so a service identity that is
+a member who can add files (Contributor or higher) can create files there.
+
+**Workaround:** Pass a Shared Drive folder as the tool's `folder_id`, or set `DRIVE_FOLDER_ID` to
+one so it becomes the default. Or create the file in Drive yourself, share it with the service
+account, and fill it with `write_doc_content` or `update_cells`. Or authenticate as a user (OAuth,
+or ADC with user credentials), which can use My Drive or a Shared Drive. `server://auth-status`
+shows the current auth method.
 
 ### Converting `.md` on upload uses Drive's Markdown import, which renders differently
 
@@ -553,6 +756,24 @@ A rename means the destination only ever holds the old content or the complete n
 **Workaround:** Re-apply ACLs, tags, or ownership after downloading, if they matter. Delete a
 leftover `.gee-sweet-partial-*` file once no download into that folder is running.
 
+### `import_csv_to_sheet` — a CSV of very large rows can time out
+
+**What:** `import_csv_to_sheet` writes rows in chunks of at most 200,000 cells or 5 MB, so each
+request finishes well inside the 60 s request timeout. A single row is never split across
+requests, though, so a row over 5 MB on its own goes as one request at its full size, and up to
+four such requests are in flight at once. A row that large comes from its total size, not one
+cell: 100 cells of 50,000 characters, 2,000 columns of 2,500 characters, or 10,000 columns of
+500 all reach 5 MB. A file made of such rows can have chunks time out, and they come back in
+`failed_ranges`.
+
+**Why:** Splitting a row would mean writing it in column ranges and reporting failures by
+column as well as by row. Rows this large are rare in a CSV.
+
+**Workaround:** Raise `HTTP_TIMEOUT_SECONDS`, or import the file with
+`upload_local_file(convert=True)`, Drive's own conversion, which took an 80 MB file of
+40,000-character cells in one upload (#1529). It guesses the delimiter, though, and names the
+sheet after the file.
+
 ## Local file access
 
 ### `LOCAL_FILE_ACCESS=roots` checks a path before it's used, not as it's used
@@ -600,21 +821,23 @@ server.
 
 ### Some clients refuse the full tool set
 
-**What:** With every tool registered (the default), the server is over the tool cap of several
-MCP clients. VS Code with GitHub Copilot allows 128 tools per request. In our November 2026 test,
+**What:** With every tool registered (`ENABLED_TOOLS=all`), the server is over the tool cap of
+several MCP clients. VS Code with GitHub Copilot allows 128 tools per request. In our November 2026 test,
 Copilot looked tools up on demand and handled the full set, but a build that sends every tool with
 each request fails with "Cannot have more than 128 tools per request". Windsurf allows 100 tools across all servers.
 Cursor's cap depends on the model and reports "Too many MCP tools are enabled for this mode", or
 uses only part of the list.
 Google Antigravity is reported to reject a server with more than 100 tools.
 
-**Why:** The caps are the clients' own, and the server registers every tool unless told
-otherwise, so it works out of the box on clients without a cap. An upcoming release loads a smaller
-default tool set; `ENABLED_TOOLS=all` keeps every tool.
+**Why:** The caps are the clients' own. With `ENABLED_TOOLS` unset, every client but Claude Code lists
+the `default` tool group plus the three tool-search tools, which is under every current cap and at most
+the 40 older Cursor builds allowed ([Tool groups](configuration.md#tool-groups) gives the current count). `all` registers
+every tool, for clients without a cap.
 
-**Workaround:** Set `ENABLED_TOOLS` (or `--include-tools`) to one of the
-[suggested subsets](configuration.md#suggested-subsets), each under 100 tools. Per-client
-config is in [Clients with a tool limit](client-setup.md#clients-with-a-tool-limit).
+**Workaround:** Leave `ENABLED_TOOLS` unset, or set it (or `--include-tools`) to
+[tool groups](configuration.md#tool-groups) and names whose total stays under your client's cap.
+Every group but `all` is under 100 tools. Per-client config is in
+[Clients with a tool limit](client-setup.md#clients-with-a-tool-limit).
 
 ---
 
@@ -639,27 +862,41 @@ answering, such as a very large export or `batchUpdate`, raise `HTTP_TIMEOUT_SEC
 
 ## Gmail
 
-### A send confirmation can't ask on a 2026-07-28 connection
+### Claude Desktop never shows the send confirmation
 
-**What:** Under the default `GMAIL_SEND=confirm`, a client connected on MCP 2026-07-28 never
-sees a confirmation: `send_message` and `reply_to_message` save the email as a draft and return
-`sent: false`, and `send_draft` refuses. This happens even when the client declares form
-elicitation. **Claude Code currently connects on 2026-07-28** (2.1.310, checked 2026-10-26),
-so every send from Claude Code is held as a draft.
+**What:** Under the default `GMAIL_SEND=confirm`, on the Chat tab, Claude Desktop 4.23118.0
+with the bundle installed (checked 2026-11-07) never showed this server's confirmation form:
+`send_message` returned `reason: no_elicitation` and left the email as a draft. Claude Desktop's
+own permission prompt may appear first, showing To, Subject and Body. Allowing it only saves the
+draft; nothing is sent.
 
-**Claude Desktop holds sends too.** On the Chat tab, Claude Desktop 4.23118.0 with the bundle
-installed (checked 2026-11-07) never showed this server's confirmation form: `send_message`
-returned `reason: no_elicitation` and left the email as a draft. Claude Desktop's own permission
-prompt may appear first, showing To, Subject and Body. Allowing it only saves the draft; nothing
-is sent. Which protocol version it connects on hasn't been checked, so this may have a different
-cause from the one below, and #1235 may not change it.
+**Why:** Not known. `no_elicitation` means the client didn't declare form elicitation, or (on a
+2025-11-25 connection) the request had no channel to ask on. Which protocol version Claude
+Desktop connects on hasn't been checked since 2026-07-28 connections gained the confirmation
+(#1235).
 
-**Why:** Revision 2026-07-28 removed server-initiated requests. Asking there takes an
-`InputRequiredResult` round trip, which isn't implemented yet (#1235).
+**Workaround:** Send the draft from Gmail's Drafts folder. The bundle install has no setting for
+`GMAIL_SEND`; on a stdio or SSE setup, `GMAIL_SEND=direct` sends at once.
 
-**Workaround:** Send the draft from Gmail's Drafts folder, connect with a client on the
-2025-11-25 `initialize` handshake, or set `GMAIL_SEND=direct`. The bundle install has no setting
-for `GMAIL_SEND`.
+### A 2026-07-28 send confirmation expires after 10 minutes and with the server process
+
+**What:** On an MCP 2026-07-28 connection, the confirmation's answer comes back as a second
+round of the same tool call (#1235). An answer given after 10 minutes, after the server
+restarted, or (in a multi-worker HTTP deployment) to another worker fails the call with
+`Invalid or expired requestState` and sends nothing. The email stays an unsent draft in Gmail's
+Drafts folder, but that error doesn't say so or give its `draft_id`.
+
+**Why:** mcp seals the state that carries the draft between the two rounds with a key held only
+by the server process, and expires it after 600 seconds. It refuses a state it can't verify
+before the tool runs, with fixed text, so the tool can't add the draft's location. The seal is
+what stops a client from swapping in another draft, so it isn't loosened.
+
+Calling `send_message` or `reply_to_message` again saves a second draft, so the tool docstrings
+tell the model to look for the held one first.
+
+**Workaround:** Find the draft in Gmail's Drafts folder (or with `list_drafts`, through `run_read_tool` when
+the client doesn't list it) and send it from
+there, or call `send_draft` on it for a fresh confirmation.
 
 ### The changed-draft check has a short window before the send
 

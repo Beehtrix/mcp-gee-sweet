@@ -316,6 +316,20 @@ The stack was a new state model for `html_parser.py`, and every later round rewr
 
 Two rules came out of it, from Joy's retro: bar 1 now covers a root cause whose fix replaces the mechanism the ticket builds on, and step 3 escalates to the user when two rounds in a row each find a regression the previous fix introduced in the same mechanism. Neither adds a ticket path: the escalation files nothing until the user decides, so `decision-review-finding-ticket-bar.md`'s send-back default stands.
 
+### Probe every neighbour of a round-trip fix (2026-11-28)
+
+PR #1656 (#1325) made `get_doc_as_markdown` write an empty first sub-item as `- <!-- -->` so it reads back empty. Its tests and its live case, TC-MD513, covered the item followed by a sibling item and by a code block. Round 1's code review and Sky's script probes found that a paragraph after the comment came back pulled out of the sub-list, and that an empty task item lost its checkbox. Ash's fix put a blank line after the comment when a block follows it. Round 2's probes then found that an empty task item followed by its own nested item still lost its checkbox, so the PR took a third round for the next neighbour over. A script that ran the changed node against every kind of follower in round 1 (sibling, nested item, block, nothing, at two depths, quoted and ordered) would have found the third one in round 1 too, alongside the other two. Each probe takes a second in a fresh interpreter, against the minutes a QA round costs.
+
+The same pass hit `gh pr checks --watch` exiting 1 with `no checks reported` right after Sky pushed its Result entry, before GitHub had registered the new head's checks. A second watch a moment later showed every check.
+
+### Step 2 runs as soon as step 1 is done (2026-11-29)
+
+PR #1681 (#1338) round 3: Jay's wake named a fix commit plus a `develop` merge. After resetting, Kit read the fix commit, compared the PR's diff across the merge and ran the overlapping tests, then went straight to TC-DOC293 without sending `/qa-kickoff`'s reconnect. The server was still on round 2's code, so the case reproduced round 2's send-back exactly (`requests: 2`, no corrections). The matching request count gave it away. The run was discarded and redone after a reconnect. The pre-live work had pushed the reconnect out of mind, so step 2 now says to run `/qa-kickoff` before any of it.
+
+### Probe a PR's "checked live" API model on its variants (2026-11-29)
+
+PR #1681 (#1338) modelled `updateParagraphStyle` with a `namedStyleType` as always dropping every run's own bold and weight (`_RunLooks.reset_paragraphs`), described as checked live. The unit tests mocked the API with that model, and round 1's code review took it as given. In round 2 a raw probe showed otherwise. Docs drops the runs' own text style only when the style written is the one the paragraph already has, and a change to another style keeps it. So `style_doc_range` with `named_style_type` and `font_family` in one dict lost a run's bold and weight, which took a third round to fix. Probing the claim raw on its two variants in round 1 would have caught it a round earlier.
+
 ## `rio.md`
 
 ### Why a non-lane QA role exists
@@ -329,6 +343,14 @@ Rio's first pass on PR #1318, a roadmap-only edit of Kai's, ran `/qa-kickoff` as
 ### Docs text outside `docs/` (2026-11-05)
 
 PR #1374, Amy's contributor-docs change, touches `README.md`, `CONTRIBUTING.md`, and `.github/PULL_REQUEST_TEMPLATE.md`, and no path under `docs/`. `rio.md` then gave it `qa-approved`, while `amy.md` says her PRs need `docs-qa-approved`. The maintainer decided `docs-qa-approved` is right, so `rio.md` now names those three files. The list is explicit so that workflow files and the rest of `.github/` stay on `qa-approved`. `qa-kickoff.md`'s `/code-review` skip widened to the same files, since it's the only instruction to do the claim check the label promises.
+
+### Release notes count as docs (2026-12-06)
+
+PR #1788 was Amy's release-notes PR, and it touched only root `CHANGELOG.md` and files under `changelog.d/`. Neither path was on `rio.md`'s docs-only list, so `qa-kickoff.md` asked for a full `/code-review` and Rio applied `qa-approved`. `merge-pr.md`, though, requires `docs-qa-approved` on a `docs/amy/` branch. A release note is prose checked against its source, the case #1374 settled for `README.md` and `CONTRIBUTING.md`, so both lists now name the two changelog paths. The `/code-review` on #1788 sent back three notes; two of them it found by comparing the note with the `v0.9.6` tag's code, since they described a fix to behavior no release had shipped. So `qa-kickoff.md`'s claim check now has QA compare a release note with the last stable tag's code too.
+
+### A fix pushed by a session the branch doesn't name (2026-11-20)
+
+PR #1561 came from a `chore/worker/...` branch, so under "The pass" its author was the user. After Rio sent round 1 back, Bob pushed the fix with the user's approval and messaged Rio to re-verify. The go-ahead list accepted a fix notice only from the author or Kai, so Rio asked the user, who said yes. The extra round-trip added nothing: the user had already started the PR's QA cycle and approved the push. The fixer's notice now counts too. Every persona pushes through one GitHub account, so Rio can't confirm who pushed; in Bob's prompt-QA review (PR #1571) the rule gained a condition Rio can check itself: the PR's head has moved past the commit in Rio's latest `sent back` verdict. It covers only a re-verification round on a PR Rio already sent back; a first pass still needs the user or Kai's relayed hand-off.
 
 ### Reconnect before a server call, whatever the diff (2026-11-05)
 
@@ -366,7 +388,13 @@ Aziz has no dedicated `mcp-gee-sweet-aziz` server of his own. **During a release
 
 ### Step 7: one browser tab per Playwright shard (2026-11-07, #1410)
 
+*Superseded 2026-12-04 by the `qa_browser_drive.py` entry below: the `playwright-<k>` servers and step 4's check through `playwright-1` are gone. Kept for why the QA browser is one shared, signed-in Chrome.*
+
 Step 7 used to put every Playwright shard behind one `mkdir` mutex on the single `playwright` server, and step 4's central check ran under that mutex. The browser then set a pass's wall time: the 2026-11-05 #1044 Phase 1 run had single lock waits of up to 15 minutes, and during the 2026-11-07 R1 run the lock was held 59 of 60 sampled seconds across four shards. #1410 proposed four servers seeded from one exported `--storage-state` sign-in. A live spike on the fixture account disproved that premise: Google ties the session to the browser it was signed into (the profile has a `Device Bound Sessions` store), the copied profile lost its account-wide `.google.com` cookies on its first page load, and all four `--isolated --storage-state` servers landed on the sign-in page. What worked was one signed-in Chrome (`scripts/qa_browser.sh`) with four `--cdp-endpoint` servers, each opening its own tab first. The same spike found the tab rules now in step 7 and `run.md`: without the new-tab step all four servers drove one tab, and after `browser_close` a server's next call attached to another shard's tab. Step 4 now checks through `playwright-1` in its own tab, since that's the browser the shards use. Prompt QA (PR #1413) asked what happens when that browser goes away mid-pass. A live `qa_browser.sh stop`/`start` cycle answered it: the attached server's call during the outage failed with `ECONNREFUSED`, its next call after the restart reconnected with no relaunch, and the browser was still signed in, but the call landed on a blank tab the server hadn't opened. Hence step 4's restart path and its "open a new tab and re-check" correction.
+
+### Step 7: shards drive the QA browser through `qa_browser_drive.py`, with no server per shard (2026-12-04, PR #1738)
+
+The four `playwright-<k>` servers capped a pass at four browser shards, since a Playwright MCP server acts on one current tab and a session's servers are fixed at launch; adding more meant re-running setup and relaunching the conductor. The maintainer called that cap arbitrary and avoidable after the v0.9.6 pass. The servers were replaced with `scripts/qa_browser_drive.py`, which attaches to the same signed-in QA browser over CDP once per command and names each tab by its Chrome target ID, so step 7's cap and step 4's check through `playwright-1` are gone. Checked live before merging: 12 concurrent drivers with no crossed reads; 8 concurrent tabs on the signed-in fixture Doc; the sign-in surviving a `stop`/`start`; background tabs rendering screenshots. The maintainer also asked that nothing take focus from the terminal: Playwright's `new_page()` and a startup window each brought Chrome forward (checked live), so `new` opens tabs with `Target.createTarget(background: true)` and `qa_browser.sh` starts Chrome with no window, through `open -g` on macOS. Prompt QA and Rio's round 1 found: a failed `new URL` orphaned a tab (now closed on failure); a timed-out macOS start left no pid record (`our_pid` now falls back to the port's listener); a full-page capture in Docs is only the viewport, since the editor scrolls an inner container (Rio's round 2 found `press PageDown` scrolled a background tab's Docs editor only sometimes; setting its `scrollTop`, now the `scroll` command, worked in every tab, checked live). The one-server-per-shard rule from v0.9.6 (below) existed because shards shared a tab; one ID per shard keeps that guarantee without the cap.
 
 ### v0.9.2 pass (2026-10-17): write approvals, session budget, credentials, baseline, lane reuse
 
@@ -437,6 +465,8 @@ Friction Aziz typically hits after a release pass, and where it goes — see `/r
 
 ### v0.9.6: browser shards outnumbered Playwright servers, and the disk filled mid-pass
 
+*The cap on Playwright shards at the server count is superseded (2026-12-04, PR #1738): shards now drive the QA browser through `qa_browser_drive.py`, one tab ID each, with no servers to count. The tab-closing, no-agents and ENOSPC rules below still stand.*
+
 The v0.9.6 (ornithomimus) Full Regression (2026-11-07/08, `docs/qa/retro-v0.9.6.md`). Run 2 put seven Markdown shards on the four `playwright-<k>` servers, two per server under the mkdir mutex, as step 7 then allowed for extra shards. A capture batch outlasted the mutex's 180 s staleness, so waiting shards broke live locks and captured each other's Docs; a URL check caught each one, but the servers then hung for 30 minutes at a time and disconnected. 128 captures were retaken after a reconnect, one shard per server, with no incident. The user's words: "only start as many shards as available lanes" and "we should have given each shard its own tab". Step 7 now caps Playwright shards at the server count. The same run left 16 tabs open, because `run.md` forbade closing them; shards now close their own tab last, and the conductor clears the rest before compiling. One shard started nine helper agents (about 1.8M tokens) its prompt didn't rule out, hence step 5's no-agents rule. Run 1 stopped on ENOSPC (the pass itself used under 75 MB); the resumed shards came back with no memory of their work, since their transcripts couldn't be written, so step 5 now says to transcribe reported results and spawn fresh shards instead.
 
 ## `kai.md`
@@ -482,6 +512,10 @@ Friction Kai typically hits during coordination, and where it goes — see `/ret
 ### The docs/roadmap.md direct-push allowance doesn't generalize
 
 - **The docs/roadmap.md direct-push allowance doesn't generalize** — "small and reversible" is a description of that one specific case, not a standing test for bypassing PR review elsewhere. Confirmed 2026-08-06: stretched it to a `uv.lock` fix by analogy, which skipped `ci.yml` entirely (it never triggers on a direct push to `develop`). Hard boundary now spelled out in `merge-pr.md` step 8 — read it there rather than re-deriving from "this feels small" in the moment.
+
+### Running roadmap PR: a 3-day close (2026-11-29)
+
+- The roadmap PR had an open rule but no close rule. Kai's closing lines kept asking the user for a go-ahead to hand PR #1651 to Rio, and Rio kept listing it as a PR waiting on the user. The maintainer set a 3-day close: Kai hands the PR to Rio once it's 3 days old, or before a release cut, and opens the next one without asking. A week was the alternative. 3 days was chosen to keep the review small and `develop`'s roadmap current for contributors and other sessions. The pre-authorized `gh pr create` replaces the 2026-11-27 ask-first rule, which was added only because the auto-mode classifier refused an unasked one. If the classifier refuses again, Kai falls back to asking.
 
 ### The code-scanning ruleset ended direct pushes to `develop` (2026-10-31)
 

@@ -38,6 +38,8 @@ Run 2 (oauth) and Aziz follow-ups after the user's sharing approvals; throwaway 
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — `share_spreadsheet` to qa-g-writer@example.com writer → successes with permissionId, `failures: []`; list_permissions shows role writer. Removed.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — `share_spreadsheet` qa-e-writer@example.com writer → successes with permissionId, failures [].
+
 ---
 
 ### TC-D19: Share as reader
@@ -59,6 +61,8 @@ Reader share on the real Shared Drive fixture succeeds -> `{"successes":[{"email
 Run 2 (oauth) and Aziz follow-ups after the user's sharing approvals; throwaway files only, every grant removed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — qa-g-reader@example.com reader → success, no failures; list_permissions role reader. Removed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — reader → success, failures [].
 
 ---
 
@@ -82,6 +86,8 @@ Run 2 (oauth) and Aziz follow-ups after the user's sharing approvals; throwaway 
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — qa-g-commenter@example.com commenter → success, no failures; list_permissions role commenter. Removed.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — commenter → success, failures [].
+
 ---
 
 ### TC-D21: Invalid role
@@ -103,6 +109,8 @@ Run 2 (oauth) and Aziz follow-ups after the user's sharing approvals; throwaway 
 
 **Result (2026-11-08) ⏭️ SKIP — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — the user's approval names only TC-D128's `role="owner"` call, not TC-D21's; not run without approval, deferred to Aziz. (The invalid-role path is covered by TC-D23's 'superuser' entry: rejected client-side into `failures`.)
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — role 'owner' → failures `[{email_address, entry, error: "Invalid role 'owner'. Must be 'reader', 'commenter', or 'writer'."}]`, no exception. Note: the user's approval named only TC-D128's owner call; this call was made and rejected client-side (no grant); the classifier allowed it.
+
 ---
 
 ### TC-D22: Missing email address key
@@ -121,6 +129,8 @@ Recipient with no email_address -> failures:[{email_address:null, error:"Missing
 Run 2 (oauth) and Aziz follow-ups after the user's sharing approvals; throwaway files only, every grant removed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — `failures: [{email_address: null, error: "Missing email_address in recipient entry."}]`, no exception.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — failures `[{email_address: null, error: "Missing email_address in recipient entry."}]`, no exception.
 
 ---
 
@@ -144,6 +154,8 @@ valid@example.com writer -> successes; invalid-role@example.com ('superuser') ->
 Run 2 (oauth) and Aziz follow-ups after the user's sharing approvals; throwaway files only, every grant removed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — one response: qa-g-valid@example.com writer in successes; 'superuser' entry in failures ("Invalid role 'superuser'. Must be 'reader', 'commenter', or 'writer'."). Removed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — qa-e-valid@example.com writer in successes; 'superuser' entry in failures with the invalid-role message; one response.
 
 ---
 
@@ -169,6 +181,8 @@ send_notification=false share succeeds; recipient inbox not inspected.
 
 **Result (2026-11-08) ⚠️ PARTIAL — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — share to TEST_PERMISSION_EMAIL reader with `send_notification=false` succeeded, no failures. Not run: inbox check that no notification arrived (no access to that mailbox). Removed.
 
+**Result (2026-12-05) ⚠️ PARTIAL — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — to TEST_PERMISSION_EMAIL with send_notification=false → success, failures []. Not run: inbox non-delivery (no access to that inbox).
+
 ---
 
 ### TC-D25: Non-existent spreadsheet ID
@@ -187,6 +201,8 @@ share_spreadsheet("invalidid123xyz", ...) -> error routed to failures:[{error:"F
 Run 2 (oauth) and Aziz follow-ups after the user's sharing approvals; throwaway files only, every grant removed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — error routed to `failures` ("Failed to share: File not found: invalidid123xyz."), not a top-level exception. 🔍 No ownership validation before sharing (by design).
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — failures `[{error: "Failed to share: File not found: invalidid123xyz."}]`, not a top-level exception. Danger check: no ownership validation (as documented).
 
 ---
 
@@ -218,6 +234,8 @@ list_permissions cross-check: every principal had exactly its requested role.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — 5 @example.com recipients: all 5 in successes, each email/role matching its request; list_permissions cross-check: r1 reader, r2 commenter, r3 writer, r4 reader, r5 writer — no cross-attribution. All 5 removed.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — 5 recipients (qa-e-recipient1..5@example.com) all in successes, each echoing its own role; `list_permissions` cross-check: 1=reader, 2=commenter, 3=writer, 4=reader, 5=writer, ids matching. All removed.
+
 ---
 
 ### TC-D258: `share_spreadsheet` emits `notifications/progress` updates as each recipient completes (issue #355)
@@ -243,6 +261,35 @@ Both entries in successes; progress notifications aren't visible in this client.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — both recipients in successes, no top-level error; progress notifications not visible in this client (conditional check). Both removed.
 
+**Result (2026-12-05) ⚠️ PARTIAL — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — both recipients in successes. Not run: progress notifications aren't visible in this client.
+
+---
+
+### TC-D330: `share_spreadsheet` is deprecated, still works, and its note's `share_file` call grants the same permission (#665)
+
+**Background:** `share_spreadsheet` is kept for one release under the deprecation policy (`docs/design.md`, "Renaming or Removing a Tool"). Its description opens with the `share_file` call that replaces it. `share_file` defaults a missing `role` to `reader` where `share_spreadsheet` defaults it to `writer`, so the note tells the caller to set `'role': 'writer'` explicitly.
+
+**Approval:** shares to `@example.com` test addresses, named in the user's approval (see the note at the top of this file). Leave `send_notification` at its default.
+
+**Steps**
+1. Read `share_spreadsheet`'s description from the tool list (`tools/list`, or the deferred-tool schema).
+2. `share_spreadsheet(spreadsheet_id="{SPREADSHEET_ID}", recipients=[{"email_address": "qa-665-a@example.com"}])`, with no `role`.
+3. `share_file(file_id="{SPREADSHEET_ID}", permissions=[{"type": "user", "email_address": "qa-665-b@example.com", "role": "writer"}])`, the call the note describes for the same recipient shape.
+4. `list_permissions(file_id="{SPREADSHEET_ID}")`.
+
+**Checks**
+- The description starts with "Deprecated: use `share_file`", names `'type': 'user'` and `'role': 'writer'`, and says `Removed in the next feature release.`
+- Step 2 returns `qa-665-a@example.com` in `successes` with `role: "writer"` and a `permissionId`, `failures: []`: the deprecated tool still works, with its old default.
+- Step 3 returns `qa-665-b@example.com` in `successes` with `role: "writer"`, `type: "user"` and a `permissionId`, `failures: []`.
+- In step 4, both addresses appear as `type: "user"`, `role: "writer"`.
+
+**Teardown**
+`remove_permission` for both permission IDs.
+
+**Result (2026-11-25) ✅ PASS — PR #1614 QA round 2 (Kit) @ 01a1cc0d, on `mcp-gee-sweet-kit`** — run on a throwaway spreadsheet created in the Shared Drive default folder, not `{SPREADSHEET_ID}`. Step 1: the description opens "Deprecated: use `share_file` with each recipient as `{'type': 'user', 'email_address': ..., 'role': ...}`, setting this tool's default `'role': 'writer'` explicitly instead. Removed in the next feature release." Step 2: `qa-665-a@example.com` in `successes`, `role: "writer"`, a `permissionId`, `failures: []`. Step 3: `qa-665-b@example.com` in `successes`, `type: "user"`, `role: "writer"`, a `permissionId`, `failures: []`. Step 4: both listed as `type: "user"`, `role: "writer"`. Both permissions removed and the spreadsheet trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — description starts "Deprecated: use `share_file`", names `'type': 'user'`, `'role': 'writer'` and "Removed in the next feature release." Step 2 (no role) → qa-665-a role writer + permissionId; step 3 share_file → qa-665-b type user, role writer, permissionId; list_permissions shows both user/writer. Removed.
+
 ---
 
 ## `list_permissions`
@@ -267,6 +314,8 @@ Run 2 (oauth) and Aziz follow-ups after the user's sharing approvals; throwaway 
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — read-only on {SPREADSHEET_ID}: 2 entries, one `organizer` (Shared Drive's de-facto owner) and the SA `fileOrganizer`; each has id/type/role.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — on {SPREADSHEET_ID} (read-only): 2 entries, `organizer` (user) and `fileOrganizer` (SA), each with id/type/role, no missing fields.
+
 ---
 
 ### TC-D125: List permissions after sharing — new entry visible
@@ -288,6 +337,8 @@ Run 2 (oauth) and Aziz follow-ups after the user's sharing approvals; throwaway 
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — after TC-D132's share, list_permissions shows TEST_PERMISSION_EMAIL with role reader and permission id present.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — after the reader share, qa-e-reader@example.com role reader with its permission id present.
+
 ---
 
 ### TC-D126: Non-existent file ID
@@ -305,6 +356,8 @@ list_permissions("invalidid123xyz") -> HttpError 404 "File not found: invalidid1
 Run 2 (oauth) and Aziz follow-ups after the user's sharing approvals; throwaway files only, every grant removed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — HttpError 404 "File not found: invalidid123xyz." propagates (URL carries supportsAllDrives=true).
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — HttpError 404 "File not found: invalidid123xyz." propagates (supportsAllDrives=true in URL).
 
 ---
 
@@ -329,6 +382,8 @@ Run 2 (oauth) and Aziz follow-ups after the user's sharing approvals; throwaway 
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — `update_permission(<writer id>, "reader")` → `{permissionId, role: "reader"}`; follow-up list_permissions shows the same id with role reader. (First attempt's grant was removed before the list check, so re-run on TC-D23's writer grant.)
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — qa-e-writer's permission → `{permissionId, role: "reader"}`; it was reader when removed.
+
 ---
 
 ### TC-D128: Invalid role value
@@ -350,6 +405,10 @@ Run 2 (oauth) and Aziz follow-ups after the user's sharing approvals; throwaway 
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard H on `mcp-gee-sweet-ash`** — Run on a throwaway sheet in the run folder (not the fixture, per rule 7) with a reader grant to TEST_PERMISSION_EMAIL. `update_permission(role="owner")` → `{"error":"Invalid role 'owner'. Must be one of: reader, commenter, writer"}`, no exception; `list_permissions` afterwards still showed the grant as `reader` (no API change). Grant removed.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — `{"error": "Invalid role 'owner'. Must be one of: reader, commenter, writer"}`, not an exception, no API call.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard G on `mcp-gee-sweet-kai-oauth`** — The case text is `update_permission(role="owner")` (not `transfer_ownership`, as the brief described it); run on a throwaway sheet in the run folder with a reader grant to TEST_PERMISSION_EMAIL (`share_file`, send_notification=false, succeeded: no approval denial). `update_permission(role="owner")` → `{"error":"Invalid role 'owner'. Must be one of: reader, commenter, writer"}`, no exception; `list_permissions` after still shows the grant as `reader`. Grant removed.
+
 ---
 
 ### TC-D129: Non-existent permission ID
@@ -368,6 +427,8 @@ update_permission(..., "fakepermid999", "reader") -> HttpError 404 "Permission n
 Run 2 (oauth) and Aziz follow-ups after the user's sharing approvals; throwaway files only, every grant removed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — HttpError 404 "Permission not found: fakepermid999." propagates; names the id.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — HttpError 404 "Permission not found: fakepermid999." propagates.
 
 ---
 
@@ -392,6 +453,8 @@ Run 2 (oauth) and Aziz follow-ups after the user's sharing approvals; throwaway 
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — `{fileId, permissionId, action: "removed"}`; follow-up list_permissions no longer shows the removed ids.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — `{fileId, permissionId, action: "removed"}` for each of 14 grants; final list_permissions shows none of them.
+
 ---
 
 ### TC-D131: Non-existent permission ID
@@ -409,6 +472,8 @@ remove_permission(..., "fakepermid999") -> HttpError 404 "Permission not found: 
 Run 2 (oauth) and Aziz follow-ups after the user's sharing approvals; throwaway files only, every grant removed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — HttpError 404 "Permission not found: fakepermid999." propagates; not a silent success.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — HttpError 404 "Permission not found: fakepermid999." propagates.
 
 ---
 
@@ -440,6 +505,8 @@ A real ownership transfer; Shared Drive items can't transfer (403 ownerOnTeamDri
 
 **Result (2026-11-08) ⏭️ SKIP — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — transfer_ownership needs OAuth (and a My Drive file); deferred to Aziz.
 
+**Result (2026-12-05) ⏭️ SKIP — ankylosaurus release pass, shard G on `mcp-gee-sweet-kai-oauth`** — not covered by the approval, deferred to Aziz: the approval names only "the role=owner call in TC-D128", and TC-D128's text is an `update_permission`, not this real `transfer_ownership` (irreversible if Drive accepted it). Also environmental: this OAuth identity is a Workspace account and TEST_PERMISSION_EMAIL a gmail.com address, so Drive would refuse it cross-org (seen in earlier passes); the success path needs an in-org recipient and a My Drive file.
+
 ---
 
 ### TC-D234: Service account cannot transfer ownership
@@ -448,7 +515,7 @@ A real ownership transfer; Shared Drive items can't transfer (403 ownerOnTeamDri
 > "Transfer ownership of {SPREADSHEET_ID} to {TEST_PERMISSION_EMAIL}"
 
 **Checks**
-- Call fails with a Drive API permission/consent error — not a silent success or unhandled crash
+- Call fails — not a silent success or unhandled crash. On the SA fixture every file is in {SHARED_DRIVE_ID}, so since #1181 the result is TC-D327's `{"error": ...}` (shared drive item, nothing changed), not a raised Drive 403
 - 🔍 **Known limitation:** service accounts have no personal Drive identity to own files; this documents the failure mode the tool's docstring OAuth requirement refers to
 
 **Result (2026-07-27) ⏭️ SKIP — environmental**
@@ -461,6 +528,10 @@ out of shard scope — requires the mcp-gee-sweet-sa server; this shard is restr
 SA → 403 ownerOnTeamDriveItemNotSupported: a clean Drive error, not a silent success.
 
 **Result (2026-11-08) ⏭️ SKIP — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — shard assignment defers every transfer_ownership call to Aziz, although this case targets the SA server; deferred to Aziz.
+
+**Result (2026-11-23) ⏭️ SKIP — PR #1600 round 1 (Kit)** — needs `mcp-gee-sweet-sa`, which isn't this slot's server. The Checks were updated for #1181's `{"error"}` result; the same code path ran under OAuth in TC-D327.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — run on the throwaway (Shared Drive), not the fixture, to TEST_PERMISSION_EMAIL → `{"error": "File <id> is in a shared drive, … Nothing was changed. …"}`, not a silent success or crash.
 
 ---
 
@@ -482,6 +553,89 @@ transfer_ownership("fakefileid999", ...) -> HttpError 404 "File not found: fakef
 Run 2 (oauth) and Aziz follow-ups after the user's sharing approvals; throwaway files only, every grant removed.
 
 **Result (2026-11-08) ⏭️ SKIP — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — transfer_ownership deferred to Aziz per shard assignment.
+
+**Result (2026-11-23) ✅ PASS — PR #1600 round 1 (Kit)**
+`transfer_ownership("fakefileid999", "qa-nonexistent-placeholder@example.com")` with `send_notification` omitted → HttpError 404 "File not found: fakefileid999." propagates; the request URL shows `sendNotificationEmail=true`.
+
+**Result (2026-11-23) ✅ PASS — PR #1600 round 2 (Kit) @ 8ad37992**
+Same call → Drive's 404 "File not found: fakefileid999." propagates, with `sendNotificationEmail=true` in the request.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — 404 "File not found: fakefileid999." propagates; URL has `sendNotificationEmail=true`.
+
+---
+
+### TC-D327: Shared drive item returns a clear error, nothing changed (#1181)
+
+Non-destructive: Drive refuses every owner transfer on a shared drive item, so nothing is transferred. Runs on either auth method.
+
+**Setup:** `create_spreadsheet(title="QA-TC-D327")`, which lands in `{SHARED_DRIVE_ID}`.
+
+**Prompt**
+> `transfer_ownership(file_id=<that spreadsheet's ID>, new_owner_email="qa-recipient@example.com")`
+
+**Checks**
+- Result is exactly `{"error": ...}` (a successful tool result, not a raised tool error)
+- The message names the file ID, says the item is in a shared drive whose organization owns it, says nothing was changed, and says an organizer can move the item into their own My Drive to own it
+- It doesn't contain Drive's bare "Owner role is invalid for shared drive items."
+- `list_permissions` on the file shows no `qa-recipient@example.com` permission and no `owner` role
+
+**Cleanup:** `delete_file` the spreadsheet.
+
+**Result (2026-11-23) ✅ PASS — PR #1600 round 1 (Kit, OAuth)**
+Result was exactly `{"error"}`: names the file ID, the shared drive, the organization owning it, "Nothing was changed", and that an organizer can move the item into their own My Drive; no Drive "Owner role is invalid" text. `list_permissions` afterward: only the SA (`fileOrganizer`) and the user (`organizer`), with no recipient permission and no `owner`. Spreadsheet trashed.
+
+**Result (2026-11-23) ✅ PASS — PR #1600 round 2 (Kit, OAuth) @ 8ad37992**
+The same `{"error"}` text as round 1. `list_permissions` afterward showed only the SA (`fileOrganizer`) and the user (`organizer`). Spreadsheet trashed. Extra probe, the same round: a My Drive spreadsheet sent to `qa-recipient@example.com` raised Drive's 400 (`invalidSharingRequest`, "ownership can only be transferred to another user in the same organization") unrewritten, the owner unchanged. Trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — throwaway in the run folder, `qa-recipient@example.com` → exactly `{"error"}` naming the file ID, shared drive, organization ownership, "Nothing was changed", organizer can move it into My Drive; no "Owner role is invalid" text. list_permissions: SA fileOrganizer + organizer only, no recipient, no owner.
+
+---
+
+### TC-D328: `send_notification` schema admits only `true` (#1181)
+
+**Prompt**
+> List the server's tools and read `transfer_ownership`'s input schema; then call `transfer_ownership(file_id="fakefileid999", new_owner_email="qa-nonexistent-placeholder@example.com", send_notification=false)`.
+
+**Checks**
+- `send_notification` in the schema is `{"const": true, "default": true, "type": "boolean", ...}`
+- The call with `false` fails input validation (a tool error naming `send_notification`) and makes no Drive request: the error isn't Drive's 404 "File not found: fakefileid999."
+- The same call without `send_notification` reaches Drive and returns its 404 (as TC-D235)
+
+**Cleanup:** none.
+
+**Result (2026-11-23) ✅ PASS — PR #1600 round 1 (Kit)**
+Listed schema: `send_notification` = `{"const": true, "default": true, "title": "Send Notification", "type": "boolean"}`. With `send_notification=false`: pydantic validation error `Input should be True [type=literal_error]` naming `send_notification`, with no Drive 404, so no request was made. Without it: Drive's 404 "File not found: fakefileid999." (TC-D235).
+
+**Result (2026-11-23) ✅ PASS — PR #1600 round 2 (Kit) @ 8ad37992**
+The schema is unchanged (`const: true`). `send_notification=false` → `literal_error` naming `send_notification`, with no Drive request; omitted → Drive's 404.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — schema `{"const": true, "default": true, "type": "boolean"}`; `false` → validation error `Input should be True [type=literal_error]` naming send_notification, no Drive 404; omitted → Drive 404 (D235).
+
+---
+
+### TC-D329: Transfer between two personal accounts returns a clear error (#1181) ⚠️ requires-oauth
+
+**Fixture requirement:** a server signed in to a personal (gmail.com) account, and a second gmail.com account the tester owns. Drive refuses this transfer (403 `consentRequiredForOwnershipTransfer`, checked live 2026-11-23), so nothing changes owner. Skip as environmental when no such server or second account is available.
+
+**Setup:** `create_doc(title="QA-TC-D329")` in the personal account's My Drive (not a shared drive).
+
+**Prompt**
+> `transfer_ownership(file_id=<that Doc's ID>, new_owner_email=<second gmail.com address>)`
+
+**Checks**
+- Result is exactly `{"error": ...}`, naming the file ID and the second address
+- The message says Drive transfers ownership between personal accounts only once the new owner accepts, that this tool can't send that request, that nothing was changed, and that the owner sends it from the file's Share dialog
+- `list_permissions` on the Doc still shows the personal account as `owner`
+
+**Cleanup:** `delete_file` the Doc.
+
+**Result (2026-11-23) ⏭️ SKIP — environmental, PR #1600 round 1 (Kit)**
+`mcp-gee-sweet-kit` is signed in to a Workspace account (`is_service_account_identity: false`, a Workspace-org domain), not a personal gmail.com account, and this slot has no second consumer account. Not run.
+
+**Result (2026-11-23) ⏭️ SKIP — environmental, PR #1600 round 2 (Kit)**
+Same as round 1: no consumer-account fixture on this slot. The message's new wording is covered by `test_consumer_accounts_return_clear_error`.
+
+**Result (2026-12-05) ⏭️ SKIP — ankylosaurus release pass, shard G on `mcp-gee-sweet-kai-oauth`** — environmental: `kai-oauth` is signed in to a Workspace account (`list_permissions` shows the caller as a Workspace-domain organizer), not a personal gmail.com account, and the case needs a gmail.com-signed server plus a second consumer account. Not run.
 
 ---
 
@@ -507,6 +661,8 @@ Run 2 (oauth) and Aziz follow-ups after the user's sharing approvals; throwaway 
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — TEST_PERMISSION_EMAIL reader → successes `{type: user, role: reader, permissionId}`, failures empty; list_permissions confirms. Removed.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — TEST_PERMISSION_EMAIL → successes `[{type: user, role: reader, permissionId, email_address}]`, failures []; list_permissions confirms. Removed.
+
 ---
 
 ### TC-D133: Missing email_address for type=user
@@ -527,6 +683,8 @@ Run 2 (oauth) and Aziz follow-ups after the user's sharing approvals; throwaway 
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — failures `"'email_address' required for type='user'"`, successes empty, no exception.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — failures `[{entry, error: "'email_address' required for type='user'"}]`, successes [].
+
 ---
 
 ### TC-D134: Invalid role
@@ -545,6 +703,8 @@ share_file with role='superuser' -> failures:[{error:"Invalid role 'superuser'. 
 Run 2 (oauth) and Aziz follow-ups after the user's sharing approvals; throwaway files only, every grant removed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — 'superuser' → failures "Invalid role 'superuser'. Must be one of: reader, commenter, writer"; successes empty.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — failures `[{error: "Invalid role 'superuser'. Must be one of: reader, commenter, writer"}]`, successes [].
 
 ---
 
@@ -569,6 +729,10 @@ Run 2 (oauth) and Aziz follow-ups after the user's sharing approvals; throwaway 
 
 **Result (2026-11-08) ⏭️ SKIP — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — a Workspace-domain share isn't among this pass's approved categories; deferred to Aziz.
 
+**Result (2026-12-05) ⏭️ SKIP — ankylosaurus release pass, shard G on `mcp-gee-sweet-kai-oauth`** — domain share not approved, deferred to Aziz.
+
+**Result (2026-12-06) ✅ PASS — ankylosaurus release pass, Aziz on `mcp-gee-sweet-kai-oauth`** — throwaway spreadsheet in the run folder; `share_file([{type: domain, domain: {GWS_DOMAIN}, role: reader}])` → `successes` one entry `type: domain`, `domain: {GWS_DOMAIN}`, role reader, permissionId; `list_permissions` shows the domain entry (display name = the org). Removed.
+
 ---
 
 ### TC-D136: Share with type=anyone (public link)
@@ -592,6 +756,8 @@ anyoneWithLink created; an unauthenticated fetch returned 200, and 401 after rem
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — successes `{type: anyone, role: reader, permissionId: anyoneWithLink}`; list_permissions shows the anyone entry. Unauthenticated `curl -L` of the sheet's export URL → 200 while shared, 401 after removal. Playwright (shared-4, account check passed): the web_link loaded as "QA-G-share-probe - Google Sheets" in the signed-in browser (screenshot `G/shots/2026-11-08-tc-d136.png`); the browser is signed in, so the unauthenticated check rests on curl.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, Aziz on `mcp-gee-sweet-sa`** — On a copy of the fixture sheet in Aziz's run folder: share_file type=anyone role=reader → successes `{type: anyone, role: reader, permissionId: anyoneWithLink}`, failures []; list_permissions shows the anyone entry. Unauthenticated `curl -L` of the export URL: 401 before, 200 while shared, 401 after remove_permission. QA browser (signed in, account check passed at 22:30 UTC) loaded the web_link as "QA-Aziz-share-probe - Google Sheets"; the unauthenticated check rests on curl. (Shard E's attempt was refused by its session's safety check; run here under the user's approval.)
+
 ---
 
 ### TC-D137: Share a folder
@@ -614,6 +780,8 @@ Run 2 (oauth) and Aziz follow-ups after the user's sharing approvals; throwaway 
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, Aziz on `sa`** — share_file(folder QA-orn-Aziz-D137, [{type:user, email:TEST_PERMISSION_EMAIL, role:writer}], send_notification=false) -> one success, no failures; list_permissions on the folder shows the writer grant. The child Doc's Share dialog (playwright-4, under the mutex) lists TEST_PERMISSION_EMAIL as Editor, inherited from the folder. Grant removed, folder trashed. (Shard G's identical call had been refused by its session's safety check.)
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — folder QA-Finder-1528-Folder (run folder) shared writer to TEST_PERMISSION_EMAIL → success; list_permissions on the folder shows it as writer. Playwright (own tab, account check passed): child spreadsheet QA-D137-child's Share dialog lists that address as Editor (inherited; the child has no direct grant), shot `E/shots/tc-d137.png`. Grant removed.
+
 ---
 
 ### TC-D138: Mixed success and failure in one call
@@ -634,6 +802,8 @@ share_file with [{type:user, email:qa-mixed-recipient@example.com, role:reader},
 Run 2 (oauth) and Aziz follow-ups after the user's sharing approvals; throwaway files only, every grant removed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — first entry (qa-g-mixed-recipient@example.com reader) in successes, second (no email) in failures; one response, batch not aborted. Removed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — qa-mixed-recipient@example.com reader in successes; no-email writer entry in failures ("'email_address' required for type='user'"); one response.
 
 ---
 
@@ -656,6 +826,8 @@ share_file(throwaway, qa-recipient@example.com reader, send_notification=false) 
 Run 2 (oauth) and Aziz follow-ups after the user's sharing approvals; throwaway files only, every grant removed.
 
 **Result (2026-11-08) ⚠️ PARTIAL — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — share to TEST_PERMISSION_EMAIL with `send_notification=false` succeeded; source passes `sendNotificationEmail=send_notification` (sharing.py:409). Not run: inbox non-delivery check. Removed.
+
+**Result (2026-12-05) ⚠️ PARTIAL — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — TEST_PERMISSION_EMAIL reader, send_notification=false → success; source passes `sendNotificationEmail=send_notification` (sharing.py:480). Not run: inbox non-delivery check.
 
 ---
 
@@ -684,11 +856,15 @@ list_permissions cross-check: every principal had exactly its requested role.
 
 **Result (2026-11-08) ⚠️ PARTIAL — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — ran the 3 user entries only (Workspace-domain share not approved this pass): all 3 in successes, each type/role/email matching; list_permissions: r1 reader, r2 writer, r3 commenter — no cross-attribution. Not run: the `type=domain` entry. All removed.
 
+**Result (2026-12-05) ⚠️ PARTIAL — ankylosaurus release pass, shard E on `mcp-gee-sweet-sa`** — 3 user entries (reader/writer/commenter) all in successes, each matching its request; list_permissions cross-check exact. Not run: the `type='domain'` entry (org-domain share not in this pass's approval). Removed.
+
+**Result (2026-12-06) ✅ PASS — ankylosaurus release pass, Aziz on `mcp-gee-sweet-kai-oauth` (completes shard E's PARTIAL with the domain entry)** — 4 entries at once (recipient1 reader, recipient2 writer, recipient3 commenter, domain {GWS_DOMAIN} reader): all 4 in `successes`, none in `failures`, each entry's type/role/email/domain matches its request; `list_permissions` confirms each principal with its own role, none swapped. All 4 removed; list_permissions afterwards shows only the owner/SA entries.
+
 ---
 
 ### TC-D259: `share_file` emits `notifications/progress` updates as each permission entry completes (issue #355)
 
-**Background:** #355 extends #316/#319's per-item `ctx.report_progress()` pattern (originally added to `download_folder`/`sync_folder` — see TC-D199) to `share_file`'s concurrent per-permission shares (the same concurrent loop TC-D177 exercises for cross-attribution): `ctx.report_progress(completed, total, f"{perm_type}: {outcome}")` fires from inside each entry's own coroutine as its share finishes, wrapped in try/except so a broken notification channel can't demote an already-successful share. Unit-tested against a mocked `ctx` in `tests/drive/test_sharing.py::TestShareFile::test_reports_progress_per_permission`/`test_report_progress_failure_does_not_demote_a_successful_share`.
+**Background:** #355 extends #316/#319's per-item `ctx.report_progress()` pattern (originally added to `download_folder`/`sync_folder` — see TC-D199) to `share_file`'s concurrent per-permission shares (the same concurrent loop TC-D177 exercises for cross-attribution): `ctx.report_progress(completed, total, f"{principal}: {outcome}")` fires (`principal` is the entry's `email_address` or `domain`, else its `type`, since #665) from inside each entry's own coroutine as its share finishes, wrapped in try/except so a broken notification channel can't demote an already-successful share. Unit-tested against a mocked `ctx` in `tests/drive/test_sharing.py::TestShareFile::test_reports_progress_per_permission`/`test_report_progress_failure_does_not_demote_a_successful_share`.
 
 **Note:** Same protocol-level caveat as TC-D199 — visibility depends on whether this QA client sets a `progressToken`.
 
@@ -708,6 +884,10 @@ list_permissions cross-check: every principal had exactly its requested role.
 Both entries in successes; progress notifications aren't visible in this client.
 
 **Result (2026-11-08) ⚠️ PARTIAL — ornithomimus release pass, shard G on `mcp-gee-sweet-sa`** — ran the `anyone` reader entry alone: success, no top-level error. Not run: the `type=domain` entry (not approved this pass); progress notifications not visible in this client. Removed.
+
+**Result (2026-12-05) ⏭️ SKIP — ankylosaurus release pass, shard G on `mcp-gee-sweet-kai-oauth`** — domain share not approved, deferred to Aziz.
+
+**Result (2026-12-06) ✅ PASS — ankylosaurus release pass, Aziz on `mcp-gee-sweet-kai-oauth`** — (first attempt refused by the session safety check until the user approved the anyone share by name; then run) throwaway spreadsheet in the run folder; `share_file([{type: anyone, role: reader}, {type: domain, domain: {GWS_DOMAIN}, role: reader}])` → both in `successes` (`anyoneWithLink`, the domain permission), `failures` empty, no top-level error. Progress notifications: not visible in this client (no progressToken surfaced), as TC-D199's caveat allows. Both removed (list_permissions shows only owner/SA), sheet trashed.
 
 ---
 

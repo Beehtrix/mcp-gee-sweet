@@ -1,6 +1,6 @@
 # Docs Tools — Content (Create/Read/Write, Markdown/HTML Conversion) — QA Test Cases
 
-Source: `src/mcp_gee_sweet/tools/docs/content.py`, plus four submodules bundled here rather than split into their own files (this file is the catch-all for everything issue #233's split didn't carve out a dedicated file for): `editing.py` (`insert_doc_text`, `delete_doc_range`, `insert_page_break`, `insert_softbreak_paragraph`), `images.py` (`insert_inline_image`, `insert_local_images`), `comments.py` (`list_doc_comments`, `add_doc_comment`, `resolve_doc_comment`), `named_ranges.py` (`create_named_range`, `create_bookmark`) — plus the markdown/HTML conversion pipeline these tools drive: `ast.py`, `html_parser.py`, `emitter.py`, `anchors.py`, `indices.py`.
+Source: `src/mcp_gee_sweet/tools/docs/content.py`, plus three submodules bundled here rather than split into their own files (this file is the catch-all for everything issue #233's split didn't carve out a dedicated file for; the comment tools' own cases moved to `drive_comments.md` with #663): `editing.py` (`insert_doc_text`, `delete_doc_range`, `insert_page_break`, `insert_softbreak_paragraph`), `images.py` (`insert_inline_image`, `insert_local_images`), `named_ranges.py` (`create_named_range`, `create_bookmark`) — plus the markdown/HTML conversion pipeline these tools drive: `ast.py`, `html_parser.py`, `emitter.py`, `anchors.py`, `indices.py`.
 
 Fixtures: see [`docs/qa/setup.md`](../setup.md). Substitute `{DOC_ID}` (and, for `insert_local_images`, `{FOLDER_ID}`) from `fixtures.local.md`.
 
@@ -32,6 +32,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — create_doc "QA-Empty-Doc" (run folder) returned docId + web_link; structure is only sectionBreak 0–1 + empty paragraph 1–2, so nothing was written (the batchUpdate skip itself is inferred, not observable). Trashed.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — create_doc "QA-Empty-Doc" (run folder) returned docId, folder, web_link; structure is only sectionBreak 0–1 + empty paragraph 1–2 (batchUpdate skip inferred from the empty body, not directly observable).
+
 ---
 
 ### TC-D08: Create with HTML content — formatting preserved ⚠️ requires-oauth
@@ -54,6 +56,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — HEADING_1 "Main Title", NORMAL_TEXT "A paragraph.", "Item A"/"Item B" bulleted on one listId (kix.ax89oweewshm), nestingLevel 0. Trashed.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — HEADING_1 "Main Title" 1–12, NORMAL_TEXT "A paragraph.", "Item A"/"Item B" bulleted on one listId (kix.9boyk0lm9fjj) nestingLevel 0.
+
 ---
 
 ### TC-D09: Create with a link ⚠️ requires-oauth
@@ -74,6 +78,8 @@ Run 2 (ash).
 `kai-oauth`: create_doc with the link HTML: the "Example" run has link_url=https://example.com and is underlined. Trashed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — "Example" run has link_url https://example.com, underline true; "Visit " plain. Trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — "Example" run has link_url https://example.com, underline true; "Visit " plain.
 
 ---
 
@@ -97,6 +103,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — create_doc with `<span>just a span</span>`: no error; body is only the terminal empty paragraph 1–2. Trashed.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — create_doc with `<span>just a span</span>`: no error; body is only the terminal empty paragraph 1–2.
+
 ---
 
 ### TC-D11: Drive folder cache invalidated ⚠️ requires-oauth
@@ -117,6 +125,8 @@ Run 2 (ash).
 `kai-oauth`: Listed the run folder (primes the cache), then create_doc "QA-DocCache" in it, then list_files: QA-DocCache is present. Trashed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — Listed the run folder first (primes cache, 6 files), then create_doc "QA-DocCache" in it, then list_files (unfiltered, same key): QA-DocCache present (7 files). Trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — list_files(run folder) primed the cache with 4 docs; create_doc "QA-DocCache" in it; list_files again (same key) shows QA-DocCache (5 docs).
 
 ---
 
@@ -139,6 +149,8 @@ Run 2 (ash).
 `kai-oauth`: create_doc with one paragraph of about 490 hand-typed "test " repeats (not exactly 500): no error, no size-limit error, paragraph 1–2462. Trashed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — create_doc with one `<p>` of hand-typed "test " repeats (505 counted on read-back, not exactly 500): no error, no size-limit error; get_doc_content (local_path) shows the full paragraph. Trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — create_doc with one `<p>` of hand-typed "test " repeats (find_in_doc counts 503, not exactly 500): no error, no size-limit error, content present.
 
 ---
 
@@ -171,6 +183,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — get_doc_content(TEST_DOC_ID) returned "Test Document / This document is used for QA testing of mcp-gee-sweet. / * Item one / * Item two" with name, modified_time, web_link; no error. (Read-only on the fixture.)
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — get_doc_content(TEST_DOC_ID): "Test Document / This document is used for QA testing of mcp-gee-sweet. / * Item one / * Item two" with name, modified_time, web_link; no error. (Tool is now a deprecated alias; called by its name as listed.)
+
 ---
 
 ### TC-D45: Cache hit on second call
@@ -196,6 +210,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — Second call returned identical content. Shared server log /tmp/mcp-gee-sweet.log shows "Cache TTL expired … marking dirty" + "Cached doc 1mY8…" at 00:17:40 then "Doc cache hit: 1mY8…" at 00:17:45 (local time), matching the two calls.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Identical content on repeat. My first two calls ran concurrently so both logged "Cached doc"; a third, sequential call logged "Doc cache hit: 1mY8…" at 14:33:13 in /tmp/mcp-gee-sweet.log.
+
 ---
 
 ### TC-D46: Non-Google-Doc file ID
@@ -217,6 +233,8 @@ Run 2 (ash).
 `kai-oauth`: get_doc_content(TEST_SPREADSHEET_ID) raised a clean HttpError 400 "The requested conversion is not supported." No crash.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — get_doc_content(TEST_SPREADSHEET_ID) raised a clean HttpError 400 "The requested conversion is not supported."; no crash.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — get_doc_content(TEST_SPREADSHEET_ID) raised a clean HttpError 400 "The requested conversion is not supported."; no crash.
 
 ---
 
@@ -240,6 +258,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — get_doc_content('invalidid123xyz') raised a clean HttpError 404 "File not found: invalidid123xyz."
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — raised clean HttpError 404 "File not found: invalidid123xyz."
+
 ---
 
 ### TC-D48: Large document
@@ -262,6 +282,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — get_doc_content(TEST_LARGE_DOC_ID, local_path=scratch) wrote 54891 bytes; the JSON parses, content is 54339 chars and ends with the full closing sentence ("…id est laborum."). No timeout or truncation; 54.9k is far under the 1M default cap. (Run via local_path to keep the shard's context small, not inline.)
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — get_doc_content(TEST_LARGE_DOC_ID, local_path) wrote 54891 bytes; content 54339 chars ending "…id est laborum."; no timeout/truncation, far under the 1M cap. (local_path used to keep context small.)
+
 ---
 
 ### TC-D49: Content decode branch
@@ -283,6 +305,8 @@ Run 2 (ash).
 `kai-oauth`: Content came back as a decoded string with a BOM prefix and no byte or decode artifacts.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — Content came back as a decoded string (BOM-prefixed, CRLF line ends) with no byte/decode artifacts, same as TC-D44.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Content came back as a decoded string (BOM-prefixed, CRLF) with no byte/decode artifacts.
 
 ---
 
@@ -314,6 +338,8 @@ Low-cap script needs a usable OAuth token (aziz token fails to refresh; copying 
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A (script-driven, not the MCP wrapper)** — `MAX_TOOL_RESPONSE_CHARS=40000 uv run python3` scratch script from Aziz's worktree (its own token in place), calling the real registered `get_doc_content` against TEST_LARGE_DOC_ID with a real Drive service and a scratch-dir DocContentCache. Fetch path raised ValueError "the response is 54891 characters, over the 40000-character safety cap … MAX_TOOL_RESPONSE_CHARS"; second call logged "Doc cache hit" and raised the identical error; local_path returned {local_path, bytes_written: 54891, id} and the on-disk JSON holds the full 54339-char content. Measured size: 54891 chars.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A (script-driven, not the MCP wrapper)** — `MAX_TOOL_RESPONSE_CHARS=40000 uv run python3` scratch script from Aziz's worktree (its own token in place) calling the registered get_doc_content fn with a real Drive service and a scratch DocContentCache. Call 1 logged "Cached doc" and raised ValueError "the response is 54891 characters, over the 40000-character safety cap … MAX_TOOL_RESPONSE_CHARS"; call 2 logged "Doc cache hit" and raised the identical error; local_path returned {local_path, bytes_written: 54891, id}, file holds the full 54339-char content. Measured size 54891.
+
 ---
 
 ## `write_doc_content`
@@ -338,6 +364,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — Created QA-WriteEmpty, wrote `<h1>Hello</h1><p>World</p>`: HEADING_1 "Hello" 1–7, NORMAL_TEXT "World" 7–13. The end_index=2 path is inferred from the empty doc, not observable; "open in browser" isn't marked Playwright-required and was covered by structure. Trashed.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Created QA-WriteEmpty, wrote `<h1>Hello</h1><p>World</p>`: HEADING_1 "Hello" 1–7, NORMAL_TEXT "World" 7–13. end_index=2 path inferred (empty doc), not observable; formatting covered by structure (not Playwright-required).
+
 ---
 
 ### TC-D51: Write to a doc with existing content ⚠️ destructive
@@ -361,6 +389,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — On the fixture copy (content cached first by get_doc_content): overwrite left only HEADING_2 "Replaced" + "New content only."; the next get_doc_content returned "Replaced / New content only." (cache refreshed, not the cached fixture text).
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — On the fixture copy (content cached first by get_doc_content): overwrite left only HEADING_2 "Replaced" + "New content only."; next get_doc_content returned "Replaced / New content only." (cache refreshed).
+
 ---
 
 ### TC-D52: HTML with headings and bullets
@@ -383,6 +413,8 @@ Run 2 (ash).
 `kai-oauth`: HEADING_1 "Title", HEADING_2 "Subtitle", A/B bullets on one listId, NORMAL_TEXT "Footer".
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — HEADING_1 "Title", HEADING_2 "Subtitle", "A"/"B" bullets on one listId, NORMAL_TEXT "Footer".
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — HEADING_1 "Title", HEADING_2 "Subtitle", "A"/"B" bullets on one listId, NORMAL_TEXT "Footer".
 
 ---
 
@@ -408,6 +440,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — "here" run has link_url https://example.com, underline true; "Click " and " for more" plain.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — "here" run link_url https://example.com, underline true; "Click " and " for more" plain.
+
 ---
 
 ### TC-D54: HTML with no recognizable tags
@@ -431,6 +465,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — `<span>no blocks here</span>` over the D53 content: prior content cleared, body only the terminal empty paragraph 1–2.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — `<span>no blocks here</span>` over D53's content: cleared; body only the terminal empty paragraph 1–2.
+
 ---
 
 ### TC-D55: Empty string content
@@ -453,6 +489,8 @@ Run 2 (ash).
 `kai-oauth`: Wrote "Pre-D55 content", then an empty string: cleared, body only sectionBreak + empty paragraph.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — Wrote `<p>Pre-D55 content</p>`, then "": cleared, body is sectionBreak + one empty paragraph.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Wrote `<p>Pre-D55 content</p>`, then "": body is sectionBreak + one empty paragraph.
 
 ---
 
@@ -478,6 +516,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — Wrote 100 `<p>` paragraphs (p001…p100, each 50 words: label + 49 one-letter placeholder words; ~10.9KB HTML): no error. Read-back via local_path: 100 non-empty paragraphs, every one exactly 50 words. No limit hit.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Wrote 100 `<p>` paragraphs (p001…p100, label + 49 one-letter words each, ~10.9KB HTML): no error. Read-back via local_path: 100 non-empty paragraphs, each exactly 50 words. No limit hit.
+
 ---
 
 ### TC-D57: Cache invalidated after write
@@ -499,6 +539,8 @@ Run 2 (ash).
 `kai-oauth`: Wrote `<p>CacheTest</p>`, then get_doc_content immediately returned "CacheTest", not the previous long content.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — After get_doc_content had cached the D56 content, wrote `<p>CacheTest</p>`; the immediate get_doc_content returned "CacheTest". (Side note, not a defect: its modified_time still read 08:19:25Z, Drive's own lagging modifiedTime.)
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — After get_doc_content cached D56's content, wrote `<p>CacheTest</p>`; immediate get_doc_content returned "CacheTest". (modified_time still showed Drive's lagging value, as before; not a defect.)
 
 ---
 
@@ -526,6 +568,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — Real 2×2 table (not flattened): Name/Value, Alpha/1. Browser view: shards/A screenshot 2026-11-08-tc-doc32.png (same HTML) shows the table.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Real 2×2 table (2–29): Name/Value, Alpha/1. Browser (shots/tc-d140.png, URL-verified): real table, Name/Value bold.
+
 ---
 
 ### TC-D141: Table after paragraph content
@@ -551,6 +595,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — HEADING_1 "Batch Comparison" 1–18, "See the table below." 18–39, collapsed 1pt placeholder 39–40, then 3×2 table 40–106: Original/Double, 2 cups flour/4 cups flour, 1 egg/2 eggs.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — HEADING_1 "Batch Comparison" 1–18, "See the table below." 18–39, collapsed 1pt placeholder 39–40, 3×2 table 40–106: Original/Double, 2 cups flour/4 cups flour, 1 egg/2 eggs.
+
 ---
 
 ### TC-D142: Table with empty cells
@@ -572,6 +618,8 @@ Run 2 (ash).
 `kai-oauth`: 2×2 table: (0,0)="A", (0,1)="", (1,0)="", (1,1)="D". No error.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — 2×2: (0,0)="A", (0,1)="", (1,0)="", (1,1)="D". No error.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — 2×2: (0,0)="A", (0,1)="", (1,0)="", (1,1)="D". No error.
 
 ---
 
@@ -596,6 +644,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — 1×2 table X/Y; only the structural 1pt blank paragraph 1–2 precedes it, no text paragraph.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — 1×2 table X/Y; only the structural 1pt blank paragraph 1–2 precedes it.
+
 ---
 
 ### TC-D144: Multiple tables in one write
@@ -619,6 +669,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — "First table:" → A/B table (15–24), "Second table:" → C/D table (39–48); indices consistent, no API error.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — "First table:" → A/B table (15–24), "Second table:" → C/D table (39–48); no API error.
+
 ---
 
 ### TC-D145: HTML with `<th>` header cells treated as data
@@ -640,6 +692,8 @@ th cells included; "Docs doesn't distinguish th/td" is stale (th now exports bol
 `kai-oauth`: th cells included: row0 Col1/Col2, row1 Val1/Val2. The check's "Docs doesn't distinguish th/td" is stale wording: th now renders bold (see TC-DOC32). Not a defect.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — Row 0 Col1/Col2, row 1 Val1/Val2, all ordinary cells. Cell runs aren't in get_doc_structure, so bold was checked in the browser (shardA/2026-11-08-tc-d145.png): Col1/Col2 bold, Val1/Val2 plain.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Row 0 Col1/Col2, row 1 Val1/Val2, ordinary cells; get_doc_as_markdown gives `| **Col1** | **Col2** |` / `| Val1 | Val2 |` (th bold, td plain). Screenshot shots/tc-d145.png taken (URL-verified).
 
 ---
 
@@ -676,6 +730,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — get_doc_structure(TEST_DOC_ID, read-only): docId/title/elements; sectionBreak 0–1; paragraphs carry namedStyleType/text/runs (plus headingId and bullet {listId, nestingLevel 0}); last paragraph 88–89 = doc length.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — get_doc_structure(TEST_DOC_ID): docId/title/elements; sectionBreak 0–1 first; paragraphs carry namedStyleType/text/runs; last paragraph 88–89 ends at the doc's length.
+
 ---
 
 ### TC-DOC02: Paragraph runs include style data
@@ -702,6 +758,8 @@ Run 2 (ash).
 `kai-oauth`: "bold text" bold:true; "italic text" italic:true; plain runs bold:null (not false); "a link" link_url=https://example.com.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — On the copy, wrote bold/italic/link HTML: "bold text" bold:true; "italic text" italic:true; plain " and " runs bold:null (not false); "a link" link_url https://example.com.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Wrote `<b>bold text</b> and <i>italic text</i> and <a href=…>a link</a>` to the fixture copy: "bold text" bold:true, "italic text" italic:true, plain runs bold:null (not false), "a link" link_url https://example.com.
 
 ---
 
@@ -731,6 +789,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — From the TC-D142 table: type "table", rows 2/columns 2, cells carry row/col/startIndex/endIndex/paragraphStartIndex/text; every cell has paragraphStartIndex = startIndex+1 (e.g. empty (0,1): 7 to 8); non-empty cells "A"/"D" populated.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Fixture copy holding the D145 table: type "table", rows 2, columns 2, 4 cells each with row/col/startIndex/endIndex/paragraphStartIndex = startIndex+1, texts Col1/Col2/Val1/Val2; D142's empty cell (0,1) had startIndex 7, paragraphStartIndex 8, text "".
+
 ---
 
 ### TC-DOC04: Structure of an empty doc
@@ -757,6 +817,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — From the TC-D55 empty doc: sectionBreak 0–1 plus one empty paragraph 1–2. No error.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — QA-Empty-Doc (TC-D07) and the fixture copy after D55: sectionBreak 0–1 + one empty paragraph 1–2, no error.
+
 ---
 
 ### TC-DOC05: Invalid doc ID returns error
@@ -780,6 +842,8 @@ Run 2 (ash).
 `kai-oauth`: get_doc_structure('not-a-real-id') returned {"error": "<HttpError 404 … Requested entity was not found.>"}; no exception.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — get_doc_structure('not-a-real-id') returned {"error": "HttpError 404 … Requested entity was not found."}; no exception.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — get_doc_structure('not-a-real-id') returned {"error": "<HttpError 404 … Requested entity was not found.>"}; no exception.
 
 ---
 
@@ -812,6 +876,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — On the copy (fixture content restored), inserted "Inserted line.\n" at 15: new NORMAL_TEXT paragraph 15–30; following paragraphs shifted +15 (body para 30–85, final 103–104); insertions:1.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — On a fresh fixture copy, inserted "Inserted line.\n" at 88: new paragraph 88–103, Item two unchanged 79–88, final blank shifted to 103–104; insertions:1.
+
 ---
 
 ### TC-DOC07: Insert at multiple indices — high→low ordering verified ⚠️ destructive
@@ -842,6 +908,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — N1=30 (body para), N2=85 ("Item one"): AAA at 30–34 before the body para; BBB at 89–93 = N2+4, before "Item one"; insertions:2. High-to-low order confirmed. Both removed afterwards with one two-range delete.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — N1=70 (Item one), N2=79 (Item two): AAA at 70, BBB at 83 = N2+4, Item two after it at 87; insertions:2. (The inserted paragraphs joined the bullet list, as text inserted at a list item's start does.)
+
 ---
 
 ### TC-DOC08: Empty insertions list returns error
@@ -864,6 +932,8 @@ Run 2 (ash).
 `kai-oauth`: Empty insertions list returned {"error":"insertions list is empty"}.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — insert_doc_text with [] returned {"error":"insertions list is empty"}.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — {"error":"insertions list is empty"}.
 
 ---
 
@@ -894,6 +964,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — Deleted [15,30) ("Inserted line."): paragraph gone; AAA back at 15–19, body para 19–74, everything shifted back 15; deletions:1.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Deleted 88–103 (DOC06's paragraph): deletions:1; afterwards no "Inserted" text remained and Item two kept 79 (moved only by DOC07's later inserts).
+
 ---
 
 ### TC-DOC10: Cannot delete final segment newline
@@ -920,6 +992,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — delete [1,97) (final endIndex 97) returned {"error": "HttpError 400 … The range cannot include the newline character at the end of the segment."}.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — delete 1–97 where 97 was the final endIndex: {"error": "HttpError 400 … The range cannot include the newline character at the end of the segment."}.
+
 ---
 
 ### TC-DOC11: Empty deletions list returns error
@@ -942,6 +1016,8 @@ Run 2 (ash).
 `kai-oauth`: Empty deletions list returned {"error":"deletions list is empty"}.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — delete_doc_range with [] returned {"error":"deletions list is empty"}.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — {"error":"deletions list is empty"}.
 
 ---
 
@@ -972,6 +1048,8 @@ Run 2 (ash).
 `kai-oauth`: Inserted DEL-A (19–25) and DEL-B (93–99), deleted both in one call: both gone; "Item two" back at 87 (its pre-insert start); no out-of-bounds error; deletions:2.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — Inserted DEL-A (15–21) and DEL-B (85–91, before "Item two"), deleted both in one call: both gone, deletions:2, no out-of-bounds error; "Item two" back at 79–88, its pre-insert position (= DEL-B's original start 85 minus DEL-A's 6). Doc matched the original fixture layout exactly.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Inserted DEL-A (74–80) and DEL-B (93–99, inserted at original index 87); deleted both in one call: deletions:2, no out-of-bounds; both gone and Item two back at 87 (DEL-B's original index).
 
 ---
 
@@ -1007,6 +1085,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — insert_doc_table(88, 2×3): rows 2, columns 3, 6 cells, tableStartIndex 89. Row-0 grey 0.85 background (column_span 3): requests:1; black 0.5pt SOLID borders on all 6 cells: requests:6. Re-fetch shows the table at 89. Screenshot (shardA/2026-11-08-tc-doc26.png) shows a grey header row and black borders. Table range [88,105) deleted after.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — insert_doc_table(88, 2×3): rows 2, columns 3, 6 cells, tableStartIndex 89. Row 0 grey (column_span 3): requests:1; borders on all 6 cells: requests:6. Re-fetch shows table at 89–105. Browser (shots/tc-doc26.png, URL-verified): grey header row, black borders visible. Table deleted after.
+
 ---
 
 ### TC-DOC27: Insert text then insert table — index chaining ⚠️ destructive
@@ -1040,6 +1120,8 @@ Run 2 (ash).
 `kai-oauth`: Inserted "Intro paragraph.\n" at N=88, then the table at 105 without re-fetching: precedingParagraphIndex 105 = N+17, tableStartIndex 106 = N+18; the paragraph is directly followed by the table.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — Inserted "Intro paragraph.\n" at N=88, then the 2×2 table at 105 without re-fetching: precedingParagraphIndex 105 = N+17, tableStartIndex 106 = N+18; structure shows "Intro paragraph." (88–105) directly followed by the table's paragraph and table.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — N=88: inserted "Intro paragraph.\n" (88–105), then insert_doc_table at 105 without re-fetch: precedingParagraphIndex 105 = N+17, tableStartIndex 106 = N+18; the paragraph sits right before the table. Both removed after.
 
 ---
 
@@ -1076,6 +1158,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — On the copy: HEADING_1 "Level 1", HEADING_2 "Level 2" (not HEADING_3), HEADING_3 "Level 3", HEADING_4 "Level 4".
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — On the fixture copy: HEADING_1 "Level 1", HEADING_2 "Level 2", HEADING_3 "Level 3", HEADING_4 "Level 4".
+
 ---
 
 ### TC-DOC32: `<th>` cells produce bold runs ⚠️ destructive
@@ -1107,6 +1191,8 @@ Run 2 (ash).
 `kai-oauth`: Table Name/Value/Alpha/1. Cell runs aren't in get_doc_structure, so bold was checked in the browser: Name/Value bold, Alpha/1 plain (2026-10-19-tc-doc32.png).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — Same write as TC-D140 on the copy: 2×2 table Name/Value, Alpha/1. Cell runs aren't in get_doc_structure, so bold was checked in the browser (shardA/2026-11-08-tc-doc32.png): Name/Value bold, Alpha/1 plain.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Table Name/Value, Alpha/1. Cell runs aren't in get_doc_structure; get_doc_as_markdown reads `| **Name** | **Value** |` / `| Alpha | 1 |`. Browser (shots/tc-doc32.png, URL-verified): Name/Value bold, Alpha/1 plain.
 
 ---
 
@@ -1142,6 +1228,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — 1×1 table, cell text "bold plain italic". Run styles aren't exposed for cells; screenshot (shardA/2026-11-08-tc-doc33.png) shows "bold" bold, "plain" regular, "italic" italic in one cell.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Cell text "bold plain italic"; markdown export `| **bold** plain *italic* |`. Browser (shots/tc-doc33-crop.png, URL-verified): "bold" bold, "plain" plain, "italic" italic in one cell.
+
 ---
 
 ### TC-DOC34: `colspan` produces merged cells ⚠️ destructive
@@ -1172,6 +1260,8 @@ Run 2 (ash).
 `kai-oauth`: 2 rows; [0,0]="Wide cell" (merged) and [0,1]="" phantom; row 1 A/B. Screenshot shows the top cell spanning both columns (2026-10-19-tc-doc34.png).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — No error; 2 rows × 2 columns; [0,0]="Wide cell" (merged, larger span 4–15), [0,1]="" phantom slot; row 1 A/B. Screenshot (shardA/2026-11-08-tc-doc34.png) shows "Wide cell" spanning both columns. (Wording: get_doc_structure lists row 0 with 2 physical cells, the second a phantom, not "1 cell".)
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — No error; 2 rows × 2 cols, [0,0]="Wide cell" (index span 4–15), [0,1]="" phantom, row 1 A/B. Browser (shots/tc-doc34-crop.png, URL-verified): top row spans both columns.
 
 ---
 
@@ -1209,6 +1299,8 @@ No API error. Playwright: Narrow:Wide still 1:2 after the round-1 fix.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — No API error. Screenshot (shardA/2026-11-08-tc-doc35.png): "Narrow" column ~144px, "Wide" ~288px, 1:2 as specified.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — No API error. Browser (shots/tc-doc35-crop.png, URL-verified): "Narrow" column about half the width of "Wide" (144:288).
+
 ---
 
 ### TC-DOC36: `rowspan` produces vertically merged cells ⚠️ destructive
@@ -1241,6 +1333,8 @@ Run 2 (ash).
 `kai-oauth`: 2×2: [0,0]="Tall", [0,1]="R0C1", [1,0]="" (phantom), [1,1]="R1C1". Screenshot shows "Tall" spanning both rows (2026-10-19-tc-doc36.png).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — 2×2: [0,0]="Tall", [0,1]="R0C1", [1,0]="" (phantom), [1,1]="R1C1". Screenshot (shardA/2026-11-08-tc-doc36.png) shows "Tall" spanning both rows.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — 2×2: [0,0]="Tall", [0,1]="R0C1", [1,0]="" phantom, [1,1]="R1C1". Browser (shots/tc-doc36-crop.png, URL-verified): "Tall" spans both rows.
 
 ---
 
@@ -1277,6 +1371,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — 2×3: [0,0]="Big", [0,2]="R0C2", [1,2]="R1C2"; phantoms [0,1], [1,0], [1,1] empty. Screenshot (shardA/2026-11-08-tc-doc37.png) shows "Big" filling the 2×2 block.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — 2 rows × 3 cols: [0,0]="Big", [0,2]="R0C2", [1,2]="R1C2"; [0,1], [1,0], [1,1] all "". Browser (shots/tc-doc37-crop.png, URL-verified): "Big" fills the top-left 2×2 block.
+
 ---
 
 ### TC-DOC38: `rowspan` with header row — phantom not filled, real cells in correct columns ⚠️ destructive
@@ -1310,6 +1406,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — 3×3: Name/Type/Notes; Alpha/A/first; ""/B/second (B not shifted left). Screenshot (shardA/2026-11-08-tc-doc38.png) shows the header bold and Alpha spanning rows 1–2.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Markdown export: `| **Name** | **Type** | **Notes** |`, `| Alpha | A | first |`, `|  | B | second |` (phantom empty, B not shifted). Browser (shots/tc-doc38-crop.png, URL-verified): header bold, "Alpha" spans rows 1–2, B/second in cols 1–2.
+
 ---
 
 ## Markdown support — `create_doc` / `write_doc_content` / `create_doc_from_file`
@@ -1342,6 +1440,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — HEADING_1 "Heading 1", HEADING_2 "Heading 2", HEADING_3 "Heading 3" in order.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — HEADING_1 "Heading 1", HEADING_2 "Heading 2", HEADING_3 "Heading 3" in order.
+
 ---
 
 ### TC-DOC40: Markdown bold and italic via `write_doc_content` ⚠️ destructive
@@ -1367,6 +1467,8 @@ Run 2 (ash).
 `kai-oauth`: "bold" run bold:true; "italic" run italic:true.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — "bold" run bold:true; "italic" run italic:true; the rest null.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — "bold" run bold:true, "italic" run italic:true, rest null.
 
 ---
 
@@ -1394,6 +1496,8 @@ Run 2 (ash).
 `kai-oauth`: Bullets "☑ Done item", "☐ Pending item", "Plain item" (no glyph), all on one listId.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — Bullets "☑ Done item", "☐ Pending item", "Plain item" (no glyph), all on one listId, nestingLevel 0.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — "☑ Done item", "☐ Pending item", "Plain item" (no glyph), all bullets on one listId. (Runs report bold:null here, so the case's note that Docs bolds list runs is stale.)
 
 ---
 
@@ -1426,6 +1530,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — One paragraph "def hello(): return 'world'". Screenshot (shardA/2026-11-08-tc-doc42.png) shows monospace text with the toolbar font "Courie…" at the cursor.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — get_doc_as_markdown reads it back as a fenced block "def hello(): return 'world'" (the reader recognizes Courier New). Browser (shots/tc-doc42-crop.png, URL-verified): the line renders monospace.
+
 ---
 
 ### TC-DOC43: Markdown table via `write_doc_content` ⚠️ destructive
@@ -1451,6 +1557,8 @@ Run 2 (ash).
 `kai-oauth`: Markdown pipe table: 3 rows × 2 cols, Name/Value, Alpha/1, Beta/2.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — Pipe table: 3 rows × 2 cols, Name/Value, Alpha/1, Beta/2.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — 3 rows × 2 cols: Name/Value, Alpha/1, Beta/2.
 
 ---
 
@@ -1485,6 +1593,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — create_doc_from_file(tc-d195-create-doc.md, run folder): docId + web_link, no error. Structure: HEADING_1 "QA Test Document"; "bold" bold:true and "italic" italic:true runs; "☑ Task complete"/"☐ Task pending"/"Plain item" bullets on one list; 2×2 table Col A/Col B, one/two. Screenshot (shardA/2026-11-08-tc-doc44.png) shows all of it rendered correctly. Trashed.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — create_doc_from_file(tc-d195-create-doc.md, run folder): docId + web_link, no error. Markdown read-back: H1 "QA Test Document", **bold**/*italic*, task items [x]/[ ] + Plain item, Col A/Col B | one/two table. Browser (shots/tc-doc44-crop.png, URL-verified): heading, bold/italic, ☑/☐ glyphs on bullets, table all render.
+
 ---
 
 ### TC-DOC45: `create_doc_from_file` with a local .html file ⚠️ requires-oauth ⚠️ destructive
@@ -1516,6 +1626,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — create_doc_from_file(tc-d196-create-doc.html): docId + web_link; HEADING_2 "From HTML file" and NORMAL_TEXT "Content paragraph." Trashed.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — docId + web_link; HEADING_2 "From HTML file", NORMAL_TEXT "Content paragraph.".
+
 ---
 
 ### TC-DOC46: `create_doc_from_file` file not found
@@ -1541,6 +1653,8 @@ Run 2 (ash).
 `kai-oauth`: create_doc_from_file('~/does-not-exist.md') returned {"error":"File not found: ~/does-not-exist.md"}; no exception.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — create_doc_from_file('~/does-not-exist.md') returned {"error":"File not found: ~/does-not-exist.md"}; no exception, no doc created.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — {"error": "File not found: ~/does-not-exist.md"}; no exception.
 
 ---
 
@@ -1574,6 +1688,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — Screenshot (shardA/2026-11-08-tc-doc47.png, device scale) shows only "print()" in monospace inside the Arial sentence "Use the print() function".
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Markdown read-back "Use the `print()` function". Browser (shots/tc-doc47-crop.png, URL-verified): only "print()" is monospace; the rest of the sentence is Arial.
+
 ---
 
 ### TC-DOC78: `data-style="title"` produces TITLE named style ⚠️ destructive
@@ -1603,6 +1719,8 @@ Run 2 (ash).
 `kai-oauth`: TITLE "My Document Title", then NORMAL_TEXT "Body paragraph."
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — No error; TITLE "My Document Title", then NORMAL_TEXT "Body paragraph."
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — TITLE "My Document Title", NORMAL_TEXT "Body paragraph.".
 
 ---
 
@@ -1634,6 +1752,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — TITLE "Title", SUBTITLE "Subtitle text here", NORMAL_TEXT "Body."
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — TITLE "Title", SUBTITLE "Subtitle text here", NORMAL_TEXT "Body.".
+
 ---
 
 ### TC-DOC76: Table immediately after heading renders at Normal Text size ⚠️ requires-oauth ⚠️ destructive
@@ -1663,6 +1783,8 @@ Run 2 (ash).
 `kai-oauth`: create_doc_from_file(tc-d226-heading-table.md): table with 6 cells Finding/Severity/Ticket/Some finding/HIGH/KINDLY-123. Screenshot shows the HIGH heading (16pt) visibly larger than the cell text (2026-10-19-tc-doc76-77.png). Trashed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — create_doc_from_file(tc-d226-heading-table.md, run folder): docId + web_link; 2×3 table with Finding/Severity/Ticket/Some finding/HIGH/KINDLY-123. Screenshot (shardA/2026-11-08-tc-doc76-77.png) shows the HIGH heading (16pt in toolbar) visibly larger than the cell text. Trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — create_doc_from_file(tc-d226-heading-table.md): no error; table 2×3 with Finding/Severity/Ticket/Some finding/HIGH/KINDLY-123. Browser (shots/tc-doc76-77-crop.png, URL-verified): H2 "HIGH" visibly larger than the cell text.
 
 ---
 
@@ -1699,6 +1821,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — Same doc as TC-DOC76: no HttpError 400; blank paragraph 6–7 between HEADING_2 and the table. Raw paragraphStyle read with a scratch script (Aziz's worktree, its own token): lineSpacing 1, spaceAbove {unit PT} and spaceBelow {unit PT} with no magnitude (= 0), run fontSize 1pt. Screenshot shows no visible gap between the heading and the table.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Same doc as DOC76: no HttpError; HEADING_2 "HIGH" 1–6, blank paragraph 6–7 with font_size 1 on its run, table 7–70. get_doc_structure doesn't surface lineSpacing/spaceAbove/spaceBelow (case wording asks for them; stale). Browser (shots/tc-doc76-77-crop.png): no visible gap between heading and table.
+
 ---
 
 ### TC-DOC81: create_doc_from_file renders \$ escape as literal $ (issue #213) ⚠️ requires-oauth ⚠️ destructive
@@ -1729,6 +1853,8 @@ Run 2 (ash).
 `kai-oauth`: create_doc_from_file(tc-d213-dollar-escape.md): get_doc_content shows $6,000, $25, $1,200 as literal amounts, with no `\$` anywhere. Trashed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — create_doc_from_file(tc-d213-dollar-escape.md): get_doc_content shows "$6,000", "$25" and "… escaped price: $1,200 due at signing." as literal amounts; no `\$` anywhere. Trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — get_doc_content: "…Deductible / $6,000 / Copay / $25 / Plain text with an escaped price: $1,200 due at signing." No `\$` anywhere.
 
 ---
 
@@ -1768,6 +1894,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — some-page run link_url https://example.com/some-page with the trailing "." in an unlinked run; parens run link_url …/parens with "(" and ")" unlinked; "click" keeps link_url …/existing; backtick URL run has link_url null. Screenshot (shardA/2026-11-08-tc-doc82.png) shows two blue bare-URL links, the click link, and the code URL in plain monospace. Trashed.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — "https://example.com/some-page" linked with the "." in the next unlinked run; "https://example.com/parens" linked, parens unlinked; "click" → https://example.com/existing; backtick URL link_url null. Browser (shots/tc-doc82-crop.png, zoom tc-doc82-zoom.png, URL-verified): bare URLs blue/underlined, punctuation plain, code URL monospace and unlinked.
+
 ---
 
 ### TC-DOC83: autolink_urls=False leaves bare URLs as plain text (issue #248) ⚠️ requires-oauth ⚠️ destructive
@@ -1798,6 +1926,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — The whole line "See https://example.com/inert here" is one run with link_url null, no underline. Screenshot (shardA/2026-11-08-tc-doc83.png) shows plain black text. Trashed.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — The whole line "See https://example.com/inert here" is one unstyled run, link_url null. Browser (shots/tc-doc83-crop.png, URL-verified): plain black text, no link styling.
+
 ---
 ## Nested table support — `write_doc_content`
 
@@ -1827,6 +1957,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — No error; outer table 1×1, cell [0,0] span 4–17, text "". Nested content isn't exposed by get_doc_structure (documented). Screenshot (shardA/2026-11-08-tc-doc48.png) shows the inner table with "Inner" inside the outer cell.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — No error; outer 1×1 table, cell span 4–17 (holds the nested table; get_doc_structure doesn't list nested cells). Browser (shots/tc-doc48-crop.png, URL-verified): nested table with "Inner" inside the outer cell.
+
 ---
 
 ### TC-DOC49: Nested table alongside regular cells ⚠️ destructive
@@ -1854,6 +1986,8 @@ Run 2 (ash).
 `kai-oauth`: Outer 1×2; [0,0]="Label"; [0,1] span 11–31. Screenshot shows a 1×2 inner table "Val A"/"Val B" in column 1 (2026-10-19-tc-doc49.png).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — Outer 1×2; [0,0]="Label"; [0,1] span 11–31, text "". Screenshot (shardA/2026-11-08-tc-doc49.png) shows a 1×2 inner table "Val A"/"Val B" in column 1.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Outer 1×2: [0,0]="Label", [0,1]="" span 11–31. Browser (shots/tc-doc49-crop.png, URL-verified): Label in col 0, 1×2 inner table Val A | Val B in col 1.
 
 ---
 
@@ -1883,6 +2017,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — Outer 1×1, cell span 4–35. Screenshot (shardA/2026-11-08-tc-doc50.png) shows a 2×2 nested grid R0C0/R0C1/R1C0/R1C1.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Outer 1×1, cell span 4–35. Browser (shots/tc-doc50-crop.png, URL-verified): 2×2 nested grid R0C0/R0C1/R1C0/R1C1 inside the outer cell.
+
 ---
 
 ### TC-DOC51: Nested tables not supported in markdown (documented limitation)
@@ -1897,6 +2033,8 @@ Documentation-only entry (nested tables in markdown are a documented limitation)
 `kai-oauth`: Documentation-only entry (nested tables in Markdown are a documented limitation); nothing to run.
 
 **Result (2026-11-08) ⏭️ SKIP — ornithomimus release pass, shard A on `kai-oauth`** — Documentation-only entry with no test to run.
+
+**Result (2026-12-05) ⏭️ SKIP — ankylosaurus release pass, shard A on `kai-oauth`** — Documentation-only entry; nothing to run.
 
 
 ---
@@ -1926,6 +2064,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — Outer 1×1, cell [0,0] text "Some label" (not dropped). Screenshot (shardA/2026-11-08-tc-doc84.png) shows "Some label" above a nested table whose cell reads exactly "Inner".
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Outer 1×1, cell [0,0] text "Some label". Browser (shots/tc-doc84-crop.png + zoom, URL-verified): "Some label" above the nested table, whose cell reads "Inner" alone.
+
 ---
 
 ### TC-DOC85: Text after a nested table in the same cell, correctly positioned (issue #275) ⚠️ destructive
@@ -1952,6 +2092,8 @@ Run 2 (ash).
 `oauth`: write_doc_content of a nested table followed by "After". Outer cell [0,0] text was "After", and the Playwright screenshot (2026-10-19-tc-doc85.png) shows "After" below the nested "Inner" table.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — Outer cell [0,0] text "After". Screenshot (shardA/2026-11-08-tc-doc85.png) shows "After" below the nested "Inner" table.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Outer cell text "After". Browser (shots/tc-doc85-crop.png, URL-verified): "After" below the nested "Inner" table.
 
 ---
 
@@ -1980,6 +2122,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — Outer cell text "Before \n After", as the check expects. Screenshot (shardA/2026-11-08-tc-doc86.png) shows Before, the Inner table, then After, in order. Side observation, filed as #1418: the source space after `</table>` is kept, so "After" renders visibly indented by one space; a browser drops leading whitespace at the start of a line. #1229 (block-edge line breaks) and #1221 (cell newlines) are open but neither covers a leading space after a nested table. The case's own expected text (" After") bakes the space in.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Outer cell text "Before \nAfter" (two paragraphs). Stale wording: the case expects "Before \n After"; the space before "After" is now dropped as the start of the line after the nested table (#1418's intended behavior). Browser (shots/tc-doc86-crop.png, URL-verified): Before, Inner table, After in order.
+
 ---
 
 ### TC-DOC87: Multiple nested tables in one cell with text between them (issue #275) ⚠️ destructive
@@ -2006,6 +2150,8 @@ Run 2 (ash).
 `oauth`: Outer cell text was "A\nB\nC". The screenshot (tc-doc87) shows A, table "1", B, table "2", C.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — Outer cell text "A\nB\nC". Screenshot (shardA/2026-11-08-tc-doc87.png) shows A, table "1", B, table "2", C in order.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Outer cell text "A\nB\nC". Browser (shots/tc-doc87-crop.png, URL-verified): A, table "1", B, table "2", C.
 
 ---
 
@@ -2035,6 +2181,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — No error; columns:2, [0,0]="Wide", [0,1]="Next".
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — columns:2, [0,0]="Wide", [0,1]="Next".
+
 ---
 
 ### TC-DOC89: Degenerate table (row with no cells) followed by a real table doesn't desync content (issue #277)
@@ -2063,6 +2211,8 @@ Run 2 (ash).
 `oauth`: The empty-row table produced no element. Exactly one table remained: columns:2, [0,0]="A", [0,1]="B".
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — No error; the empty-row table produced no element. Exactly one table: columns:2, [0,0]="A", [0,1]="B".
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Exactly one table: columns 2, [0,0]="A", [0,1]="B".
 
 ---
 
@@ -2094,6 +2244,8 @@ Run 2 (ash).
 `oauth`: Outer 1×1 table with an empty cell [0,0]. The screenshot (tc-doc90) shows "Header" spanning both nested columns, with A and B in separate cells below.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard A on `kai-oauth`** — Outer 1×1 table, cell [0,0] text "" (span 4–27). Screenshot (shardA/2026-11-08-tc-doc90.png) shows "Header" spanning both nested columns, with A and B in separate cells below.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Outer 1×1, cell [0,0] text empty. Browser (shots/tc-doc90-crop.png, URL-verified): nested "Header" spans both columns, A and B separate below.
 
 ---
 
@@ -2136,10 +2288,12 @@ Inserted from a public gstatic PNG URI (sharing to anyone was out of scope at th
 ---
 Cleanup: run folder QA-orn-A-2026-11-08 trashed (not permanent) with everything in it (fixture copy, 13 created docs, pixel PNG). No write_doc_content backup copies were left behind. Nothing kept: no FAIL. Screenshots: <job tmp dir>/A/shots/ (also in Aziz's worktree under the gitignored .playwright-mcp/shardA/, because the Playwright server only writes inside that worktree).
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Uploaded qa-fixture-pixel.png to the run folder, shared anyone/reader (approved; succeeded), insert_inline_image(edit copy, index 88, uri=its web_content_link) → {docId, index: 88}, no error. Browser (shots/tc-doc57-58-crop.png, URL-verified): the 1×1 pixel shows at the start of the final paragraph. Anyone permission removed afterward.
+
 ---
 
 ### TC-DOC58: Insert an image with explicit size, from a Drive file ⚠️ requires-oauth ⚠️ destructive
-**Setup:** same as TC-DOC57 (independent fresh upload+share, its own `{FIXTURE_FILE_ID}` — do not reuse TC-DOC57's, which its own cleanup already trashes and de-shares) — this case exercises `drive_file_id` instead of `uri`, closing a gap where no existing test covered the plain (non-`auto_downscale`) `drive_file_id` happy path: TC-DOC161/162 (#400) only cover the oversized-error and auto-downscale cases, and the auto-downscale path shares its own resized copy internally rather than requiring the caller to share anything first
+**Setup:** TC-DOC57's steps 1 and 3 only, with its own fresh upload and its own `{FIXTURE_FILE_ID}` (do not reuse TC-DOC57's, which its own cleanup already trashes and de-shares). Skip the `share_file` step: since #1183 the tool shares a `drive_file_id` itself for the insert and revokes it after (TC-DOC290). This case exercises `drive_file_id` instead of `uri`, closing a gap where no existing test covered the plain (non-`auto_downscale`) `drive_file_id` happy path: TC-DOC161/162 (#400) only cover the oversized-error and auto-downscale cases, and the auto-downscale path shares its own resized copy internally rather than requiring the caller to share anything first
 
 **Prompt**
 **Playwright: required**
@@ -2151,7 +2305,7 @@ Tool call: `insert_inline_image(doc_id={DOC_ID}, index={N}, drive_file_id={FIXTU
 - Call succeeds with no API error
 - 🔍 Visual check: select the inserted image, open Format → Image options → Size & rotation, and confirm width and height both read ≈0.69in (50pt) — **not** 1.39in×0.69in (100pt×50pt). Confirmed live (2026-08-21) that the Docs API treats `width`/`height` as a bounding box fitted preserving the source's own native aspect ratio, not a non-uniform stretch: since `qa-fixture-pixel.png` is natively 1×1 (square), the requested 100×50 box is fit to its shorter side, landing both axes at 50pt. This is expected Docs API behavior, not a tool defect — a non-square source (verified separately with a throwaway 40×20 PNG) does land at the exact requested 100×50. The point of this check is confirming the explicit size was honored at all: 50pt is unambiguously larger than the fixture's own unsized default of 0.75pt×0.75pt (verified live), which the old "smaller than default" wording got backwards for this fixture — the explicit size here is *larger* than default, not smaller.
 
-**Cleanup:** delete inserted image range; remove the `anyone` permission from `{FIXTURE_FILE_ID}` and trash it
+**Cleanup:** delete inserted image range; trash `{FIXTURE_FILE_ID}`
 
 **Result (2026-08-21) ✅ PASS** Uploaded+shared a fresh, independent copy of `qa-fixture-pixel.png` (own `{FIXTURE_FILE_ID}`, not TC-DOC57's). Called `insert_inline_image(drive_file_id={FIXTURE_FILE_ID}, width=100, height=50)` at `N=88`. Response: `{docId, index: 88}` — no API error. Verified applied size via Format → Image options → Size & rotation: width and height both read 0.69in (50pt), confirming Google's Docs API fit the requested 100×50 bounding box to the fixture's native 1:1 aspect ratio rather than stretching non-uniformly (cross-checked against the raw `documents().get()` response directly: `inlineObjects[...].inlineObjectProperties.embeddedObject.size` = `{width: 50pt, height: 50pt}`). Separately confirmed via a throwaway 40×20 non-square PNG that a non-square source *does* land at the exact requested 100×50 — this collapse is specific to a square-native source, not a general tool defect. Also confirmed the fixture's own true default (no explicit size) is 0.75pt×0.75pt, so the 50pt explicit size is clearly *larger* than default, not smaller as the original check wording (fixed this pass) claimed. Cleanup completed: image range deleted, permission removed, file trashed.
 
@@ -2165,6 +2319,10 @@ Needs an anyone share; ran before the user's explicit sharing approval.
 `kit`: Same doc: `insert_inline_image(drive_file_id, width=100, height=50)` returned docId and index, no error. Playwright (`2026-10-19-tc-doc57-58.png`) shows a ~67px (50pt) square, the expected bounding-box fit for a square source. Share removed; files trashed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, Aziz on `kai-oauth`** — Fresh upload of qa-fixture-pixel.png, shared anyone/reader, `insert_inline_image(drive_file_id=…, index=13, width=100, height=50)` → `{docId, index: 13}`, no error. Raw `documents().get()`: embeddedObject size 50pt × 50pt (fit to the 1:1 source, as the case expects). On screen (playwright-1) the image measures ~0.70in square against the ruler, not 1.39×0.69in; measured on the ruler rather than through the Image options dialog. Share removed, folder trashed. (Shard B's anyone share had been refused by its session's safety check.)
+
+**Result (2026-11-29) ✅ PASS — Sky, PR #1679 round 2 (`9a4e69f`).** Fresh upload of qa-fixture-pixel.png, not shared first (#1183's new setup). `insert_inline_image(drive_file_id=…, index=1, width=100, height=50)` → `{docId, index: 1, shared: false}`, no error. Raw `documents().get()`: embeddedObject size 50pt × 50pt. On screen (URL-verified) a ~0.69in black square before `Start`, against the ruler, not 1.39×0.69in. Folder trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Fresh upload (no manual share), insert_inline_image(index 69, drive_file_id, width 100, height 50) → {docId, index: 69, shared: false}; list_permissions afterward shows no anyone grant (temporary share revoked). Browser (same capture): a ~67px (50pt) black square, the expected bounding-box fit for a square source, far larger than DOC57's unsized pixel. Size read from the render, not via Format → Image options.
 
 ---
 
@@ -2188,6 +2346,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — `insert_inline_image(doc_id=<copy>, index=1)` returned exactly `{"error":"Provide either uri or drive_file_id"}`.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — {"error":"Provide either uri or drive_file_id"}.
+
 ---
 
 ### TC-DOC60: Both URI and drive_file_id provided returns error
@@ -2209,6 +2369,8 @@ Run 2 (ash).
 `oauth`: With both sources it returned {"error":"Provide only one of uri or drive_file_id, not both"}.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — returned exactly `{"error":"Provide only one of uri or drive_file_id, not both"}`.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — {"error":"Provide only one of uri or drive_file_id, not both"}.
 
 ---
 
@@ -2243,6 +2405,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Scratch doc with two paragraphs (first ends at 18); `insert_page_break(index=18)` returned `{docId, index:18}`. Structure shows no page-break element (a 2-unit paragraph 18–20 holding it inline). Playwright: page 1 shows only "First paragraph."; the second paragraph is on the next page (screenshot .playwright-mcp/B/2026-11-08-tc-doc94.png, copied to shots/).
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — Created QA-PageBreak with two paragraphs; insert_page_break(index 18) → {docId, index: 18}. Structure: no page-break element type (a 18–20 paragraph holding the inline break), "Second paragraph." moved 18 → 20. Browser (shots/tc-doc94-b.png after scrolling, URL-verified): "Second paragraph." at the top of page 2.
+
 ---
 
 ### TC-DOC95: API error returned gracefully (index beyond document end)
@@ -2269,169 +2433,9 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — `insert_page_break(index=99999)` on the fixture copy returned `{"error": "<HttpError 400 ... Index 99999 must be less than the end index of the referenced segment, 89.>"}`, no exception.
 
----
-
-## `list_doc_comments` / `add_doc_comment` / `resolve_doc_comment` (#151)
-
-These operate on the Drive `comments`/`replies` resource, not the Docs API — they work against any file type Drive supports comments on (Docs, Sheets, Slides), but are scoped here to the doc fixture. There is no `delete_doc_comment` tool (out of scope for #151), so comments added during QA are not cleanable via a tool call — they persist as real threads on the fixture doc until removed manually in the Docs UI. Keep test comment text prefixed `QA TC-DOC…` so they're identifiable for manual cleanup.
-
-### TC-DOC96: Add a comment with no quoted-text anchor ⚠️ destructive
-**Prompt**
-> "Add a comment 'QA TC-DOC96: general note.' to doc {DOC_ID}"
-
-**Checks**
-- Returns `id`, `content` matching the input text, `author` (`display_name`/`email_address` populated from the caller's identity), `created_time`
-- `quoted_text` is `null` — no anchor was requested
-- No error
-
-**Cleanup:** none available — no `delete_doc_comment` tool exists; the comment persists on the fixture doc (see section note above)
-
-**Result (2026-07-16) ✅ PASS**
-`add_doc_comment(doc_id=<TEST_DOC_ID>, content="QA TC-DOC96: general note.")` returned `id: "AAAB-5FtNYE"`, `content` matching the input, `author.display_name: "<QA user>"`, `created_time`, `quoted_text: null`. No error. Note: `author.email_address` was `null` rather than populated — this is Drive API behavior for the authenticated OAuth user's own comments (email visibility is a privacy-scoped field), not a tool defect; the tool correctly passes through whatever the API returns.
-
-**Result (2026-09-04) ✅ PASS**
-add_doc_comment (no anchor) returned id, content match, author.display_name="<QA user>" (email_address null - Drive API privacy behavior, not a defect), created_time, quoted_text:null.
-
-**Result (2026-10-17) ✅ PASS — v0.9.2 release pass**
-Run 2 (ash).
-
-**Result (2026-10-19) ✅ PASS — v0.9.3 release pass**
-`oauth`: add_doc_comment returned id, matching content, author.display_name, created_time and quoted_text:null. email_address was null, which is the known Drive privacy behavior.
-
-**Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Run on the fixture copy. Returned id `doco.PHdj…`, matching content, author.display_name, created_time, `quoted_text: null`. `author.email_address` is null (Drive privacy behavior for the caller's own comments, as in prior passes; see stale wording note).
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — On the edit copy (not the fixture): {"error": "HttpError 400 … Index 99999 must be less than the end index of the referenced segment, 91."}; no exception.
 
 ---
-
-### TC-DOC97: Add a comment anchored to quoted text ⚠️ destructive
-**Setup:** `{DOC_ID}` must contain the literal text "QA anchor target" somewhere (use `write_doc_content` to add it first if absent)
-
-**Prompt**
-> "Add a comment 'QA TC-DOC97: anchored note.' to doc {DOC_ID}, quoting the text 'QA anchor target'"
-
-**Checks**
-- Returns `quoted_text: "QA anchor target"` — the anchor round-trips through the API response
-- `list_doc_comments` on the same doc shows this comment with the same `quoted_text`
-
-**Cleanup:** none available (see section note above)
-
-**Result (2026-07-16) ✅ PASS**
-Doc lacked the literal text "QA anchor target", so it was inserted via `insert_doc_text` (not `write_doc_content`, which replaces the whole doc body — using it as the setup note suggests would have wiped the fixture's existing content). `add_doc_comment(doc_id=<TEST_DOC_ID>, content="QA TC-DOC97: anchored note.", quoted_text="QA anchor target")` returned `quoted_text: "QA anchor target"`, round-tripping correctly. Confirmed via `list_doc_comments` in TC-DOC98 below.
-
-**Result (2026-09-04) ✅ PASS**
-Inserted "QA anchor target" text via insert_doc_text, then add_doc_comment with quoted_text="QA anchor target" returned quoted_text round-tripped correctly.
-
-**Result (2026-10-17) ✅ PASS — v0.9.2 release pass**
-Run 2 (ash).
-
-**Result (2026-10-19) ✅ PASS — v0.9.3 release pass**
-`oauth`: I inserted "QA anchor target" with insert_doc_text, then add_doc_comment returned quoted_text "QA anchor target".
-
-**Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Added "QA anchor target" to the copy with insert_doc_text, then add_doc_comment returned `quoted_text: "QA anchor target"`; list_doc_comments shows the same quoted_text.
-
----
-
-### TC-DOC98: List comments reflects previously added comments
-**Setup:** run TC-DOC96 and TC-DOC97 first
-
-**Prompt**
-> "List the comments on doc {DOC_ID}"
-
-**Checks**
-- Both the TC-DOC96 and TC-DOC97 comments appear in `comments`
-- Each has `resolved: false` and `replies: []`
-- The TC-DOC97 entry has `quoted_text: "QA anchor target"`; the TC-DOC96 entry has `quoted_text: null`
-- `doc_id` in the response matches `{DOC_ID}`
-
-**Cleanup:** none (read-only)
-
-**Result (2026-07-16) ✅ PASS**
-`list_doc_comments(doc_id=<TEST_DOC_ID>)` returned both comments: TC-DOC97 (`quoted_text: "QA anchor target"`) and TC-DOC96 (`quoted_text: null`), both `resolved: false` and `replies: []`, `doc_id` echoed correctly.
-
-**Result (2026-09-04) ✅ PASS**
-list_doc_comments showed both TC-DOC96/97 comments, both resolved:false and replies:[], correct quoted_text values, doc_id matches.
-
-**Result (2026-10-17) ✅ PASS — v0.9.2 release pass**
-Run 2 (ash).
-
-**Result (2026-10-19) ✅ PASS — v0.9.3 release pass**
-`oauth`: list_doc_comments listed both comments with resolved:false and replies:[], the correct quoted_text values, and a matching doc_id.
-
-**Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Both comments listed, each `resolved:false`, `replies:[]`; DOC97 entry has the quoted_text, DOC96 entry null; `doc_id` matches the copy.
-
----
-
-### TC-DOC99: Resolve a comment ⚠️ destructive
-**Setup:** use the `id` returned by TC-DOC96 as `{COMMENT_ID}`
-
-**Prompt**
-> "Resolve comment {COMMENT_ID} on doc {DOC_ID} with the reply 'Handled.'"
-
-**Checks**
-- Returns `doc_id`, `comment_id`, `reply_id`, and `action: "resolve"`
-- Re-running `list_doc_comments` shows that comment with `resolved: true` and a reply with `content: "Handled."` and `action: "resolve"`
-
-**Cleanup:** none available — resolving doesn't remove the comment thread, just marks it resolved (see section note above)
-
-**Result (2026-07-16) ✅ PASS**
-`resolve_doc_comment(doc_id=<TEST_DOC_ID>, comment_id="AAAB-5FtNYE", reply_content="Handled.")` returned `doc_id`, `comment_id`, `reply_id: "AAAB-5FtNYQ"`, `action: "resolve"`. Re-ran `list_doc_comments`: the TC-DOC96 comment now shows `resolved: true` with a reply `content: "Handled.", action: "resolve"`. The reply also included `modified_time` — confirms the fix from PR review comment (missing `modified_time` on replies) is live.
-
-**Result (2026-09-04) ✅ PASS**
-resolve_doc_comment(TC-DOC96's id) returned doc_id/comment_id/reply_id/action:"resolve". Re-list confirmed resolved:true with reply content "Handled.", action:"resolve", modified_time present.
-
-**Result (2026-10-17) ✅ PASS — v0.9.2 release pass**
-Run 2 (ash).
-
-**Result (2026-10-19) ✅ PASS — v0.9.3 release pass**
-`oauth`: resolve_doc_comment returned doc_id, comment_id, reply_id and action "resolve". A re-list showed resolved:true with a reply "Handled." (action resolve, modified_time present).
-
-**Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — resolve_doc_comment returned doc_id, comment_id, reply_id, `action:"resolve"`; relisting shows the DOC96 comment `resolved:true` with a reply content "Handled.", action "resolve".
-
----
-
-### TC-DOC100: Resolve a non-existent comment ID
-**Prompt**
-> "Resolve comment 'not-a-real-comment-id' on doc {DOC_ID}"
-
-**Checks**
-- API error propagates — not a silent success or server crash
-
-**Cleanup:** none (no mutation applied)
-
-**Result (2026-07-16) ✅ PASS**
-`resolve_doc_comment(doc_id=<TEST_DOC_ID>, comment_id="not-a-real-comment-id")` raised `HttpError 404 ... "Comment not found: not-a-real-comment-id."` — propagated cleanly, no silent success, no server crash.
-
-**Result (2026-09-04) ✅ PASS**
-resolve_doc_comment('not-a-real-comment-id') raised HttpError 404 "Comment not found" — propagated cleanly, no silent success.
-
-**Result (2026-10-17) ✅ PASS — v0.9.2 release pass**
-Run 2 (ash).
-
-**Result (2026-10-19) ✅ PASS — v0.9.3 release pass**
-`oauth`: A fake comment ID raised HttpError 404 "Comment not found".
-
-**Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Tool error carrying the HttpError 404 "Comment not found: not-a-real-comment-id." Not a silent success or crash.
-
----
-
-### TC-DOC101: List comments on a non-existent doc
-**Prompt**
-> "List the comments on doc 'not-a-real-doc-id'"
-
-**Checks**
-- API error propagates — not a silent empty list or server crash
-
-**Cleanup:** none (no mutation applied)
-
-**Result (2026-07-16) ✅ PASS**
-`list_doc_comments(doc_id="not-a-real-doc-id")` raised `HttpError 404 ... "File not found: not-a-real-doc-id."` — propagated cleanly, no silent empty list, no server crash.
-
-**Result (2026-10-17) ✅ PASS — v0.9.2 release pass**
-Run 2 (ash).
-
-**Result (2026-10-19) ✅ PASS — v0.9.3 release pass**
-`oauth`: A fake doc ID raised HttpError 404 "File not found".
-
-**Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Tool error carrying HttpError 404 "File not found: not-a-real-doc-id." Not an empty list.
 
 ## HTML/Markdown → Doc image conversion (#332, #333)
 
@@ -2443,9 +2447,6 @@ This is worse than a simple drop in two cases, both verified directly against `h
 
 **Fixtures:** `docs/qa/fixtures/tc-doc102-image-conversion.html` and `docs/qa/fixtures/tc-doc103-image-conversion.md` — each covers 8 placement cases: standalone image paragraph, inline mid-paragraph, two consecutive images with no separating text, image wrapped in a link, image inside a list item, image inside a table cell, image inside a nested table cell (HTML only — markdown tables can't nest, matching the documented limitation in TC-DOC51; the markdown fixture substitutes reference-style `![alt][ref]` syntax for its Case 7 instead), and an image with an unreachable URL (included specifically to show the drop happens at parse time, before any HTTP fetch is attempted — a dead image URL fails identically to a live one).
 
-
-**Result (2026-09-04) ✅ PASS**
-list_doc_comments('not-a-real-doc-id') raised HttpError 404 "File not found" — propagated cleanly, no silent empty list.
 
 ### TC-DOC102: HTML image conversion — every placement should produce a visible image ⚠️ requires-oauth ⚠️ destructive
 
@@ -2499,6 +2500,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — create_doc_from_file: docId/web_link, no top-level error; `images` has 8 logo successes plus the Case 8 dead URL with an `error` and `fallback_text: "unreachable image"`. Raw read: all 8 headings and surrounding text intact; inlineObjects in Cases 1–5, two adjacent in Case 3, one in the Case 6 cell and one in the Case 7 nested cell; Case 8 written as its alt text; final paragraph present. Playwright: logo renders in Cases 1–7 including both table cells (shots tc-doc102*.png).
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — create_doc_from_file(.html) into the run folder: docId/web_link, no top-level error; `images` has 8 logo successes plus the Case 8 dead URL with `error` and `fallback_text: "unreachable image"`. get_doc_structure: all 8 headings and surrounding text intact; inlineObject runs in Cases 1, 2, 3 (two), 4, 5; Case 8 written as alt text; final paragraph present. Browser (shots/tc-doc102-crop.png, tc-doc102-b-crop.png, URL-verified): logos in Cases 1–5, in the Case 6 cell and in the Case 7 nested cell (the Case 7 table starts on page 2, page-end placement only).
+
 ---
 
 ### TC-DOC103: Markdown image conversion shares the same drop as the HTML path ⚠️ requires-oauth ⚠️ destructive
@@ -2541,6 +2544,8 @@ Run 2 (ash).
 `kit`: 8 successes plus the Case 8 error. Raw read: Case 6's cell holds one image, and Case 7 reads `Reference-style: [IMG]`. Doc trashed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Same shape as DOC102: 8 logo successes, Case 8 alt-text fallback with error; raw read shows inlineObjects in Cases 1–7 (Case 7 reference-style inline after "Reference-style: ", Case 6 cell 2 units wide). Playwright confirms logos incl. the table cell and reference-style image.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — create_doc_from_file(.md): no error; 8 successes plus the Case 8 error with alt-text fallback. Structure: inlineObjects in Cases 1–5 and Case 7 ("Reference-style: " + image); headings and final paragraph intact. Browser (shots/tc-doc103*.png, URL-verified): logos in Cases 1–5, the Case 6 cell and the Case 7 reference-style image; Case 8 shows "unreachable image".
 
 ---
 
@@ -2607,6 +2612,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Written to the fixture copy. Raw read: "Parent A has text"/"Parent B has text" L0 with children at L1 and "Grandchild A2a" L2; Case 2 empty L0 bullet then C1/C2 at L1; Case 3 "Top ordered 1" L0 decimal with 1.1/1.2 at L1 (alpha), "Top ordered 2" L0 same list; Case 4 empty L0, empty L1, D2a/D2b L2; Case 5 E1/E2 L1 and Case 6 F2a/F2b L2 with no bullet above. Playwright: three indent levels in Case 1, Case 2/3 nesting indented (shot tc-doc104.png).
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard A on `kai-oauth`** — write_doc_content(html) to the fixture copy. Structure: Parent A/B L0 with A1/A2 L1 and Grandchild A2a L2, B1/B2 L1; Case 2 empty L0 bullet then C1/C2 L1 in the same list; Case 3 Top 1 L0, 1.1/1.2 L1, Top 2 L0, one list; Case 4 empty L0, empty L1, D2a/D2b L2; Case 5 E1/E2 L1 and Case 6 F2a/F2b L2 with no bullet above; no whitespace-only paragraphs. Browser (shots/tc-doc104-crop.png, URL-verified): three indent tiers (●/○/■) in Case 1, B1/B2 as a./b., Case 3 numbered 1., a., b., 2.
+
 ---
 
 ### TC-DOC105: Markdown nested lists at GFM-standard (2/3-space) indentation ⚠️ requires-oauth ⚠️ destructive
@@ -2641,6 +2648,8 @@ Known gap: 2/3-space indented ordered children flatten (documented bug-3 behavio
 **Result (2026-10-31, PR #1322 @ cbe18a72) ✅ PASS — #1075's Case 2 check.** `create_doc_from_file` on the fixture into a scratch doc (trashed after), `mcp-gee-sweet-sky`, graded from `get_doc_as_markdown`. Case 2's bare `-` is an empty bullet (`- `) with C1/C2 nested one level under it; no literal `-` text. Case 1 nests A1/A2/A2a and B1/B2 (ordered). Case 3's 1.1/1.2 are nested under "Top ordered 1".
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Same nesting as DOC104 for Cases 1–3 (L0/L1/L2, Case 2 empty L0 bullet with C1/C2 at L1), no literal `-` or `1.` text. Playwright confirms (shot tc-doc105.png).
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — write_doc_content (markdown) on the fixture-doc copy. Case 1 nests A1/A2 (L1), A2a (L2), B1/B2 ordered at L1; Case 2 empty L0 bullet with C1/C2 at L1; Case 3 1.1/1.2 nested under "Top ordered 1". No literal `-`/`1.` text. Playwright (URL-verified) tc-doc105.png matches.
 
 ---
 
@@ -2690,6 +2699,8 @@ Run 2 (ash).
 
 **Tooling gap note (not a fix, just a QA-visibility limitation):** `get_doc_structure` doesn't currently expose paragraph indentation or the Docs API's bullet `nestingLevel` field, so confirming bug 2's live-rendering half (or a future fix for it) requires a Playwright visual check every time rather than a structural assertion. Worth a follow-up ticket if this bug is fixed — the same way `font_family` is already a known `get_doc_structure` gap (TC-DOC42/47).
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Cases 1–3 nest as DOC105. Case 4: "Bullet before"/empty/"Bullet after" one bulleted list; 1., 2. (empty), 3.; "Rule item before", empty bullet with a thin gray rule at the item's text indent, "Rule item after". No literal `-`/`2.`. Playwright (URL-verified) tc-doc106.png / tc-doc106-1.png.
+
 ---
 
 ## `create_named_range` / `create_bookmark` (#152)
@@ -2722,6 +2733,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — On the DOC94 scratch doc ("First paragraph." 1–18): returned docId, namedRangeId `kix.4m7rnpc4xzrk`, name "section-a", startIndex 1, endIndex 17.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Scratch doc QA-B-namedrange (one paragraph 1–61): returned docId, namedRangeId `kix.hp7o4930yji7`, name "section-a", startIndex 1, endIndex 40.
+
 ---
 
 ### TC-DOC108: `create_named_range` — API error returned gracefully (end_index beyond document end)
@@ -2747,6 +2760,8 @@ Run 2 (ash).
 `oauth`: end_index=99999 returned an {"error"} with HttpError 400, index out of bounds.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Returned `{"error": "<HttpError 400 ... createNamedRange: Index 99998 must be less than the end index of the referenced segment, 565.>"}`, no exception.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Returned `{"error": "<HttpError 400 ... createNamedRange: Index 99998 must be less than the end index of the referenced segment, 62.>"}`, no exception.
 
 ---
 
@@ -2780,6 +2795,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Returned docId, namedRangeId `kix.9ryw83175qk0`, name "intro", index 3. Playwright: Insert link dialog → "Headings, bookmarks, and tabs" lists only "Tab 1", no "intro" (shot tc-doc109.png).
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — `create_bookmark` (now a deprecated alias for `create_named_range`, still listed, called as the case names) returned docId, namedRangeId `kix.udl0p1t9m4ov`, name "intro", index 3. Playwright (URL-verified): Cmd+K → "Headings, bookmarks, and tabs" lists only "Tab 1", no "intro" (tc-doc109.png). Docstring now states it isn't a Docs bookmark; #1076 is closed.
+
 ---
 
 ### TC-DOC110: `create_bookmark` — API error returned gracefully (index beyond document end)
@@ -2805,6 +2822,8 @@ Run 2 (ash).
 `oauth`: index=99999 returned an {"error"} with HttpError 400, index out of bounds. Scratch doc trashed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Returned `{"error": "<HttpError 400 ... Index 99999 must be less than the end index ..., 565.>"}`.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Returned `{"error": "<HttpError 400 ... Index 99999 must be less than the end index of the referenced segment, 62.>"}`.
 
 ---
 
@@ -2836,6 +2855,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Scratch doc with `<p>Hello World</p><p>another hello here</p>`: 2 matches, "Hello" 1–6 (context "Hello World") and "hello" 21–26 (context "another hello here"); paragraph 2 starts at 13, so 13+8=21 slices exactly "hello".
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — 2 matches: "Hello" [1,6] context "Hello World", "hello" [21,26] context "another hello here"; paragraphs start at 1 and 13, so both slices are exact.
+
 ---
 
 ### TC-DOC112: `find_in_doc` regex search feeds directly into `style_doc_range` to hyperlink matches ⚠️ destructive
@@ -2865,6 +2886,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Regex returned test@example.com 9–25 and admin@example.com 29–46; style_doc_range with those offsets succeeded; get_doc_structure shows exactly those two runs with link_url `mailto:test@example.com` / `mailto:admin@example.com`, neighbours unlinked.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Regex found test@example.com [9,25] and admin@example.com [29,46]; style_doc_range (2 requests) linked them; structure shows runs split exactly there with link_url mailto:test@example.com / mailto:admin@example.com.
+
 ---
 
 ### TC-DOC113: `find_in_doc` case_sensitive=True excludes different-case matches
@@ -2891,6 +2914,8 @@ Run 2 (ash).
 `oauth`: case_sensitive=True returned 1 match ("hello" [22,27]). "Hello" was excluded.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Exactly 1 match, `matched_text: "hello"` (22–27); "Hello" excluded.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — 1 match, "hello" [22,27]; "Hello" excluded.
 
 ---
 
@@ -2919,6 +2944,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Returned `{"error": "Invalid regex: missing ), unterminated subpattern at position 0"}`, no exception.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Returned `{"error": "Invalid regex: missing ), unterminated subpattern at position 0"}` (wrapped in `result`), no exception.
+
 ---
 
 ### TC-DOC115: `find_in_doc` searches table cell text
@@ -2945,6 +2972,8 @@ Run 2 (ash).
 `oauth`: I inserted a 1×1 table and put "needle" at paragraphStartIndex 5. find_in_doc returned 1 match with start_index 5. Doc trashed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — New doc, 1x1 table at 1 (cell paragraphStartIndex 5), "needle" inserted at 5; find_in_doc returned 1 match, `matched_text: "needle"`, start_index 5.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — 1×1 table at 1, "needle" at cell paragraphStartIndex 5; find_in_doc returned 1 match, start_index 5.
 
 ---
 
@@ -2981,6 +3010,11 @@ One paragraph with \v and correct line_ranges; setup inserts at the placeholder'
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Placeholder written, its text deleted (1–12), insert at 1 returned start 1, end 49, line_ranges 1–24 (23 chars) and 25–49 (24 chars). Structure: one paragraph 1–50, text "Document ID: KH-OPS-001\vCategory: AWS / Database\n", no placeholder left, HEADING_2, first run bold only. Playwright: two tight lines in one heading, only line 1 bold (shot tc-doc116.png).
 
+**Result (2026-11-14) ✅ PASS — after PR #1495 (API; visual check pending — no browser in this session)**
+Run in an isolated service-account sandbox on a Shared Drive, as part of TC-DOC258. Placeholder emptied (41–52), insert at 41 returned line_ranges 41–64 and 65–89. Raw read: one paragraph, `Document ID: KH-OPS-001\vCategory: AWS / Database\n`, `HEADING_2`, only the first line bold.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Placeholder emptied (delete 1–12), insert at 1 returned line_ranges [1,24] and [25,49] (each = line length). Structure: one HEADING_2 paragraph 1–50, text "Document ID: KH-OPS-001\vCategory: AWS / Database\n", only first run bold, no leftover placeholder. Playwright (URL-verified) tc-doc116.png: one tight paragraph, visible break, first line bold only.
+
 ---
 
 ### TC-DOC117: Invalid named_style_type rejected without mutating the doc
@@ -3008,6 +3042,8 @@ Run 2 (ash).
 `oauth`: NOT_A_STYLE returned {"error":"invalid named_style_type 'NOT_A_STYLE'; must be one of: …"}. The structure was unchanged.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Returned `{"error": "invalid named_style_type 'NOT_A_STYLE'; must be one of: ..."}`; structure identical to before the call.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Returned `{"error": "invalid named_style_type 'NOT_A_STYLE'; must be one of: HEADING_1, ... TITLE"}`; structure identical afterwards.
 
 ---
 
@@ -3048,6 +3084,8 @@ Marker replaced; the image is no longer left shared (revoke is the default since
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Scratch doc before/IMGMARKERONE(8–21)/after. One result, no error, fileId `1ESorg…`, `shared:false`, `index:8` = marker paragraph start. After: middle paragraph 8–10 (inlineObject + `\n`), marker gone, before/after intact. list_permissions on the upload: only the two Shared Drive members, no `anyone`. Playwright: the 1×1 pixel dot shows between "before" and "after", marker text gone (shot tc-doc118.png).
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — One result: fileId, shared:false, index 8 (= marker paragraph's startIndex). Structure: "before" 1–8, image paragraph 8–10 (span 2), "after" 10–16; marker gone. list_permissions on the upload: no anyone grant (only the Shared Drive members). Playwright (URL-verified) tc-doc118.png shows the 1px image between before/after, no marker text.
+
 ---
 
 ### TC-DOC119: Two markers are placed in one call, higher index first
@@ -3078,6 +3116,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Two results, no errors, distinct fileIds (`1nAbo1…`, `1mw5GI…`), indexes 1 and 11. Raw read: two paragraphs each holding only an image (1–3, 3–5), markers gone. Playwright: two pixel dots on lines 1 and 2 (shot tc-doc119.png).
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Two results in input order with distinct fileIds (index 1 and 11). Both paragraphs are image-only (1–3, 3–5). Playwright (URL-verified) tc-doc119.png shows two 1px images in order (barely visible at 1×1).
+
 ---
 
 ### TC-DOC120: Marker not found / not unique / local file missing all fail per-image without mutating the doc
@@ -3105,6 +3145,8 @@ Run 2 (ash).
 `oauth`: Three per-image errors: "marker 'NOPE' not found", "occurs 2 times; must be unique" and "No file found at '/nonexistent/missing.png'". No fileIds, the doc is unchanged, and no uploads appeared in the folder.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Three errors, no fileIds: "marker 'NOPE' not found in document", "marker 'DUPMARKER' occurs 2 times; must be unique", "No file found at '/nonexistent/missing.png'". Doc unchanged (two DUPMARKER paragraphs); no new upload in the run folder.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Three errors, no fileIds: "marker 'NOPE' not found in document", "marker 'DUPMARKER' occurs 2 times; must be unique", "No file found at '/nonexistent/missing.png'". Doc unchanged (both DUPMARKER paragraphs intact).
 
 ---
 
@@ -3134,6 +3176,8 @@ Run 2 (ash).
 `oauth`: Marker IMG1 returned "marker 'IMG1' not found in document". The doc is unchanged and nothing was uploaded.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — One result: "marker 'IMG1' not found in document". Doc text unchanged; list_files of the run folder shows no new png.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — "marker 'IMG1' not found in document"; doc unchanged, no fileId (no upload).
 
 ---
 
@@ -3165,6 +3209,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Fixture copy: three bulleted paragraphs in order "Item text" (L0), "sub a", "sub b" (L1), one list.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — (fixture-doc copy) Three bullets in order, one listId: "Item text" L0, "sub a" L1, "sub b" L1.
+
 ---
 
 ### TC-DOC123: Three-level nested list preserves every parent's own text, in document order ⚠️ destructive
@@ -3192,6 +3238,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — "Parent A has text" L0, "Child A1 has text" L1, "Grandchild A2a" L2, in source order.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — "Parent A has text" L0, "Child A1 has text" L1, "Grandchild A2a" L2, source order, one listId.
+
 ---
 
 ### TC-DOC124: Nested list via Markdown also preserves the parent line's text ⚠️ destructive
@@ -3218,6 +3266,8 @@ Run 2 (ash).
 `oauth`: Markdown with 4-space indentation gave "Item text:" (L0), "sub a" (L1), "sub b" (L1).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — "Item text:" L0, "sub a"/"sub b" L1, one list.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — "Item text:" L0, "sub a"/"sub b" L1.
 
 ---
 
@@ -3247,6 +3297,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Bulleted "Note:" then a separate non-bulleted "code" paragraph (indent 36/36, inside the item).
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Bulleted "Note:" (1–7) then unbulleted "code" (7–12).
+
 ---
 
 ### TC-DOC126: A `<table>` opening inside an open `<li>` doesn't drop the `<li>`'s own text ⚠️ destructive
@@ -3273,6 +3325,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Bulleted "Before", then (after Docs' structural empty paragraph) a 1×1 table with cell "cell".
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Bulleted "Before", a collapsed 1pt empty paragraph, then a 1×1 table with cell "cell".
+
 ---
 
 ### TC-DOC127: Trailing text after a nested list, before the real `</li>`, is not dropped ⚠️ destructive
@@ -3298,6 +3352,8 @@ Run 2 (ash).
 `oauth`: "Parent" (L0), "Child" (L1), "trailing text" (L0).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — "Parent" L0, "Child" L1, then "trailing text" kept in order as an unbulleted paragraph inside the item (indent 36/36). Not dropped. The check's "three bulleted paragraphs … trailing text (depth 0)" predates #1094, which makes a resumed `<li>` segment a paragraph inside the item by design (see stale wording note).
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — "Parent" (bullet L0), "Child" (L1), "trailing text" present in order. "trailing text" is an unbulleted paragraph inside the item (the #1094/#1302 design: a resumed `<li>` segment is a block in the item, not a new bullet); export reads `- Parent\n  - Child\n\n  trailing text`. Check wording ("three bulleted paragraphs", "trailing text (depth 0)") is stale — see notes.
 
 ---
 
@@ -3326,6 +3382,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Item runs "Item " (not bold) + "bold text" (bold); "sub" (L1) and "After the list" (plain paragraph) not bold.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — "Item " unbolded, "bold text" bold; "sub" and "After the list" not bold.
+
 ---
 
 ### TC-DOC129: A heading's own text survives a nested table interrupting it ⚠️ destructive
@@ -3350,6 +3408,8 @@ Run 2 (ash).
 `oauth`: HEADING_2 "Heading text" exactly, then the spacer and a 1×1 table with "cell". No splice.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — HEADING_2 "Heading text" exactly, then a 1×1 table with cell exactly "cell"; no splice.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — HEADING_2 "Heading text" exactly, collapsed 1pt separator, 1×1 table cell "cell" exactly; no splice.
 
 ---
 
@@ -3376,6 +3436,8 @@ Run 2 (ash).
 `oauth`: Bulleted "text", plain "unclosed", then a plain, unmerged "Later unrelated paragraph".
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Bulleted "text", then "unclosed" as a paragraph inside the item, then "Later unrelated paragraph" as a plain, unbulleted, unindented paragraph.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Bulleted "text", unbulleted "unclosed", plain unbulleted "Later unrelated paragraph", nothing merged.
 
 ---
 
@@ -3404,9 +3466,14 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Single plain paragraph "hello world".
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Single NORMAL_TEXT paragraph "hello world".
+
 ---
 
 ### TC-DOC132: An inline tag with no block ancestor still produces no content (regression guard) ⚠️ destructive
+
+**Superseded by #1795 (TC-DOC301): don't run.** Text inside only an inline tag with no block around it now gets the implicit paragraph bare text gets, as a browser draws it, so `<span>no blocks</span>` writes the paragraph `no blocks`. The Results below record the old behavior.
+
 **Prompt**
 > "Write this HTML to doc {DOC_ID}: `<span>no blocks</span>`"
 
@@ -3426,6 +3493,8 @@ Run 2 (ash).
 `oauth`: `<span>no blocks</span>` left the body empty (only the terminal "\n"). This is the deliberate no-op.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Call succeeded; body is only the empty final paragraph (1–2).
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Body is only the empty paragraph (1–2), as the case expects (documented deliberate no-op).
 
 ---
 
@@ -3457,6 +3526,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Paragraph "😀 Hello" 1–10 (UTF-16 width 9), Docs' empty paragraph 10–11, then a 1×1 table with cell exactly "Marker". No splice or truncation.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — "😀 Hello" 1–10 (9 UTF-16 units), collapsed 1pt separator 10–11, then a 1×1 table cell "Marker" exactly; no splice/overlap.
+
 ---
 
 ### TC-DOC134: `insert_softbreak_paragraph` — `line_ranges` correct across an astral-plane (emoji) character ⚠️ destructive
@@ -3484,6 +3555,8 @@ Run 2 (ash).
 `oauth`: On a fresh doc it returned end_index 6 and line_ranges [{1,4},{5,6}]. The structure text is "😀X\vY\n". Doc trashed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Fresh doc: end_index 6, line_ranges [{1,4},{5,6}]; structure text exactly "😀X\vY\n".
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — end_index 6, line_ranges [{1,4},{5,6}]; structure text "😀X\vY\n".
 
 ---
 
@@ -3526,6 +3599,8 @@ Order correct; the first element is now an image paragraph, not an empty one (st
 
 Since #1075 that last rule is reversed: a fresh `<li>` always emits its bullet, empty or not, so an `<li>` wrapping only a nested list is an empty bullet (`TestNestedLists::test_parent_with_no_own_text_is_an_empty_bullet`), and `preserve_if_empty` no longer decides anything for a fresh `<li>`. This case's checks are unchanged: the "Bug case" bullet is an empty bullet under both rules, and the "Control case" bullet has text of its own.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — create_doc_from_file; image embedded (images entry, no error). Order: image paragraph 1–3 (2 units), H1 "Kindly Human", H1 "Auditing and Accountability Policy", empty rule paragraph 51–52, H2 "PURPOSE", body, empty rule 96–97, H2 "SCOPE", body. Each break is a distinct 1-unit element.
+
 ### TC-DOC136: A block whose only content is a dropped construct survives when interrupted by a nested list ⚠️ requires-oauth ⚠️ destructive
 
 **Setup:** use `docs/qa/fixtures/tc-doc136-interrupted-block-boundary.md` — an H1 "Bug case" followed by a bullet whose only content is an unsupported `<img>`, immediately interrupted by its own nested one-item list (no direct-close ever happens for the outer bullet); then an H1 "Control case" followed by a bullet with real text of its own before an interrupting nested two-item list.
@@ -3558,7 +3633,11 @@ Run 2 (ash).
 
 **Background:** TC-DOC136's own review round (QA pass 2) found a second, unrelated gap in the *original* #401 fix (not introduced by TC-DOC136's own change): the bare-`<hr>`-with-no-open-block check (`html_parser.py`, added by #401) tested `self._block_tag is None and self._table_depth == 0` but omitted `self._tag_depth == 0` — the condition `handle_data`'s sibling bare-text check uses (#343) to distinguish genuinely bare top-level content from content that's merely wrapped in an inline tag with no block ancestor. An `<hr>` wrapped only in an inline tag (e.g. `<span><hr></span>`) was therefore treated as a bare top-level thematic break and injected a spurious empty-paragraph boundary — contradicting the existing, tested policy (`test_span_wrapped_text_still_dropped`, TC-DOC132) that inline-only content with no block ancestor is a deliberate no-op. Only reachable via hand-authored HTML through `create_doc_from_file`'s `.html` path — python-markdown never emits `<hr>` wrapped in an inline tag, only as a bare top-level sibling.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — H1 "Bug case", exactly one L0 bullet, then "nested one" L1, H1 "Control case", "text" L0, "control child a"/"b" L1; no spurious empty bullet under Control. The Bug-case bullet now reads "dropped image" (the missing x.png's alt text, `images` entry has error + fallback_text, #1099), not empty — stale check wording, see notes.
+
 ### TC-DOC137: An `<hr>` wrapped only in an inline tag with no block ancestor stays a no-op, matching the existing bare-text policy ⚠️ requires-oauth ⚠️ destructive
+
+**Superseded by #1795 (TC-DOC301): don't run.** The policy this case matched is gone: content inside only an inline tag with no block around it is kept, so `<span><hr></span>` is a rule, as a browser draws it, and this fixture's doc reads "Before", a rule, "After". The Results below record the old behavior.
 
 **Setup:** use `docs/qa/fixtures/tc-doc137-inline-hr-no-block-ancestor.html` — a paragraph, a `<span>` wrapping only an `<hr>` with no block ancestor, and another paragraph.
 
@@ -3583,6 +3662,8 @@ Run 2 (ash).
 `oauth`: Exactly "Before" (1–8) then "After" (8–14), with nothing between them.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Exactly "Before" (1–8) then "After" (8–14), no element between.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Exactly "Before" (1–8) then "After" (8–14), nothing between.
 
 ---
 
@@ -3618,6 +3699,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — 4 paragraphs: acknowledgment 1–96, nbsp paragraph 96–98 (text "\xa0\n"; endIndex ≠ 96), empty rule paragraph 98–99 (bottom border), "Employee Signature " + 8 literal nbsp + " Date".
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Acknowledgment 1–96, nbsp paragraph 96–98 (" \n", real width), rule paragraph 98–99, "Employee Signature          Date" 99–132 with the nbsp run kept.
+
 ---
 
 ## A mismatched `<ol>`/`<ul>` close tag no longer permanently desyncs list depth (issue #382)
@@ -3652,6 +3735,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — "Parent" L0 (decimal), "Child" L1, plain "Unrelated paragraph between the two lists.", "Fresh ordered item" L0 in its own list. Playwright: "Fresh ordered item" renders as top-level "1." at the same indent as "Parent" (shot tc-doc141.png).
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — "Parent" L0, "Child" L1, plain "Unrelated paragraph...", "Fresh ordered item" L0 on its own listId. Playwright (URL-verified) tc-doc141.png: "Fresh ordered item" is a top-level "1.".
+
 ---
 
 ## GitHub/GitLab-style heading-anchor links resolve to working Docs jump links (issue #409)
@@ -3685,6 +3770,8 @@ Run 2 (ash).
 `oauth`: HEADING_1 "A Heading" with a non-null headingId, then NORMAL_TEXT "Some text." with headingId null.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Fixture copy: HEADING_1 "A Heading" with `headingId: "h.x0saw4deml2d"`; "Some text." NORMAL_TEXT with `headingId: null`.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — (fixture-doc copy) HEADING_1 "A Heading" headingId `h.h1ofglxer8nk`; "Some text." NORMAL_TEXT, headingId null.
 
 ---
 
@@ -3725,6 +3812,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Response `dropped_links: [{"url":"#totally-nonexistent-section","reason":"no_matching_heading"}]`. Raw read: H1 "Appendix A - Approved Hashing Algorithms" (h.ohd1n3plga8d) and H2 "Appendix B - Something Else" (h.x83hfkhn2gd7); "Appendix A" links to `.../edit?tab=t.0#heading=h.ohd1n3plga8d`, "Appendix B itself" to `#heading=h.x83hfkhn2gd7`, "dead link" has no link. Playwright: links render, "dead link" plain; loading the Appendix B link URL put the cursor on the Appendix B heading with it highlighted in the outline (shot tc-doc143.png). Jump checked by navigating to the link's URL, not by clicking it (clicks don't land in this background tab of the shared browser).
 
+**Result (2026-12-05) ⚠️ PARTIAL — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — H1 "Appendix A - Approved Hashing Algorithms" (h.logw04nbcsr0), H2 "Appendix B - Something Else" (h.c6afia8fhjo1). "Appendix A" link = `.../edit?tab=t.0#heading=h.logw04nbcsr0`, "Appendix B itself" → `#heading=h.c6afia8fhjo1`, "dead link" link_url null; result reports `dropped_links: [{"#totally-nonexistent-section", "no_matching_heading"}]`. Playwright (URL-verified) tc-doc143.png: both links blue/underlined, "dead link" plain. Not run: the click-to-jump check — the QA driver's text selectors can't target Docs' canvas-rendered text (click timed out), and it has no coordinate click.
+
 ---
 
 ### TC-DOC144: A heading-anchor link inside a table cell is resolved (regression for the table-blind body walk) ⚠️ requires-oauth ⚠️ destructive
@@ -3757,6 +3846,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — H1 "Reference Section" (h.635u6u33n9v); raw read of the cell: "See " + "Reference Section" (link `.../edit?tab=t.0#heading=h.635u6u33n9v`, matching) + " for details.". Playwright: link renders in the cell; its URL opens with the cursor on the heading (shot tc-doc144.png; navigated, not clicked).
 
+**Result (2026-12-05) ⚠️ PARTIAL — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — H1 "Reference Section" headingId h.98skd3p4333k; cell text "See Reference Section for details."; the cell link (read via get_doc_as_markdown, which reads the raw textRun link) is `.../edit?tab=t.0#heading=h.98skd3p4333k`. Playwright (URL-verified) tc-doc144.png: "Reference Section" in the cell is a blue underlined link. Not run: click-to-jump (same driver limitation as DOC143).
+
 ---
 
 ### TC-DOC145: A heading-anchor link that is the document's very first body element is resolved (regression for the startIndex-carry-forward gap) ⚠️ requires-oauth ⚠️ destructive
@@ -3788,6 +3879,8 @@ Run 2 (ash).
 `oauth`: The first element is "Jump to Overview", with link_url …#heading=h.wb50l61h54s7, which matches the Overview H1. Clicking it in Playwright opened a chip for the "Overview" heading and moved the URL to that heading (tc-doc145.png).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — First element "Jump to Overview" links to `.../edit?tab=t.0#heading=h.lt4x2j4vv1ac` = the Overview H1's headingId. Playwright: loading that URL puts the cursor on "Overview" (second element), outline highlights it (shot tc-doc145.png).
+
+**Result (2026-12-05) ⚠️ PARTIAL — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — First element "Jump to Overview" (1–18), link_url `.../edit?tab=t.0#heading=h.r2xzr4ailso2` = the "Overview" H1's headingId. Playwright (URL-verified) tc-doc145.png shows it as a link. Not run: click-to-jump (driver limitation).
 
 ---
 
@@ -3823,6 +3916,8 @@ Run 2 (ash).
 
 **Background (PR #478 review round):** Code review on the fix above caught a second, related bug in the same function, live-reproduced against the branch. Bare top-level text directly inside a still-open `<ol>`/`<ul>` (not wrapped in its own `<li>`) opens an *implicit* paragraph via `handle_data`'s bare-text path (#343) without ever going through `_interrupt_open_block` — so it has no frame of its own on `_block_stack`. `_resume_interrupted_block`'s resume path unconditionally overwrote `self._block_tag` and cleared `self._run_buf`, silently destroying that implicit paragraph's text instead of flushing it first — reachable via a mismatched inner list close (the discard path TC-DOC148 above exercises) immediately followed by an exact-matching outer list close. Fixed by flushing whatever block is currently open, if any, before actually resuming.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — (fixture-doc copy) HEADING_1 "Start", bullet "Item", bullet "Later item" (own listId), plain NORMAL_TEXT "Trailing bare text".
+
 ### TC-DOC149: An implicit paragraph opened by bare text inside a still-open list is flushed, not clobbered, when an interrupted block resumes ⚠️ destructive
 
 **Prompt**
@@ -3843,6 +3938,8 @@ Run 2 (ash).
 `oauth`: H1 "Start", bullet "B" (L0), bullet "C" (L1), plain "D", H1 "E".
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — HEADING_1 "Start", bullet "B" (L0), bullet "C" (L1), plain "D", HEADING_1 "E".
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — HEADING_1 "Start", bullet "B" (L0), bullet "C" (L1), plain "D", HEADING_1 "E".
 
 ## Image sharing lifecycle — `revoke_sharing` default and consistency (#333)
 
@@ -3884,6 +3981,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — `images` one entry, fileId `1ahbF6…`, `shared:false`, no revoke_error. list_permissions: no `anyone`. Raw read: H1 "Report", image paragraph, "After the image.". Playwright: pixel dot between the heading and the text (shot tc-doc150.png).
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — images: one entry, fileId, shared:false, no revoke_error. list_permissions on the upload: no anyone grant. Playwright (URL-verified) tc-doc150.png: the 1px image sits between "Report" and "After the image.".
+
 ---
 
 ### TC-DOC151: `create_doc` markdown image (`drive:` reference) with `revoke_sharing=False` leaves the image shared ⚠️ requires-oauth ⚠️ destructive
@@ -3913,6 +4012,8 @@ Needs a persistent anyone share; ran before the user's explicit sharing approval
 `oauth`: I uploaded the pixel, then create_doc used drive:<id> with revoke_sharing=False. images was exactly [{src:"drive:<id>", fileId:<id>, shared:true}], and list_permissions showed anyoneWithLink/reader. The screenshot (tc-doc151) shows the dot. Cleanup: anyone permission removed, doc and image trashed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Used the pixel uploaded during DOC58's setup. `images: [{"src":"drive:1q24A7…","fileId":"1q24A7…","shared":true}]`; list_permissions shows `anyoneWithLink` reader. Raw read: one paragraph holding the inline image. Playwright screenshot taken (tc-doc151.png); the 1×1 pixel sits at index 1 under the cursor and isn't distinguishable. Cleanup: removed the anyone permission (confirmed "removed").
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Uploaded qa-B-pixel-151.png to the run folder; create_doc returned images exactly `[{"src": "drive:<id>", "fileId": "<id>", "shared": true}]`. list_permissions showed `anyoneWithLink` anyone/reader. Structure: image paragraph 1–3. Playwright (URL-verified) tc-doc151.png shows the 1px dot. Anyone grant removed afterwards.
 
 ---
 
@@ -3951,6 +4052,8 @@ Run 2 (ash).
 `oauth`: I called insert_local_images as written, without folder_id; it succeeded and uploaded to the server default (Shared Drive root). results[0] had fileId, index 9, shared:false and no revoke_error. list_permissions showed no anyone grant. The screenshot (tc-doc152) shows "Marker: ·". Image trashed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Fixture copy with "Marker: IMGMARKERONE" (folder_id set to the run folder): result fileId `13wfLw…`, index 9, `shared:false`, no revoke_error; list_permissions no `anyone`. Playwright: "Marker: " followed by the pixel dot, marker text gone (shot tc-doc152.png).
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — (fixture-doc copy, "Marker: IMGMARKERONE") results[0]: fileId, index 9, shared:false, no revoke_error. list_permissions: no anyone grant. Structure: "Marker: " + image at 9–10, marker text gone; Playwright tc-doc152.png captured (URL-verified).
 
 ---
 
@@ -3999,6 +4102,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Returned promptly, no error; `images` one logo entry with no error. Raw read: cells "Before", [one inlineObject, no text], "After". Playwright: logo in the middle cell (shot tc-doc153.png).
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Returned promptly, no error; images one logo entry, no error. Raw documents().get(): cells 'Before' / [IMG] + '\n' (no text) / 'After'. Playwright (URL-verified) tc-doc153.png: Google logo in the middle cell.
+
 ---
 
 ### TC-DOC154: A `<pre>` block resumed after a nested table doesn't leave a spurious trailing whitespace-only paragraph ⚠️ requires-oauth ⚠️ destructive
@@ -4029,6 +4134,8 @@ Run 2 (ash).
 `oauth`: `<pre>code<table>…</table>   </pre>` gave "code", the spacer, the 1×1 "cell" table and only the terminal paragraph, with no whitespace paragraph. The companion `<pre>   </pre>` kept "   \n". Both docs trashed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — "code" paragraph (code-styled; exports as a fenced block), Docs' structural empty paragraph, then the 1×1 table "cell", then only the doc's final empty paragraph; no whitespace paragraph after the table. Companion `<pre>   </pre>` doc: one paragraph with text "   ".
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Raw read: Courier "code" paragraph, collapsed 1pt separator, 1×1 table "cell", then only the doc's final empty paragraph — no whitespace-only paragraph. Companion `<pre>   </pre>`: one Courier paragraph '   \n' (whitespace kept).
 
 ---
 
@@ -4069,6 +4176,8 @@ Run on a scratch doc in the Shared Drive QA folder instead of the fixture. Same 
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Fixture copy. Raw read: "A quoted line" indentStart 36, indentFirstLine 36, borderLeft (3pt gray); "Not quoted" has none of the three keys.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — (fixture-doc copy) "A quoted line" then "Not quoted". Raw read: quoted paragraph indentStart 36, indentFirstLine 36, borderLeft gray 3pt solid; "Not quoted" has none of the three.
+
 ---
 
 ### TC-DOC159: Nested blockquote doubles the indent; both levels get the same border ⚠️ destructive
@@ -4105,6 +4214,8 @@ Run on a scratch doc in the Shared Drive QA folder instead of the fixture. Same 
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — "outer" 36/36, "nested" 72/72; both borderLeft 3pt, rgb 0.6/0.6/0.6, padding 8.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — "outer" (36, 36), "nested" (72, 72); identical borderLeft (gray 0.6, 3pt, 8pt padding, solid).
+
 ---
 
 ### TC-DOC160: Blockquote wrapping a bulleted list still tags each item — text and list membership survive alongside the blockquote's own indent/border ⚠️ destructive
@@ -4139,6 +4250,8 @@ Run on a scratch doc in the Shared Drive QA folder instead of the fixture. Same 
 `jay`: `write_doc_content` (markdown `> - Quoted item one / two`): no error. `get_doc_structure`: both items share one `listId`, nestingLevel 0, exact text, no leaked `>`/`-`. `get_doc_as_markdown` round-trips `> - …` for both. Not run: the raw `documents().get()` indent/border check (scratch script). On screen, TC-DOC229's run of the same shape showed a quoted level-0 glyph 36pt right of an unquoted one, with the gray bar.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Both items share listId `kix.vs7n01i1k3qe`, text exactly "Quoted item one"/"Quoted item two"; each has borderLeft, indentStart 72, indentFirstLine 54.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Both items share listId kix.hjpjv0dxzv1c, L0, text exact. Raw read: both indentStart 72, indentFirstLine 54, borderLeft present.
 
 ---
 
@@ -4180,6 +4293,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `oauth`** — 36.0 MP error naming 25 MP and auto_downscale=True; doc unchanged.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Uploaded a 6000×6000 PNG (qa-oversized-B.png). Error: "Image is 6000x6000 (36.0 megapixels), which exceeds ... limit of 25 megapixels ... pass auto_downscale=True ...". Structure unchanged afterwards.
+
 ---
 
 ### TC-DOC162: `insert_inline_image` `auto_downscale=True` resizes and embeds a copy, leaving the original untouched ⚠️ requires-oauth ⚠️ destructive
@@ -4214,6 +4329,8 @@ Needs a persistent anyone share; ran before the user's explicit sharing approval
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `oauth`** — resized_file_id named "qa-oversized.png (resized)"; original untouched; Playwright shows the image.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — No error; resized_file_id differs, named "qa-oversized-B.png (resized)" (suffix follows the upload's name), same folder. Original untrashed, size 119588, same md5 as uploaded. Playwright (URL-verified) tc-doc162.png: red image at the insertion point.
+
 ---
 
 ### TC-DOC163: `insert_inline_image` with a too-large public `uri` gets Google's error rewritten with the size-limit explanation, not pre-validated
@@ -4242,6 +4359,8 @@ Needs a persistent anyone share; ran before the user's explicit sharing approval
 `jay`: Shared the original anyone/reader and called `uri=https://drive.google.com/uc?export=download&id=…`. The error keeps Google's raw "The provided image is too large." and appends "…25 megapixels or 50MB…". No mention of `auto_downscale`. Permission removed, file trashed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, Aziz on `kai-oauth`** — Uploaded a 6000×6000 PNG, shared anyone/reader, used its `web_content_link` as `uri`. Returned `{"error"}` with Google's raw `"Invalid requests[0].insertInlineImage: The provided image is too large."` followed by the appended "…inline-image limits of 25 megapixels or 50MB (…/how-tos/images) — resize it before retrying." No mention of `auto_downscale`. Share removed, file trashed with the folder.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Shared the original anyone/reader, used its web_content_link. Error keeps Google's "The provided image is too large." and appends "...25 megapixels or 50MB (...) — resize it before retrying."; no auto_downscale mention. Anyone grant removed.
 
 ---
 
@@ -4274,6 +4393,8 @@ Run 2 (ash).
 `jay`: `insert_local_images` with the oversized local PNG: `results[0].error` has "36.0 megapixels"/"25 megapixels", no `fileId`. My scratch upload folder listed empty, and the `IMGMARKERONE` marker was unchanged.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `oauth`** — per-image 36.0/25 MP error, no fileId, marker intact, no new upload.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — results[0].error names 36.0 megapixels / 25 megapixels, no fileId. Dedicated upload subfolder empty (search_files); "IMGMARKERONE" unchanged.
 
 ---
 
@@ -4308,6 +4429,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `oauth`** — downscaled: true, fileId named "qa-oversized.png", index 1; Playwright shows the image.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — fileId, downscaled:true, shared:false, index 1 (= marker paragraph start). Uploaded name "qa-oversized.png" (unsuffixed). Playwright (URL-verified) tc-doc165.png: red image where the marker was.
+
 ---
 
 ### TC-DOC166: An oversized local-path image in markdown content fails per-image without blocking the rest of the doc ⚠️ requires-oauth ⚠️ destructive
@@ -4335,6 +4458,8 @@ Run 2 (ash).
 `jay`: Ran `write_doc_content` directly (the server has a default folder). No top-level error. "Before" and "After" paragraphs present. `images[0].error` has "36.0 megapixels"/"25 megapixels", no `fileId`. `search_files("qa-oversized")` found nothing.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `oauth`** — Before/After present; images error 36.0/25 MP, alt-text fallback "Big"; no new upload.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — write_doc_content: no top-level error; "Before"/"After" present; images[0] has the 36.0/25 megapixel error and no fileId (plus fallback_text "Big", written as a paragraph between them, #1099). search_files "qa-oversized" found no new upload.
 
 ---
 
@@ -4384,6 +4509,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Fixture generated in tmp/B (75,961,021 B, 4800×5000 noise). Default call: `results[0]` has no fileId, error "Image is 76.0MB, which exceeds Google Docs' inline-image file-size limit of 50MB … or pass auto_downscale=True"; list_files on the run folder shows no qa-bigfile upload; get_doc_structure still reads "Big image here: IMGMARKERBIG". auto_downscale=True: `downscaled: true`, fileId `1waK71…`, index 17, shared:false; uploaded size 47,361,176 B (under 50MB). Cleanup: upload trashed, local fixture deleted.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — 4800×5000 noise PNG, 75,962,952 bytes. Main call: "Image is 76.0MB, which exceeds ... file-size limit of 50MB ... auto_downscale=True", no fileId; dedicated upload folder empty; marker still at [1,13]. Follow-up auto_downscale=True: fileId, downscaled:true, uploaded size 47,361,199 bytes (<50MB). Local 76MB file deleted.
+
 ---
 
 ## `update_doc_from_file` (#341)
@@ -4420,6 +4547,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS (markdown export + metadata; get_doc_structure not yet run) — ornithomimus release pass, shard B on `oauth`** — name, parents, link unchanged.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — (fixture-doc copy) docId matched, web_link, no error. Structure: H1 "QA Test Document", bold "bold"/italic "italic", "☑ Task complete"/"☐ Task pending"/"Plain item" bullets, Col A/Col B table (one/two). get_file_metadata name/parents/web_link identical before and after.
+
 ### TC-DOC169: `update_doc_from_file` with a local .html file ⚠️ destructive
 **Prompt**
 > "Update Google Doc {DOC_ID} from the file <repo-root>/docs/qa/fixtures/tc-d196-create-doc.html"
@@ -4447,6 +4576,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `oauth`** — HEADING_2 "From HTML file" + "Content paragraph.".
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — docId matched; HEADING_2 "From HTML file", paragraph "Content paragraph.".
+
 ### TC-DOC170: `update_doc_from_file` file not found
 **Prompt**
 > "Update Google Doc {DOC_ID} from the file ~/does-not-exist.md"
@@ -4471,6 +4602,8 @@ Run 2 (ash).
 `jay`: `~/does-not-exist.md` returned `{"error":"File not found: ~/does-not-exist.md"}`. `get_doc_content` unchanged.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `oauth`** — {"error":"File not found: ~/does-not-exist.md"}, doc unchanged.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — `{"error": "File not found: ~/does-not-exist.md"}`; structure unchanged (still DOC169's content, read via get_doc_structure, not the deprecated get_doc_content).
 
 ### TC-DOC171: `update_doc_from_file` unsupported extension with no override returns an error, doc untouched
 **Setup:** create a local file `qa-update.txt` with arbitrary plain text
@@ -4501,6 +4634,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — tmp/B/qa-update.txt: `{"error":"Unsupported file extension '.txt'. Use .md or .html/.htm, or pass content_format explicitly."}`. get_doc_structure afterward identical to before (DOC167's "Big image here: " + inline object kix.aepgs46fcup0). Local file deleted.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — `{"error": "Unsupported file extension '.txt'. Use .md or .html/.htm, or pass content_format explicitly."}`; doc unchanged.
+
 ### TC-DOC172: `update_doc_from_file` `content_format` explicitly overrides an unrecognized extension ⚠️ destructive
 **Setup:** create a local file `qa-update-override.txt` containing `# Overridden Heading\n\nParagraph text.\n`
 
@@ -4527,6 +4662,8 @@ Run 2 (ash).
 `jay`: `qa-update-override.txt` with `content_format='markdown'`: HEADING_1 "Overridden Heading" and paragraph "Paragraph text."
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — qa-update-override.txt with content_format='markdown': no error; get_doc_structure shows HEADING_1 "Overridden Heading" then NORMAL_TEXT "Paragraph text.". Local file deleted.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — No error; HEADING_1 "Overridden Heading", paragraph "Paragraph text.".
 
 ---
 
@@ -4560,6 +4697,8 @@ Stale TC: ~~strike~~ was never converted on write; the export correctly escapes 
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard B on `mcp-gee-sweet-oauth`** — Fixture copy. Returned doc_id, title, markdown = "# Title\n\nSome **bold** and *italic* and ~~strike~~ text with a [link](https://example.com).\n\n"; every listed token present.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — markdown = "# Title\n\nSome **bold** and *italic* and ~~strike~~ text with a [link](https://example.com).\n\n"; all four forms present.
+
 ---
 
 ### TC-DOC174: Nested, ordered, and checked bullet lists
@@ -4591,6 +4730,8 @@ Run 2 (ash).
 
 Run folder QA-orn-B-2026-11-08 trashed (delete_file, not permanent) 2026-11-08; no FAIL evidence to keep.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — "- top\n  - nested\n- [x] done\n- [ ] todo\n1. first\n2. second\n\n": nested indented two spaces, checkboxes, ordered markers ("1." / "2."), no blank lines between items.
+
 ---
 
 ### TC-DOC175: Blockquote nesting
@@ -4617,6 +4758,8 @@ Run 2 (ash).
 `jay`: `> a quoted line\n\n> > double quoted\n\n`
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Export: `> a quoted line\n>\n> > double quoted\n\n`. Both prefixes present.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — "> a quoted line\n>\n> > double quoted\n\n".
 
 ---
 
@@ -4647,6 +4790,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Export: ``See `x` inline.`` then a ``` fence wrapping `full code block`.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — "See `x` inline.\n\n```\nfull code block\n```\n\n".
+
 ---
 
 ### TC-DOC177: Table with a merged (colspan) header cell
@@ -4675,6 +4820,8 @@ Run 2 (ash).
 `jay`: `| Merged |  |\n| --- | --- |\n| a | b |`: 2 columns, no phantom column.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Export: `| Merged |  |\n| --- | --- |\n| a | b |` (after the leading blank paragraph).
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — "| Merged |  |\n| --- | --- |\n| a | b |".
 
 ---
 
@@ -4705,10 +4852,12 @@ Run 2 (ash).
 
 **Result (2026-11-08) ❌ FAIL — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Export: `| outer text*(nested table omitted — …)*<br> |`. Text and placeholder present, but the `*` runs straight onto "outer text" (third check fails, as the case predicts) and a stray trailing `<br>` remains. #1078 is CLOSED as duplicate of the OPEN bundle #893, which tracks it.
 
+**Result (2026-12-05) ❌ FAIL — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Export: `| outer text*(nested table omitted — Markdown tables can't contain a table; use get_doc_structure for full fidelity)*<br> |`. Text and placeholder are present, but the `*` runs straight onto "outer text" (third check fails, as the case predicts), and a stray trailing `<br>` remains. #1078 is CLOSED as a duplicate of the OPEN bundle #893, which tracks it. Same as the ornithomimus pass.
+
 ---
 
 ### TC-DOC179: `include_comments=True` includes only open comments
-**Setup:** `write_doc_content(doc_id={DOC_ID}, content_format='markdown', content="Some anchor text here.\n")`, then `add_doc_comment(doc_id={DOC_ID}, content="please revise", quoted_text="anchor text")` to get `comment_id_1`, and a second `add_doc_comment(doc_id={DOC_ID}, content="resolved note")` to get `comment_id_2`, then `resolve_doc_comment(doc_id={DOC_ID}, comment_id=comment_id_2)`
+**Setup:** `write_doc_content(doc_id={DOC_ID}, content_format='markdown', content="Some anchor text here.\n")`, then `add_file_comment(file_id={DOC_ID}, content="please revise", quoted_text="anchor text")` to get `comment_id_1`, and a second `add_file_comment(file_id={DOC_ID}, content="resolved note")` to get `comment_id_2`, then `reply_to_comment(file_id={DOC_ID}, comment_id=comment_id_2, action='resolve')`
 
 **Prompt**
 > "Export doc {DOC_ID} as Markdown including comments"
@@ -4733,6 +4882,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Added "please revise" (anchored "anchor text") and "resolved note", resolved the second. Export has `## Comments` with `> anchor text` / `please revise`; "resolved note" absent.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Copy doc: comment "please revise" (quoted "anchor text") plus "resolved note", resolved via reply_to_comment(action='resolve'). Export has "## Comments", "> anchor text", "please revise"; "resolved note" absent.
+
 ---
 
 ### TC-DOC180: `include_comments` omitted defaults to no Comments section
@@ -4755,6 +4906,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Same doc (still has the open comment): export is `Some anchor text here.\n\n`, no `## Comments`.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — "Some anchor text here.\n\n", no Comments section although an open comment exists.
+
 ---
 
 ### TC-DOC181: Invalid doc_id returns an error, not a crash
@@ -4776,6 +4929,8 @@ Run 2 (ash).
 `jay`: `nonexistent-doc-id-xyz` returned `{"error": "<HttpError 404 … Requested entity was not found.>"}`, no traceback. The first try hit the #1052 flake (see Infra).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — `{"error": "<HttpError 404 ... Requested entity was not found.>"}`, no traceback.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — `{"error": "<HttpError 404 ... Requested entity was not found.>"}`, no traceback.
 
 ---
 
@@ -4810,6 +4965,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Read-only on TEST_DOC_ID into the scratch dir: second call returned `{local_path, bytes_written: 96, doc_id, title}`, no `markdown`; `cmp` of the file against the inline markdown: identical, 96 bytes. Files removed.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Second call returned {local_path, bytes_written: 24, doc_id, title}, no markdown field. `cmp` of the file against the first call's markdown, saved as UTF-8, showed no difference; file size 24 = bytes_written. Both files deleted.
+
 ---
 
 ### TC-DOC183: Rowspan merge preserves the covered row's own trailing cell
@@ -4837,6 +4994,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — `| Tall | b1 |\n| --- | --- |\n|  | b2 |`.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — "| Tall | b1 |\n| --- | --- |\n|  | b2 |".
+
 ---
 
 ### TC-DOC184: Link URL containing unbalanced parentheses doesn't break the destination
@@ -4862,6 +5021,8 @@ Run 2 (ash).
 `jay`: `[link](<https://en.wikipedia.org/wiki/Foo_(bar)>)`
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — `[link](<https://en.wikipedia.org/wiki/Foo_(bar)>)`.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — "[link](<https://en.wikipedia.org/wiki/Foo_(bar)>)".
 
 ---
 
@@ -4890,6 +5051,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — `1\. Not actually a list item` and `\# Not a heading either`.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — "1\\. Not actually a list item\n\n\\# Not a heading either".
+
 ---
 
 ### TC-DOC186: Image mixed into an all-Courier-New paragraph is not dropped (#594)
@@ -4917,6 +5080,8 @@ Run 2 (ash).
 `jay`: `![](…)` then a fence holding `x = 1`, image first. Alt text comes back empty as the case expects, but the #508 it cites is closed as not-planned (see New findings).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Export: `![](<docs-images-rt contentUri>)` then a ``` fence with `x = 1`, image first. Alt text is empty, as the case expects (#508, closed not-planned as a product decision).
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — "![](https://docs.google.com/docs-images-rt/...)\n\n```\nx = 1\n```": image, then fence, in source order (empty alt as noted, #508).
 
 ---
 
@@ -4949,6 +5114,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — `| Line 1<br><br>Line 2 |`.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — "| Line 1<br><br>Line 2 |".
+
 ---
 
 ### TC-DOC188: Blank spacer paragraph at a cell's leading/trailing edge is preserved (#594 round 2)
@@ -4975,6 +5142,8 @@ Run 2 (ash).
 `jay`: `| Trailing test<br> |` and `| <br>Leading test |`
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — `| Trailing test<br> |` (header row) and `| <br>Leading test |`.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — "| Trailing test<br> |\n| --- |\n| <br>Leading test |".
 
 ---
 
@@ -5003,6 +5172,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Export: ``see ``call(`value`)``, see `` `leading ``, see `` trailing` ``, see ``` ``nested`` ```, see `plain` `` exactly as specified; markdown-it-py commonmark renders each `<code>` to the original text.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Export: "see ``call(`value`)``", "see `` `leading ``", "see `` trailing` ``", "see ``` ``nested`` ```", "see `plain`". markdown-it-py (commonmark) renders each `<code>` as exactly the original text.
+
 ---
 
 ### TC-DOC205: A link on an inline code run containing backticks wraps the code span and keeps its destination (#936)
@@ -5026,6 +5197,8 @@ Run 2 (ash).
 `jay`: Each paragraph is `see [<span>](https://example.com/code)`. Rendered, each is an `<a href>` wrapping a `<code>` with the exact original text.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Each paragraph is `see [<TC-DOC204 span>](https://example.com/code)`; markdown-it renders `<a href="https://example.com/code"><code>…original…</code></a>` for all four.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Each paragraph is "see [<DOC204 span>](https://example.com/code)". The renderer gives `<a href="https://example.com/code"><code>…original…</code></a>` for all four.
 
 ---
 
@@ -5053,6 +5226,8 @@ Run 2 (ash).
 `jay`: ``pad `  both ends  ` end`` and ``adj ```x``y``` end``. markdown-it `commonmark` renders `<code> both ends </code>` and ``<code>x``y</code>``.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — ``pad `  both ends  ` end`` and ```` adj ```x``y``` end ````; markdown-it commonmark gives `<code> both ends </code>` and `<code>x``y</code>`.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — "pad `  both ends  ` end" and "adj ```x``y``` end". markdown-it commonmark gives `<code> both ends </code>` and `<code>x``y</code>`.
 
 ---
 
@@ -5082,6 +5257,8 @@ Run 2 (ash).
 `jay`: Rows `| pipe <code>a&#124;b</code> and a\|b |` and ``| `x`<br><code>y&#124;z</code> |``. markdown-it with tables: `<code>a|b</code>` and `<code>x</code><br><code>y|z</code>`, no backslashes.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Rows `| pipe <code>a&#124;b</code> and a\|b |` and `` | `x`<br><code>y&#124;z</code> | ``; GFM render gives `<code>a|b</code>` and `<code>x</code><br><code>y|z</code>`, no backslash shown.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Rows "| pipe <code>a&#124;b</code> and a\|b |" and "| `x`<br><code>y&#124;z</code> |". The renderer (commonmark + table) gives one column, `<code>a|b</code>` and `<code>x</code><br><code>y|z</code>`, with no backslash.
 
 ---
 
@@ -5113,6 +5290,8 @@ Run 2 (ash).
 `jay`: All four expected lines are exact. markdown-it (commonmark + table + strikethrough) renders the expected cells, with no `<em>` or `<del>`. The paragraph renders as literal text.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — All four expected rows/paragraph present verbatim; render gives `<code>a|*b* _c_</code>`, `<code>C:\|x</code>`, `<code>x</code><br><a href=…><code>b</code></a>`, and the paragraph as literal text (no `<br>`, `|`, `<s>`).
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — All four expected rows/paragraph match exactly. Rendered cells: `<code>a|*b* _c_</code>`, `<code>C:\|x</code>`, `<code>x</code><br><a href="https://example.com/b"><code>b</code></a>`, with no `<em>`. The paragraph renders literally.
 
 ### TC-DOC209: A linked code-only paragraph and linked images keep their links on export (#951)
 **Background:** a fenced block's content is literal, so an all-code paragraph with a linked run used to export as a plain fence and drop the URL. Linked images lost their link everywhere, because the read side never read the image element's own `textStyle.link`. The write side can't create a linked image, so steps 2–3 link the images with `style_doc_range`.
@@ -5146,6 +5325,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Images at 10 and 12 linked via style_doc_range. Export starts ``[`pkg`](https://pypi.org/project/pkg/)``, then a ``` fence `x = 1`, then `[![](<contentUri>)](https://example.com/in-code)` and `[![](<contentUri>)](https://example.com/plain)`. markdown-it render: `<a><code>pkg</code></a>`, one `<pre><code>x = 1`, two `<a>`-wrapped `<img>` with those hrefs.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Images at 10 and 12, linked via style_doc_range. Export: "[`pkg`](https://pypi.org/project/pkg/)", then a fence "x = 1", then "[![](<contentUri>)](https://example.com/in-code)" and "[![](<contentUri>)](https://example.com/plain)". The renderer gives the `<a><code>pkg</code></a>`, one `<pre><code>`, and two `<a>`-wrapped `<img>`s.
+
 ### TC-DOC210: A code block whose only link is on its soft break keeps its fence (PR #976 QA round 1)
 **Background:** a link covering only a code block's line break (selecting a whole line in the UI can do this) renders as no link at all. It used to cost the paragraph its fence anyway, so the block exported as `` `a`<br>`b` `` with no link.
 
@@ -5171,6 +5352,8 @@ Run 2 (ash).
 `jay`: `<pre>a\nb</pre>`, link on index 2. Export: ```` ```\na\nb\n``` ````: one fence.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Code paragraph at 1; linked 2–3; export is ```` ```\na\nb\n``` ````.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — The raw API shows the `\x0b` run carrying link https://example.com/br. Export is "```\na\nb\n```\n\n".
 
 ### TC-DOC211: Links to a heading in the same doc export as working URLs, on text and on an image (PR #976 QA round 1)
 **Background:** Docs reports a link made with the UI's "Headings" picker as `{"headingId": ...}`, with no `url`, on a text run and an image alike. These links used to export with no link. `style_doc_range`'s `link_url` always writes a plain `url`, so step 3 makes the links through the Docs UI.
@@ -5199,6 +5382,11 @@ Run 2 (ash).
 `jay`: Linked `jump` and the image to the `Target` heading through the Docs UI (Cmd+K, "Target" option). Export: `[jump](…/edit?tab=t.0#heading=h.myo62uuyrqg4)` and `[![](…)](same URL)`, where `h.myo62uuyrqg4` is the heading's `headingId`. Opening that URL in Playwright put the cursor on the Heading 1 "Target" (`tc-doc211.png`).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Linked `jump` and the image to the `Target` heading via the Docs UI link dialog (Playwright-3, Cmd+K, heading entry). Export: `[jump](…/edit?tab=t.0#heading=h.icc84d1u3lsx) [![](<contentUri>)](…/edit?tab=t.0#heading=h.icc84d1u3lsx)`, matching the headingId. Opening the exported URL loaded the doc with the Target heading in view (doc is short, so heading is at the top regardless). Screenshot: shots/2026-11-08-tc-doc211.png.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard B on `mcp-gee-sweet-oauth`** — Linked through the Docs UI with the QA driver, own tab, URL checked: selected "jump" with Shift+Arrow, pressed Cmd+K, picked the "Target" heading entry; then did the same with the image selected. The raw API shows `link: {headingId}` on the run and on the image. Export: "[jump](https://docs.google.com/document/d/<copy>/edit?tab=t.0#heading=<HID>) [![](<contentUri>)](…same URL…)", with HID matching get_doc_structure. Opening the exported URL put the cursor in the "Target" Heading 1 (toolbar shows Heading 1 / 20pt; tc-doc211.png).
+
+
+Run folder QA-anky-B-2026-12-05 trashed (delete_file, not permanent) 2026-12-05. DOC178 evidence is the export string quoted above, so no files kept. Browser tab closed.
 
 ### TC-DOC212: Text ending in `!` right before a link exports as text plus a link, not as an image (#969)
 **Background:** each run is rendered on its own, so `wow!` followed by a linked `x` exported as `wow![x](https://example.com/a)`, which CommonMark reads as an image: the link becomes an `<img>` and the `!` disappears. Linked code (`` wow![`y`](...) ``) and table cells did the same.
@@ -5232,6 +5420,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — `wow\![x](…/a)`, ``hey\![`y`](…/b)``, `fine! plain`, cell `cell\![z](…/c)`. Render: `wow!<a>x</a>`, `hey!<a><code>y</code></a>`, `cell!<a>z</a>`, no `<img>`.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — On a fixture copy: `wow\![x](…/a)`, ``hey\![`y`](…/b)``, `fine! plain` unescaped, cell `cell\![z](…/c)`. markdown-it commonmark+table renders `wow!<a>x</a>`, `hey!<a><code>y</code></a>`, `cell!<a>z</a>`, no `<img>`.
+
 ### TC-DOC214: `<` and `&` split from the rest of a tag or entity by a color change still export literally (PR #981 QA round 1)
 **Background:** `<` is escaped only when a tag or autolink could follow it, and `&` only when an entity could. Each run was escaped on its own, so a run boundary right after the `<` or `&` hid what followed. A color change splits a run without changing anything Markdown renders, so `a <b> text` exported as a raw `<b>` tag and `AT&amp;T` as the entity for `&`.
 
@@ -5259,6 +5449,8 @@ Run 2 (ash).
 `jay`: Matches at 4–11, 15–20 and 26–39 were colored red. `get_doc_structure` confirmed each split into two runs at `<`/`&`. Export: `a \<b> text`, `AT\&amp;T`, `see \<https://x.io>`, `a < b and AT&T`. markdown-it renders them as literal text, no `<b>` and no `<a>`.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Colored the three find_in_doc matches red. Export: `a \<b> text`, `AT\&amp;T`, `see \<https://x.io>`, `a < b and AT&T`. Render gives literal text, no `<b>` or `<a>`.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Fixture copy; matches 4–11, 15–20, 26–39 colored red. Export `a \<b> text`, `AT\&amp;T`, `see \<https://x.io>`, `a < b and AT&T`; markdown-it renders `a &lt;b&gt; text`, `AT&amp;amp;T`, `see &lt;https://x.io&gt;` as text, no `<b>`, no `<a>`.
 
 
 ### TC-DOC216: A linked image written as Markdown or HTML keeps its link and round-trips (#977) ⚠️ requires-oauth
@@ -5327,6 +5519,8 @@ Run 2 (ash).
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Step 2: `[![](<uri>)](https://example.com/one)`, `[linked text](…/t)` then unlinked `![](<uri>)`, image A linked to `…/edit?tab=t.0#heading=h.r7vnar3a0vri`, B unlinked (`dropped_links` reports `#missing` no_matching_heading), after-table image linked. Step 3: both `example.invalid` entries have `error` (+`fallback_text: nope.png`), logo none. Step 4: the only image is `[![](<uri>)](https://example.com/good)` between `x` and `y`. Step 6: top image alone linked `/top`; then `x `, `/first`, `/second`, unlinked image, ` y`. Step 8: `/bare` image; `[tail](…/block)[![](…)](…/block) after`. Playwright (adjacent doc): images visibly widen left to right; clicking the /first and /second images opens a link bubble with that URL, the 120px one opens none. Screenshot shots/2026-11-08-tc-doc216.png. Four docs trashed.
 Stale wording: step 4's "No text character carries `b1`'s or `b2`'s link" predates #1099 — each unreachable image is now written as its file name `nope.png` linked to b1/b2 (`[nope.png](https://example.com/b1)`), which is the intended alt-text fallback.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Step 2: `[![](…)](…/one)`, `[linked text](…/t)` then unlinked image, A links `#heading=h.t1gh83w4yd9f` (Overview; create_doc reported `#missing` in dropped_links), B unlinked, after-table image linked. Step 3: errors for both example.invalid only. Step 4: only image `[![](…)](…/good)` between x/y. Step 6: top image alone, then first/second/unlinked in order. Step 8: `[![](…)](…/bare)`, `[tail](…/block)[![](…)](…/block) after`. Playwright (URL-verified, tc-doc216c.png): the adjacent images widen left to right. Same stale wording as before: step 4 "no text carries b1/b2's link" predates #1099 (fallback `[nope.png](…/b1)` is intended).
+
 ### TC-DOC220: A literal fence line inside a code block doesn't close its export fence (PR #940) ⚠️ requires-oauth
 **Background:** a code-block paragraph used to export inside a fixed three-backtick fence, so a content line of three or more backticks closed the block early and everything after it fell out as ordinary Markdown. The fence is now one longer than the longest backtick run in the content, with a minimum of three.
 
@@ -5355,6 +5549,13 @@ Run 2 (ash).
 `jay`: The exports use four-, five-, seven- and three-backtick fences as expected. markdown-it renders each as one `<pre><code>` holding all lines. Docs trashed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Three: ```` ````\nbefore\n```\nafter\n```` ````; four-backtick line → 5-backtick fence; six → 7; plain → ```` ```\nx = 1\ny = 2\n``` ````. Each is one CommonMark code block by the closing-fence-length rule. Docs trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — (Recorded out of order; it was missed on the first sweep.)
+- Three-backtick doc: ``` ````\nbefore\n```\nafter\n````\n\n ```.
+- Four-backtick doc: a five-backtick fence. Six-backtick doc: a seven-backtick fence.
+- Plain doc: ``` ```\nx = 1\ny = 2\n```\n\n ```.
+
+markdown-it `commonmark` renders each of the first three as one `<pre><code>` holding before / the literal line / after, with nothing falling out of the block.
 
 ### TC-DOC221: Code segments split by an inline image each get a fence sized to their own content (PR #940) ⚠️ requires-oauth
 **Background:** a code-block paragraph with an inline image exports as one fenced block per code segment, with the image between them. Since PR #940, each segment's fence is sized to its own backtick runs, so a literal fence line in one segment doesn't lengthen the other's.
@@ -5388,6 +5589,8 @@ Run 2 (ash).
 `jay`: P=1, image at 12. Export: a four-backtick fence holding `before`, ```` ``` ```` and a blank line, then `![](…)`, then a three-backtick fence holding `mid`/`after`. markdown-it renders `<pre>`, `<img>`, `<pre>`. Doc trashed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Image inserted at P+11=12. Export: ```` ````\nbefore\n```\n\n```` ```` , `![](<uri>)`, ```` ```\nmid\nafter\n``` ````, in order; first block ends with the empty line as described. Doc trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — (Recorded out of order.) `{P}`=1, and the image went in at 12. The export is a four-backtick fence `before\n```\n\n`, then `![](<contentUri>)`, then a three-backtick fence `mid\nafter`. CommonMark renders `<pre><code>`, `<p><img></p>`, `<pre><code>`, with the literal ``` ``` ``` inside the first block. The first block's trailing empty line is the soft break the case describes.
 ---
 
 ## Orphan fileId on inline-image sharing failure (#649)
@@ -5430,6 +5633,8 @@ Run 2 (ash).
 `jay`: All listed tests exist (confirmed with `--co`). TestUploadAndShareImage, TestInsertLocalImages, TestResolveImageSource and TestCreateDocImages are in the 119-test run, all passed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Ran the listed tests in tests/test_docs_images.py and tests/test_docs_content.py with pytest -k (together with TC-DOC192's): 14 passed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Ran the listed tests on `c106f956`: tests/test_docs_images.py (TestUploadAndShareImage + the four insert_local_images orphan tests) 12 passed; tests/test_docs_content.py's six listed _resolve_image_source / TestCreateDocImages tests passed (7 selected incl. TC-DOC192's).
 
 
 ---
@@ -5492,6 +5697,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Wrote tc-doc104-nested-lists.html to the copy. Raw documents().get() (scratch script from Aziz's worktree): E1/E2 nestingLevel 1 glyph ○; C1/C2 level 1 ○ under an empty level-0 ● bullet; A1/A2 ○, A2a ■ level 2; B1/B2 level 1 ALPHA; Case 3 DECIMAL/ALPHA; F2a/F2b level 2 ■; D2a/D2b level 2 under two empty bullets. Playwright-3: matching glyphs (●/○/■, a./b., 1./2.), Case 6 two tiers deep with no parent. The whitespace-only disc paragraphs the case calls pre-existing noise no longer appear. Screenshots shots/2026-11-08-tc-doc190.png, -tc-doc190b.png.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — update_doc_from_file of tc-doc104-nested-lists.html onto a fixture copy. Raw documents().get(): E1/E2 L1 ○, F2a/F2b L2 ■, C1/C2 L1 ○ under an empty L0 bullet, B1/B2 L1 ALPHA, Case 1 ●/○/■, Case 3 one listId DECIMAL L0 + ALPHA L1, D2a/D2b L2 under two empty bullets. No whitespace-only disc paragraphs (#1074 noise gone). Playwright (URL-verified, tc-doc190a/b.png): glyphs as listed, F2a/F2b two tiers deep with no parent.
+
 ---
 
 ### TC-DOC191: A multi-line fenced code block stays one Docs paragraph, and round-trips as one fence (#719) ⚠️ requires-oauth
@@ -5520,6 +5727,8 @@ Run 2 (ash).
 
 **Result (2026-10-19) ✅ PASS — v0.9.3 release pass**
 `jay`: Ran on the doc copy with `write_doc_content` (same pipeline as `create_doc`), all three blocks in one doc. Each block is one paragraph with real \n, no \v. Export: exactly three fences, indentation intact.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — HTML-tag block: 3 body paragraphs + trailing empty, the code one holding all 7 lines joined by `\v`; export is one ``` fence with indentation intact. Plain `def foo()` block: 1 paragraph, 1 fence. Single-line `x = 1`: 1 paragraph, 1 fence.
 ---
 
 ### TC-DOC192: `handle_data`'s implicit top-level paragraph resets all block-open state on open (#417) (unit test)
@@ -5540,6 +5749,8 @@ Run 2 (ash).
 `jay`: `TestBareTopLevelText::test_implicit_paragraph_open_resets_unsupported_content_flag` and `…resets_resumed_flag` passed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — `TestBareTopLevelText::test_implicit_paragraph_open_resets_unsupported_content_flag` passed (in the 14-test run noted under TC-DOC189).
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — `test_implicit_paragraph_open_resets_unsupported_content_flag` passed.
 
 ---
 
@@ -5573,6 +5784,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — create_doc with a literal tab byte before "Child with a literal leading tab": Parent nestingLevel 0, both children nestingLevel 1 in the same list; the child's text has no leading `\t`. Doc permanently deleted.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Parent L0; both children L1 on the same list; "Child with a literal leading tab" text has no leading `\t`.
+
 ---
 
 ### TC-DOC194: An orphan `<li>` outside any `<ul>`/`<ol>` does not take the isolated-bullet-run wrap path (#434 findings 3+4) (unit test)
@@ -5600,6 +5813,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — The three listed `TestBulletDepthEdgeCases` tests: 3 passed.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — The three listed TestBulletDepthEdgeCases tests passed (3 passed).
+
 ---
 
 ### TC-DOC195: A resumed block's genuine trailing `&nbsp;` survives instead of vanishing (issue #444) ⚠️ destructive
@@ -5626,6 +5841,13 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — No error. Structure: bulleted "Item" (0), "Child" (1), then an nbsp paragraph (find_in_doc `\xa0` matches at 12), then "Before", table `cell`, and a final nbsp paragraph (match at 31). Both nbsp survive.
 Stale wording: the third check expects the nbsp after the nested list to be a *bulleted* depth-0 paragraph. Since #1094 a resumed `<li>` segment is a paragraph inside the item, not a new bullet: it's unbulleted at the item's text indent (indentStart = indentFirstLine = 36pt), which is the documented behavior.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — (Recorded out of order. Run on a scratch doc in the run folder, not the fixture.) No error. In order:
+- bullet `Item` L0 and bullet `Child` L1;
+- then a `\xa0` paragraph at indent 36, unbulleted, inside the item;
+- then `Before`, the 1pt spacer, the table, and a `\xa0` paragraph.
+
+Both nbsp segments survive. The first is no longer a "third bulleted paragraph": since #1094, a resumed `<li>` segment is a paragraph inside the item (see stale wording notes).
 
 ### TC-DOC196: Several unreachable image URLs in one document — each fails alone, everything else lands (issue #510) ⚠️ requires-oauth ⚠️ destructive
 
@@ -5677,6 +5899,8 @@ Run 2 (ash).
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — No top-level error; `images` has 3 entries in order: bad1 `doc edit failed: …`, logo no error, bad2 `doc edit failed: …`. Structure: Title H1, "Before text with bold." (bold run), item one/two bullets, image paragraph 53–55 (one slot beyond its "\n"), table a/b/1/2, "After text.". Playwright: logo between the bullets and the table. Screenshot shots/2026-11-08-tc-doc196.png. Doc trashed.
 Stale wording: "nothing renders where the two bad images were" predates #1099 — the alt text "Bad1"/"Bad2" now renders there as the intended fallback (`fallback_text` in each entry).
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — No top-level error; images: bad1 error `doc edit failed: …`, Google logo none, bad2 error `doc edit failed: …`. Structure: Title, "Before text with bold.", Bad1 fallback, item one/two bulleted, image paragraph 53–55 (one slot beyond "\n"), table a/b/1/2, Bad2, "After text.". Playwright (URL-verified, tc-doc196.png): bold visible, logo between bullets and table, alt text Bad1/Bad2 where bad images were. Stale wording (as before): "nothing renders where the bad images were" predates #1099's alt-text fallback.
+
 ---
 
 ### TC-DOC197: `insert_local_images` — a local image over ~179 megapixels is still size-checked, not waved through as "not an image" (PR #801)
@@ -5717,6 +5941,8 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — 14000x13000 1-bit PNG in the scratch dir. results[0]: no fileId, error "Image is 14000x13000 (182.0 megapixels), which exceeds … limit of 25 megapixels …". With auto_downscale=True: no fileId, error ends "Could not auto-downscale it (unreadable or corrupt image, animated, too large to decode safely, or still over the file-size limit after shrinking).". list_files on the run folder: no qa-bomb.png; doc text still has IMGMARKERBOMB. Doc trashed, file removed.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — 14000x13000 1-bit PNG (in scratch dir, not /tmp): results[0] no fileId, error names "14000x13000 (182.0 megapixels)" and "25 megapixels". auto_downscale=True: no fileId, error ends with the exact "Could not auto-downscale it (… still over the file-size limit after shrinking)." sentence. Nothing uploaded to the run folder; marker unchanged.
+
 ---
 
 ### TC-DOC198: `insert_local_images` — an unreadable local file fails with "failed to read local file", not a raw upload error (PR #801)
@@ -5742,6 +5968,8 @@ Run 2 (ash).
 `jay`: chmod 000 PNG: `failed to read local file: [Errno 13] Permission denied: '<path>'`, no `fileId`. Nothing uploaded, marker unchanged.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — chmod 000 PNG in the scratch dir (not /tmp): error exactly `failed to read local file: [Errno 13] Permission denied: '<path>'`, no fileId; nothing uploaded, IMGMARKERNOREAD unchanged. Cleaned up.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — chmod 000 PNG in scratch dir: error exactly `failed to read local file: [Errno 13] Permission denied: '<path>'` (path is the scratch dir's, not /tmp), no fileId; nothing uploaded; marker unchanged.
 
 ---
 
@@ -5791,6 +6019,8 @@ All artifacts trashed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Re-ran the four cases: TC-DOC150 (local path, default revoke) images `[{fileId, shared:false}]`, list_permissions no `anyone`; TC-DOC151 (`drive:`, revoke_sharing=False) `shared:true`, `anyoneWithLink` reader present; TC-DOC152 `fileId, index:9, shared:false`, no `anyone`; TC-DOC165 (auto_downscale, 6000x6000) `downscaled:true, shared:false, index:11` = marker paragraph startIndex, Drive name `qa-oversized.png`, no `anyone`. No `revoke_error` anywhere. Playwright screenshots of each doc (pixel and red image render; get_doc_structure confirms the inlineObject in TC-DOC151, whose 1px image sits under the cursor). Listed unit tests: 28 passed.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — TC-DOC150: images [{fileId, shared:false}], no revoke_error, no anyone grant; screenshot (URL-verified) shows the pixel between "Report" and "After the image.". TC-DOC151 (revoke_sharing=False, drive:): images exactly [{src, fileId, shared:true}], anyoneWithLink/reader present; embed confirmed in the raw doc (pixel too small to see in screenshot). TC-DOC152: fileId, index 9, shared:false, no anyone grant. TC-DOC165: fileId, downscaled:true, shared:false, index 11 = marker's start_index, upload named `qa-oversized.png`, red image renders (URL-verified screenshot). Unit tests: the listed test_docs_images classes 33 passed; test_local_path_uploaded_shared_and_resolved + test_returns_web_content_link_when_drive_provides_it 2 passed.
+
 ---
 
 ### TC-DOC200: Embedding an image that's already link-shared leaves its link in place (PR #842 QA round 1) ⚠️ requires-oauth ⚠️ destructive
@@ -5824,6 +6054,8 @@ Needs a persistent anyone share; ran before the user's explicit sharing approval
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Pixel already `anyoneWithLink` (from TC-DOC151): images `[{src: drive:<id>, fileId, already_shared:true, shared:true}]`, no revoke_error; list_permissions still shows the anyone/reader grant. Control after remove_permission: TC-DOC200b `shared:false`, no already_shared, no anyone grant afterward. Pixel embedded (inlineObject at 1, screenshot shots/2026-11-08-tc-doc200.png).
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — File already anyone-shared: images [{src, fileId, already_shared:true, shared:true}], no revoke_error; anyoneWithLink still present after. Control after remove_permission: TC-DOC200b returned shared:false, no already_shared, and no anyone grant afterward. Visual: image embedded (raw doc shows the inline object; the 1px pixel isn't visibly distinguishable in the URL-verified screenshot).
+
 ---
 
 ### TC-DOC201: `create_doc` reports `downscaled` for an auto-downscaled image (PR #842 QA round 1) ⚠️ requires-oauth ⚠️ destructive
@@ -5853,6 +6085,8 @@ Run 2 (ash).
 `jay`: `create_doc(auto_downscale=True)`: `images[0]` has `fileId`, `downscaled: true`, `shared: false`. Playwright: the red image renders (`tc-doc201.png`). Trashed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — images[0]: `fileId, downscaled:true, shared:false`, no error. Playwright: red image renders (shots/2026-11-08-tc-doc201.png).
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — images[0] {fileId, downscaled:true, shared:false}, no error. Red image renders (URL-verified screenshot tc-doc201.png). Source image in scratch dir instead of /tmp.
 
 ---
 
@@ -5900,6 +6134,8 @@ The scratch script needs a usable OAuth token (see DOC80).
 `jay`: Needs the fixture-owning account's token in a scratch script (the lock script); not available in this pass.
 
 **Result (2026-11-08) ⚠️ PARTIAL — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Empty doc locked readOnly via scratch script (Aziz's worktree token). write_doc_content returned (no raise) `{"error": "doc edit failed: <HttpError 403 … :batchUpdate … \"The caller does not have permission\">", "docId", "images": [{"src": "drive:<pixel>", "fileId": "<pixel>", "shared": false}]}`; list_permissions on the pixel shows no `anyone`. Not run: the LOG_FILE WARNING check — I couldn't locate the jay server's log file without reading its `.env` (no recent *.log in its worktree), deferred to Aziz. Doc unlocked and trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Doc locked readOnly via scratch script. write_doc_content returned (no raise) {error "doc edit failed: HttpError 403 … The caller does not have permission", docId, images [{src drive:ID, fileId, shared:false}]}. list_permissions on the pixel: no anyone grant. Server log (jay's LOG_FILE) has the WARNING naming the doc: "files created by this call: none; pre-existing files: PIXEL_ID; still link-shared by this call: none". Unlocked and trashed.
 
 ---
 
@@ -5955,6 +6191,8 @@ The scratch script needs a usable OAuth token (see DOC80).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — scripts/qa_cancel_insert_local_images.py from Aziz's worktree, all six points: each printed `cancelled at '<point>'; the tool returned nothing` and the WARNING with one created file, `pre-existing files: none`, `still link-shared by this call: none` except `edit --keep-shared` (names its own file). list_permissions: no `anyone` on share/share-fail/edit/inflight/revoke files; `anyoneWithLink` reader present on the keep-shared file (then removed). After refresh_cache, doc text has IMGMARKER883, and INFLIGHT883 and REVOKE883 are both gone (inflight run: `landed: 1`). Doc trashed.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Ran scripts/qa_cancel_insert_local_images.py at share, share-fail, edit, edit --keep-shared, inflight (INFLIGHT883), revoke (REVOKE883). Each printed `cancelled at '<point>'; the tool returned nothing` and the WARNING naming one created file and `pre-existing files: none`; "still link-shared" was the kept file's own ID for --keep-shared and `none` otherwise (share-fail and revoke both logged). list_permissions: no anyone grant on the five revoked files; anyoneWithLink/reader on the kept one. After refresh_cache, get_doc_content (deprecated name, still listed) has IMGMARKER883, and neither INFLIGHT883 nor REVOKE883 (both edits landed; inflight run showed a second "marked dirty (edit landed: yes)").
+
 ## Unreadable source file returns an error — `create_doc_from_file` / `update_doc_from_file` (PR #961)
 
 Both tools read the local file through the shared `_read_doc_source_file` helper. Before PR #961's round 2, a path that existed but wasn't a readable UTF-8 regular file raised out of the tool (`[Errno 21] Is a directory`, `'utf-8' codec can't decode byte 0xe9 ...`) instead of returning `{"error": ...}`.
@@ -5988,18 +6226,20 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Fixtures in the scratch dir. All four calls returned dicts: "Not a regular file: <…/dir.md>" (create and update) and "File is not valid UTF-8: <…/latin1.html> (invalid continuation byte at byte 6)" (create and update). No `dir`/`latin1` doc in the run folder; the copy's content unchanged from the snapshot.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Files in scratch dir (not /tmp), target = fixture copy. Both create_doc_from_file calls and both update_doc_from_file calls returned {"error"} naming the path ("Not a regular file: …dir.md", "File is not valid UTF-8: …latin1.html (invalid continuation byte at byte 6)"), none raised. Run folder has no new Doc; the copy's modifiedTime is unchanged.
+
 ## Comment quoted text is plain text, not HTML-escaped (#984)
 
-Drive returns a comment's `quotedFileContent.value` HTML-escaped (`Caf&#233;`, `&amp;`, `&lt;`, `&quot;`, `&#39;`), and a literal `&amp;` in the anchor as `&amp;amp;`. `add_doc_comment`, `list_doc_comments`, and `get_doc_as_markdown(include_comments=True)` unescape it once. The Markdown export then escapes the quote only as Markdown needs, with `"> "` on every line, and escapes comment authors, text, and replies the same way.
+Drive returns a comment's `quotedFileContent.value` HTML-escaped (`Caf&#233;`, `&amp;`, `&lt;`, `&quot;`, `&#39;`), and a literal `&amp;` in the anchor as `&amp;amp;`. `add_file_comment`, `list_file_comments`, and `get_doc_as_markdown(include_comments=True)` unescape it once (`add_doc_comment` and `list_doc_comments` before #663). The Markdown export then escapes the quote only as Markdown needs, with `"> "` on every line, and escapes comment authors, text, and replies the same way.
 
 ### TC-DOC215: Non-ASCII, `&`/`<`/`"`, literal-entity, and multi-line anchors round-trip as plain text ⚠️ destructive ⚠️ requires-oauth
 **Setup:** `create_doc(title="QA TC-DOC215", folder_id={FOLDER_ID}, content="<p>Café and Tom &amp; Jerry, a &lt; b, say \"hi\" it's &amp;amp; literal</p><p>line one</p><p>line *two* &lt;x&gt;</p>")`, note the returned `docId` as `{SCRATCH_DOC_ID}`
 
 **Steps**
-1. `add_doc_comment(doc_id={SCRATCH_DOC_ID}, content="QA TC-DOC215 a <b> *x*", quoted_text="Café and Tom & Jerry, a < b, say \"hi\" it's")`
-2. `add_doc_comment(doc_id={SCRATCH_DOC_ID}, content="QA TC-DOC215 b", quoted_text="&amp; literal")`
-3. `add_doc_comment(doc_id={SCRATCH_DOC_ID}, content="QA TC-DOC215 c", quoted_text="line one\nline *two* <x>")`
-4. `list_doc_comments(doc_id={SCRATCH_DOC_ID})`
+1. `add_file_comment(file_id={SCRATCH_DOC_ID}, content="QA TC-DOC215 a <b> *x*", quoted_text="Café and Tom & Jerry, a < b, say \"hi\" it's")`
+2. `add_file_comment(file_id={SCRATCH_DOC_ID}, content="QA TC-DOC215 b", quoted_text="&amp; literal")`
+3. `add_file_comment(file_id={SCRATCH_DOC_ID}, content="QA TC-DOC215 c", quoted_text="line one\nline *two* <x>")`
+4. `list_file_comments(file_id={SCRATCH_DOC_ID})`
 5. `get_doc_as_markdown(doc_id={SCRATCH_DOC_ID}, include_comments=True)`
 
 **Checks**
@@ -6024,16 +6264,18 @@ Run 2 (ash).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Steps 1–3 returned quoted_text identical to input (`Café …`, `&amp; literal`, `line one\nline *two* <x>`); list_doc_comments matches. Export quotes: `> Café and Tom & Jerry, a < b, say "hi" it's`, `> \&amp; literal`, `> line one\` / `> line \*two\* \<x>`, each followed by a blank line; comment text `QA TC-DOC215 a \<b> \*x\*`; no `&#233;`/`&quot;`/`&#39;`/`&lt;`. Doc trashed.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Steps 1–3 echoed quoted_text exactly (`Café …`, `&amp; literal`, `line one\nline *two* <x>`); list_file_comments shows the same three; step 1 content unchanged. Export comments: `> Café and Tom & Jerry, a < b, say "hi" it's`, `> \&amp; literal`, `> line one\` / `> line \*two\* \<x>`, each with a blank line before its text; comment 1 rendered `QA TC-DOC215 a \<b> \*x\*`. No `&#233;`/`&quot;`/`&#39;`/`&lt;` in the section.
+
 ### TC-DOC217: Multi-line comment text and indented/rule body paragraphs stay plain text in the Markdown export ⚠️ destructive ⚠️ requires-oauth
-Comment text is plain text, so no line of it may render as Markdown structure, and each line keeps its own line (a hard break, not a soft wrap). Body paragraphs that start with spaces or a tab before a marker, or that are a `---` rule line, stay plain paragraphs too (#993). Replies are covered by unit tests only: the one tool that posts a reply, `resolve_doc_comment`, also resolves the comment, and `include_comments` exports only open ones.
+Comment text is plain text, so no line of it may render as Markdown structure, and each line keeps its own line (a hard break, not a soft wrap). Body paragraphs that start with spaces or a tab before a marker, or that are a `---` rule line, stay plain paragraphs too (#993). Replies are covered by unit tests only: until #663 the one tool that posted a reply, `resolve_doc_comment`, also resolved the comment, and `include_comments` exports only open ones. `reply_to_comment` now posts a plain reply, so a live case for an exported reply is possible.
 
 **Setup:**
 - `create_doc(title="QA TC-DOC217", folder_id={FOLDER_ID}, content="<p>anchor</p>")`, note the returned `docId` as `{SCRATCH_DOC_ID}`
 - `insert_doc_text(doc_id={SCRATCH_DOC_ID}, insertions=[{"index": 1, "text": " - a\n  # h\n---\n\ttab indent\n## Notes\n"}])`
 
 **Steps**
-1. `add_doc_comment(doc_id={SCRATCH_DOC_ID}, quoted_text="anchor", content="Summary\n---\nPoints:\n - a\n   - b\na | b\n-|-\nc | d\n## Notes\n\n    indented *x*")`
-1a. `add_doc_comment(doc_id={SCRATCH_DOC_ID}, quoted_text="Summary\n===  ", content="QA TC-DOC217 setext")` (the trailing spaces after `===` are part of the anchor; Drive keeps them in `quoted_text`)
+1. `add_file_comment(file_id={SCRATCH_DOC_ID}, quoted_text="anchor", content="Summary\n---\nPoints:\n - a\n   - b\na | b\n-|-\nc | d\n## Notes\n\n    indented *x*")`
+1a. `add_file_comment(file_id={SCRATCH_DOC_ID}, quoted_text="Summary\n===  ", content="QA TC-DOC217 setext")` (the trailing spaces after `===` are part of the anchor; Drive keeps them in `quoted_text`)
 2. `get_doc_as_markdown(doc_id={SCRATCH_DOC_ID}, include_comments=True, local_path="/tmp/tc-doc217.md")`
 3. `uv run python -c "from markdown_it import MarkdownIt; print(MarkdownIt('commonmark').enable('table').render(open('/tmp/tc-doc217.md').read()))"`
 
@@ -6056,6 +6298,8 @@ Run 2 (ash).
 `jay`: markdown-it render: no ul/ol/h1/table/pre; one `<h2>` and one `<hr />`. The body is `<p>- a</p>`, `<p># h</p>`, `<p>---</p>`, `<p>tab indent</p>`, `<p>## Notes</p>`. The comment's lines are joined by `<br />` with no trailing `\`, then `<p>indented *x*</p>`. The setext quote is `<blockquote><p>Summary<br />===</p>`, no h1.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — markdown-it commonmark+table render: no ul/ol/h1/table/pre; one `<h2>Comments</h2>` and one `<hr />`; body `<p>- a</p>`, `<p># h</p>`, `<p>---</p>`, `<p>tab indent</p>`, `<p>## Notes</p>`; step 1 comment one paragraph joined by `<br />` (no trailing `\` shown) then `<p>indented *x*</p>`; step 1a `<blockquote><p>Summary<br />===</p></blockquote>`. Doc trashed, file removed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Export (to scratch dir) rendered with markdown-it: no ul/ol/h1/table/pre, exactly one `<h2>` (Comments) and one `<hr />`; body `<p>- a</p>`, `<p># h</p>`, `<p>---</p>`, `<p>tab indent</p>`, `<p>## Notes</p>`; step 1's comment is one paragraph of the nine lines joined by `<br />` with no literal backslash, then `<p>indented *x*</p>`; step 1a's quote is `<blockquote><p>Summary<br />===</p>`, no `<h1>`.
 
 ### TC-DOC218: A trailing-slash `local_path` naming a missing directory creates it; one naming an existing file is refused (issue #990) ⚠️ local-filesystem
 Every capped tool's `local_path` goes through the shared `write_capped_result_to_disk`. Before #990, `dir/` for a directory that didn't exist yet was written as a *file* named `dir`, and `file/` over an existing file overwrote it.
@@ -6091,6 +6335,8 @@ Run 2 (ash).
 `jay`: In my scratch dir. Step 1 wrote `new/sub/<id>.md`: a directory, 267 bytes = `bytes_written`. Step 2 raised "non-directory path component … ends in a path separator", and `blocker` still holds "keep me". Step 3 raised the non-directory error naming `blocker`. Step 4 raised "symlink to a missing target at …/dangling"; `missing` absent. Step 5 raised "symlink to a missing target at …/linkdir/<id>.md"; `elsewhere` absent.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C on `mcp-gee-sweet-jay`** — Run under the scratch dir instead of /tmp, on the copy. Step 1 wrote `.../new/sub/<doc>.md` (sub is a dir; 56 bytes = bytes_written; raw Markdown). Step 2: "…has a non-directory path component at '.../blocker'; local_path ends in a path separator or '.', which makes it a directory target…", blocker still `keep me`. Step 3: "non-directory path component at '.../blocker'". Step 4: "symlink to a missing target at '.../dangling'", `missing` not created. Step 5: "symlink to a missing target at '.../linkdir/<doc>.md'", `elsewhere` not created. Cleaned up.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Tree in scratch dir (not /tmp), doc = fixture copy. Step 1 wrote `new/sub/<id>.md`; `new/sub` is a directory; file 861 bytes = bytes_written. Step 2 refused "…has a non-directory path component at '…/blocker'; local_path ends in a path separator or '.', which makes it a directory target…", blocker still `keep me`. Step 3 "non-directory path component at '…/blocker'". Step 4 "symlink to a missing target at '…/dangling'", `missing` not created. Step 5 "symlink to a missing target at '…/linkdir/<id>.md'", `elsewhere` not created.
 
 ## Backup copy before replacing a doc's content — `write_doc_content` / `update_doc_from_file` (#878)
 
@@ -6182,6 +6428,8 @@ Part A passes; parts B and C need the OAuth scratch script.
 
 **Result (2026-11-08) ⚠️ PARTIAL — ornithomimus release pass, shard C on `jay`** — Parts A, B and C step 6 pass. Step 7 (503 after the copy): the script exited 1 as the disk filled, so its printed message wasn't seen. Doc still reads "before C2"; search_files finds the leftover copy. Step 7's message check not run.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — On the fixture copy. Step 1 returned docId/web_link only; step 2 search found no backup; step 3 "TC-DOC219 after / Replaced." only. Step 4 (scratch script, fill_tables injected) returned the exact "doc edit failed: injected failure. The document's previous content was cleared first; a full copy of it is kept as 'QA-C fixture copy (backup before replace)' (backupId)." plus backupId; step 5 backup holds "TC-DOC219 after / Replaced.". Step 6 (503 after the clear): error "…may have been cleared…" with backupId; doc empty, backup holds "TC-DOC219 before C". Step 7 (503 after /copy): "Couldn't back up the document before replacing its content, so it was left unchanged: … check for it and delete it"; doc still "TC-DOC219 before C2"; search_files found the stray copy. All backups trashed.
+
 ### TC-DOC224: A caller who can edit the doc but can't add to its folder replaces it without a backup, and is told so (#1018) ⚠️ destructive ⚠️ requires-oauth
 #878's backup copy has no `parents`, so it goes into the doc's folder. A caller who can edit the doc but only read or comment on that folder gets 403 `insufficientFilePermissions` on the copy. That caller could write the doc before #878, so the replace now goes ahead without a backup and says so (`docs/design/doc-replace-backup.md`, "The copy fails"). Two identities are needed: the OAuth account owns the fixture, and the service account is the caller. The case runs as a scratch script from the checkout under test, with no MCP server involved, so it needs both `token.json` and service-account credentials in `src/mcp_gee_sweet/.env`. The fixture is a fresh My Drive folder, not `{DOC_ID}`, since the service account needs exactly reader access on the folder and writer access on the doc.
 
@@ -6247,6 +6495,8 @@ The scratch script needs a usable OAuth token (see DOC80).
 
 **Result (2026-11-08) ⏭️ SKIP — ornithomimus release pass, shard C2 on `jay`** — The script needs service-account credentials as well as the OAuth token; Aziz's worktree `.env`/`src/mcp_gee_sweet/.env` set neither `SERVICE_ACCOUNT_PATH` nor `CREDENTIALS_CONFIG`, and borrowing another checkout's key is forbidden (rule 4). Deferred to Aziz.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Case script from Aziz's worktree (OAuth owner + SA caller, both resolved there). A: web_link + the exact "replaced without a backup copy (this account can't add a file to the document's folder)" warning, no error/backupId, text 'TC-DOC224 after'. B: the exact "cleared first and couldn't be backed up (…), so the document may be empty or partly written." error, no backupId. C: ['TC-DOC224 doc']. Log WARNING "Replacing doc … without a backup: this account can't add a file to the document's folder" before A and before B. `cleanup done` printed.
+
 ## Image-share lifecycle: cancellation and cache follow-ups (#909)
 
 `_apply_doc_content` (behind `create_doc`, `create_doc_from_file`, `write_doc_content`, `update_doc_from_file`) and `insert_local_images` now share one temporary-image-share lifecycle, `images.ImageShareLifecycle` (#908). Before this, `_apply_doc_content` sent its content `batchUpdate` even when the call was cancelled during the shielded image gather (#904), and logged nothing when a cancellation arrived during its success-path revoke (#908). Both tools' cancel paths invalidated the doc cache before an in-flight edit landed, or not at all (#907). And `write_doc_content` and a resized `drive:` copy never marked the folder they uploaded into as dirty (#666). TC-DOC203 covers `insert_local_images` on the same lifecycle and should be re-run alongside these.
@@ -6296,6 +6546,8 @@ The scratch script needs a usable OAuth token (see DOC80).
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C2 on `jay`** — Ran `scripts/qa_cancel_insert_local_images.py` from Aziz's worktree (its own token), docs in the C2 run folder. Steps 1–4 each printed `cancelled at '<point>'; the tool returned nothing` and the WARNING with one created file ID, `pre-existing files: none; still link-shared by this call: none`; step 1 ended `batchUpdates sent: 0; landed: 0`. Steps 3 (two `(edit landed: no)` lines), 4 and 5 printed `(edit landed: no)` then `(edit landed: yes)` and `sent: 1; landed: 1`; step 5 logged `Replacing doc … was cancelled; kept its backup copy 1SPM…` with no image WARNING. `list_permissions` on the four image files: no `anyone` grant. After `refresh_cache`, markdown: inflight doc Before/image/After, marker doc image where INFLIGHT909 was, {DOC_ID} empty, backup Before/image/After.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Script runs: steps 1–4 each printed `cancelled at '<point>'` and the image WARNING with one created file, `pre-existing files: none; still link-shared by this call: none` (step 2's revoke included). Step 1: `batchUpdates sent: 0; landed: 0`. Steps 3, 4, 5 each: `(edit landed: no)` from the cancel path, then a later `(edit landed: yes)`, `sent: 1; landed: 1`. Step 5 logged `Replacing doc … was cancelled; kept its backup copy <id>` and no image WARNING. No anyone grant on the four uploads. Docs (read with documents().get): inflight doc Before/image/After; marker doc image where INFLIGHT909 was; main doc empty; backup Before/image/After.
+
 ---
 
 ### TC-DOC223: An image upload or resized copy shows up in a cached folder listing without `refresh_cache`, and a failed edit still names its resized copy (#666) ⚠️ requires-oauth ⚠️ destructive ⚠️ local-filesystem
@@ -6319,7 +6571,7 @@ The scratch script needs a usable OAuth token (see DOC80).
 **Checks**
 - Step 2's second listing includes `qa-oversized-909.png (resized)` with ID `resized_file_id`. Before the fix it showed only the original until `refresh_cache`
 - Step 4's second listing includes `{PIXEL_FILE_ID}` (`qa-fixture-pixel.png`). Before the fix it was missing until `refresh_cache`
-- Step 5 returns `{"error": ...}` with the Docs `batchUpdate`'s 403 "The caller does not have permission", plus a `resized_file_id` different from step 2's. That copy exists and is link-shared even though nothing was embedded; before the fix the error result didn't name it
+- Step 5 returns `{"error": ...}` with the Docs `batchUpdate`'s 403 "The caller does not have permission", plus a `resized_file_id` different from step 2's and `shared: false`. That copy exists even though nothing was embedded; before the fix the error result didn't name it. Since #1183 its share is temporary and revoked on every exit, so `list_permissions(file_id=<that resized_file_id>)` shows no `anyone` permission
 
 **Cleanup:** unlock `{DOC_ID}` with the same script, using `body={'contentRestrictions': [{'readOnly': False}]}`. Trash both steps' `resized_file_id`, `{OVERSIZED_FILE_ID}`, `{ORIG_FOLDER_ID}`, `{PIXEL_FILE_ID}`, and `{DOC_ID}`. `rm /tmp/qa-oversized-909.png`
 
@@ -6332,6 +6584,10 @@ Steps 3–4 pass; steps 1–2 and 5 need an anyone share or the lock script.
 `jay`: Steps 1–2: after caching the originals listing, `insert_inline_image(auto_downscale)` made `qa-oversized-909.png (resized)`, and it showed in the second listing with no `refresh_cache`. Steps 3–4: the default folder is the Shared Drive root (found from a probe upload's parents, which I then trashed). The cached png listing was empty; after `write_doc_content` with the pixel, the second listing showed its `fileId`, with no `refresh_cache`. Step 5 needs the lock script; not run. Artifacts trashed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C2 on `jay`** — Oversized PNG made in the C2 scratch dir (not /tmp). Step 1 cached the originals listing (only `qa-oversized-909.png`); after `insert_inline_image(auto_downscale=True)` (resized_file_id 1WRU…) the second listing included `qa-oversized-909.png (resized)` with that ID. Default folder found by a probe upload's parent (Shared Drive root; probe file and doc trashed before caching). The cached png listing was empty; after `write_doc_content` with the pixel, it showed `{PIXEL_FILE_ID}` 1qqC…. No `refresh_cache` anywhere. Step 5 (doc locked read-only with the lock script) returned the 403 "The caller does not have permission" error plus a new `resized_file_id` 1UMT… (≠ step 2's), which existed with an `anyone` reader share. Unlocked; copies trashed.
+
+**Result (2026-11-29) ✅ PASS — Sky, PR #1679 round 2 (`9a4e69f`).** OAuth user, run folder on the QA Shared Drive; the oversized PNG went under this job's scratch dir instead of `/tmp`, and `{DEFAULT_FOLDER_ID}` is the Shared Drive root. Step 1's listing showed only `qa-oversized-909.png`; step 2 returned `shared: false` and a `resized_file_id`, and the second listing added `qa-oversized-909.png (resized)` with that ID. Step 4's second listing showed `{PIXEL_FILE_ID}` (`images[0]` `shared: false`). No `refresh_cache` anywhere. Step 5 (doc locked with the lock script) returned the 403 "The caller does not have permission" error with `shared: false` and a new `resized_file_id`, different from step 2's. `list_permissions` on both resized copies: no `anyone` permission, so the copy's share is now temporary as #1183 intends. Unlocked; run folder and `{PIXEL_FILE_ID}` trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Originals folder under the run folder; default folder = jay's DRIVE_FOLDER_ID (Shared Drive root). Step 2's second listing (no refresh_cache) shows `qa-oversized-909.png (resized)` with the returned resized_file_id. Step 4's second default-folder listing shows the new `qa-fixture-pixel.png` (images[0].fileId). Step 5 (doc locked): {error 403 "The caller does not have permission", shared:false, resized_file_id} with a different ID from step 2's; no anyone grant on it. Unlocked; pixel, originals folder (with both resized copies and the original) and doc trashed. Side note for Aziz: the Shared Drive root still holds ten `qa-fixture-pixel.png` / `qa fixture pixel é.png` files dated 2026-11-08 from an earlier pass (leftover cleanup, not a defect).
 
 ### TC-DOC225: A writer whose sharing settings block copying is refused by default, and replaces without a backup with `allow_no_backup=True` (#1035) ⚠️ destructive ⚠️ requires-oauth
 When `downloadRestrictions.itemDownloadRestriction.restrictedForWriters` is set on a doc, a writer's backup copy gets 403 `cannotCopyFile` (measured live, 2026-10-14). Unlike #1018's reasons (TC-DOC224), this one refuses by default and replaces without a backup only when the caller passes `allow_no_backup=True` (`docs/design/doc-replace-backup.md`, "The copy fails"). The same writer also gets 403 `cannotExportFile` on an export, so no other kind of backup is possible either. Same two-identity setup as TC-DOC224: the OAuth account owns the fixture, and the service account is the caller. The script runs from the checkout under test with no MCP server involved, so it needs both `token.json` and service-account credentials in `src/mcp_gee_sweet/.env`. Here the service account is a writer on both the folder and the doc, so the folder permission isn't what stops the copy.
@@ -6396,6 +6652,8 @@ The scratch script needs a usable OAuth token (see DOC80).
 
 **Result (2026-11-08) ⏭️ SKIP — ornithomimus release pass, shard C2 on `jay`** — Same reason as TC-DOC224: needs service-account credentials not configured in Aziz's worktree. Deferred to Aziz.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Case script (OAuth owner + SA writer). A: the exact "Couldn't back up … (the document's sharing settings don't allow this account to copy it) … retry with allow_no_backup=True … export_revision …" error, no backupId, text 'TC-DOC225 before'. B: web_link + the exact "replaced without a backup copy (…sharing settings…)" warning, text 'TC-DOC225 after'. C: ['TC-DOC225 doc']. Log: 403 cannotCopyFile before A and B; "Replacing doc … without a backup" before B only. cleanup done.
+
 ### TC-DOC226: A reader blocked from copying is told it can't edit the doc, with or without `allow_no_backup` (#1035) ⚠️ destructive ⚠️ requires-oauth
 With `copyRequiresWriterPermission` set, a caller with only reader access also gets 403 `cannotCopyFile` on the backup copy. `allow_no_backup=True` can't help it, since the clear would fail, so after that copy failure the doc's `capabilities.canEdit` is read. When it's false, the call refuses with an error saying the account can't edit the doc, whatever the flag says (`docs/design/doc-replace-backup.md`, "The copy fails"; PR #1042 QA round 1). Before the fix, the default call said to retry with `allow_no_backup=True`, and that retry logged `Replacing doc … without a backup` and then failed at the clear with a 403. Same two-identity setup as TC-DOC225: the OAuth account owns the fixture, and the service account is the caller, here with reader access on the doc only.
 
@@ -6453,6 +6711,8 @@ The scratch script needs a usable OAuth token (see DOC80).
 
 **Result (2026-11-08) ⏭️ SKIP — ornithomimus release pass, shard C2 on `jay`** — Same reason as TC-DOC224. Deferred to Aziz.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — A and B each exactly {"error": "This account can't edit the document, so it was left unchanged (Drive also refused the backup copy: the document's sharing settings don't allow this account to copy it)."}, no allow_no_backup mention; text 'TC-DOC226 before' both times. Log: 403 cannotCopyFile before each, no "without a backup" line. cleanup done.
+
 ---
 
 ### TC-DOC227: Column widths on tables after the first ⚠️ destructive
@@ -6480,6 +6740,8 @@ Step 1: no `error`, no `backupId`. Step 2: all four tables with their text. Play
 `jay`: #1053 regression. Four-table write: no `error`, no `backupId`, and no `(backup before replace)` copy left. Export has all four tables' text. Playwright (`tc-doc227.png`): Narrow:Wide is 144:288 px (1:2); Third is 300 px, narrower than the page; the fourth table is two equal 100 px columns (the extra `<col>` was skipped); the first table is evenly distributed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C2 on `jay`** — On the C2 fixture copy: step 1 returned no `error`/`backupId`. Markdown export shows all four tables with their text. Playwright (screenshot `.playwright-mcp/C2/2026-11-08-tc-doc227.png`): first table's columns evenly split across the page; Narrow is about half of Wide; Third's single column is narrower than the page; the `a`/`b` table has two equal narrow columns.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Fixture copy. Write returned no error/backupId; export has all four tables' text. Playwright (URL-verified, tc-doc227.png): first table's two columns even and full width; Narrow ≈ half of Wide; Third narrower than the text width; fourth table two equal narrow columns.
 
 ---
 
@@ -6516,6 +6778,8 @@ Step 1: no `error`, no `backupId`. Step 2: all four tables with their text. Play
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C2 on `jay`** — On the C2 fixture copy (export file in the C2 scratch dir, not /tmp). Step 6 printed `False`. Step 5 rendered `<p><strong>first</strong><br># not a heading<br><a href="https://example.com">linked</a><br>tail: anchor one</p>` and `<h2>Heading line<br>subtitle: anchor two</h2>`. Step 7: `a <br>[link](https://example.com/x)<br>b: anchor`; step 8: ``a <br>[`link`](https://example.com/x)<br>b: anchor``.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Fixture copy; export to scratch dir. No U+000B (False). markdown-it: `<p><strong>first</strong><br># not a heading<br><a href="https://example.com">linked</a><br>tail: anchor one</p>` and `<h2>Heading line<br>subtitle: anchor two</h2>`. Step 7: `a <br>[link](https://example.com/x)<br>b: anchor`. Step 8: ``a <br>[`link`](https://example.com/x)<br>b: anchor``.
+
 ---
 
 ### TC-DOC229: Quoted nested and numbered lists keep both the list indent and the quote indent ⚠️ destructive
@@ -6550,6 +6814,8 @@ Re-run after the `develop` merge (with #1088 and the google-auth bump), on a scr
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C2 on `jay`** — On the C2 fixture copy: no `error`. Raw read (firstLine, start): plain (18, 36), plain nested (54, 72), no border; Quoted item one/two (54, 72), Quoted nested (90, 108), Quoted numbered (54, 72), each with a 3pt `borderLeft`. Export: `> - Quoted item one`, `>   - Quoted nested`, `> - Quoted item two`, `> 1. Quoted numbered`, one `>` each; plain items none. Playwright (`.playwright-mcp/C2/2026-11-08-tc-doc229.png`): each quoted glyph sits right of the unquoted one at its level, with a gray bar left of it. Side observation (not a check): the "Quoted nested" row's bar is drawn at its own deeper indent, so the quote's bar steps right and back instead of running as one line beside the quoted list — this is the documented known limitation "A list inside a blockquote draws its own quote bar, offset from the quote's" (`docs/known-limitations.md`, decided in #1242, which is closed; no open issue tracks it). Not one of this case's checks.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — No error. Raw read (indentFirstLine, indentStart): plain (18,36), plain nested (54,72), no border; Quoted item one/two (54,72), Quoted nested (90,108), Quoted numbered (54,72), each with borderLeft. Export: `> - Quoted item one`, `>   - Quoted nested`, `> - Quoted item two`, `> 1. Quoted numbered`, one `>` each; plain items none. Playwright (URL-verified, tc-doc229.png): quoted glyphs right of the unquoted ones at each level, gray bar left of the quoted glyphs. Side observation: the nested quoted item's bar sits at its own deeper indent (staircase bar); that's the documented API limitation in docs/known-limitations.md ("A list inside a blockquote draws its own quote bar", #1242, closed as a documentation ticket) — no open issue; Aziz to judge whether it needs one.
+
 ---
 
 ### TC-DOC230: Adjacent separate quotes render as separate quotes, with space around each ⚠️ destructive
@@ -6575,6 +6841,8 @@ Re-run after the `develop` merge (with #1088 and the google-auth bump), on a scr
 
 **Result (2026-10-24) ✅ PASS — PR #1199 QA round 2 (Kit) @ a211c94**
 `kit`, on a scratch doc in the fixture folder (deleted afterward), not the fixture doc, with the round-2 input. Step 1: no error. Raw read: the six unbordered collapsed separators are in place, and there is none inside "Same quote" or between "List one A"/"B". Of the quoted paragraphs, only "Quote one" has `spaceAbove` 8pt. `spaceBelow` 8pt is on exactly the listed ones, "Quoted para" included. "Quoted H1" is `HEADING_1` with a border and no `spaceAbove`/`spaceBelow` of its own. The list IDs are as expected. Playwright (`2026-10-24-tc-doc230-r2.png`): every separate quote has its own bar and "Same quote" has one bar. Baseline to baseline, "Before."→"Quote one" is 31px and "Quote one"→"Quote two" is 30px. The gap above "Quoted H1" is HEADING_1's, visibly larger than the one above "Quote one".
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — No error. Raw read: unbordered empty separator between each listed pair, none inside "Same quote" or between List one A/B. Only "Quote one" has spaceAbove 8; spaceBelow 8 on all eight listed paragraphs; Quoted H1 HEADING_1 + borderLeft, no own spacing; List one A/B share a listId, List two A differs. "Same quote, first" carries spaceBelow 10 (the #1382 paragraph gap), not 8. Stale wording: "Same quote, first has no spaceBelow" predates #1382's 10pt paragraph gap, which is intended. Playwright (URL-verified, tc-doc230.png): separate bars with gaps, one bar for the same quote, separate inner and list bars, Quoted H1's gap visibly larger.
 
 ---
 
@@ -6602,6 +6870,8 @@ Re-run after the `develop` merge (with #1088 and the google-auth bump), on a scr
 `kit`, on a scratch doc in the fixture folder (deleted afterward), not the fixture doc, with the round-2 input. Step 1: no error. Raw read: both code paragraphs have 8pt above and below, and "Before." and "Between." have neither. Exactly one empty paragraph sits between the tables. It is `NORMAL_TEXT` at full height. The paragraph before the first table is collapsed (`lineSpacing` 1, 1pt). Neither empty paragraph has a `bullet`, an indent or a `borderLeft`. Playwright (`2026-10-24-tc-doc231-r2.png`): the code blocks have visible gaps, and a blank line with no glyph separates the tables. Nothing is visible above the first table, and the list numbers "1." and "2." Both tables still sit indented to the list's indent. That is outside this case's checks and tracked in open #1097. Probe on the same head (`2026-10-24-pr1199-r2-probe.png`): with a quote after two tables, neither empty paragraph has a border or indent. A quote ending in an H2 is kept apart from the next quote by a separator, with the H2's own spacing intact.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C2 on `jay`** — On the C2 fixture copy: no `error`. Raw read: "code one\vsecond line" (one paragraph) and "code two" each `spaceAbove`/`spaceBelow` 8, Courier New; "Before."/"Between." neither. Two 2x2 tables with exactly one empty paragraph between them: NORMAL_TEXT, no `lineSpacing` 1, no 1pt size; the empty paragraph before the first table is collapsed (`lineSpacing` 1, 1pt). Neither has a bullet, indent or border. (Body structure read through the raw read, which also covers step 2's element order.) Playwright (`.playwright-mcp/C2/2026-11-08-tc-doc231.png`): gaps around both code blocks, a blank line between the tables with no glyph, none above the first table, list numbered 1. and 2.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — No error. Raw read: "code one\vsecond line" and "code two" each spaceAbove/Below 8; "Before." none. Exactly one empty paragraph between the tables: NORMAL_TEXT, no lineSpacing, no 1pt font; the one before the first table is collapsed (lineSpacing 1, 1pt). Neither has bullet, indent or border. Playwright (URL-verified, tc-doc231.png): gaps around both code blocks, blank line between tables with no glyph, no visible blank above the first table, list numbered 1./2.; tables now sit at the left margin. Stale wording: "Between." carries spaceBelow 10 and "numbered one" spaceAbove 10 — the #1427 gaps beside a table, intended; the case's "Not a check" note about tables at the list indent is also outdated (#1097 fixed).
 
 ---
 
@@ -6631,6 +6901,8 @@ Re-run after the `develop` merge (with #1088 and the google-auth bump), on a scr
 `kit`, re-run on a scratch doc in the fixture folder (trashed afterward). Every raw-read, HTML-export, and Markdown check holds as in round 1: six tables, none with `margin-left`, header runs `bold` only, body runs empty, and both numbered items share one `listId`. The round-1 probe gaps are covered by TC-DOC233.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C2 on `jay`** — On the C2 fixture copy: no `error`. Raw read: six tables; header runs `bold` only, body runs empty `textStyle`. "Hotel:" bold, "Note:" bold in a `borderLeft` paragraph, "code here" Courier New, "After" HEADING_4, numbered items share a listId. No empty paragraph after any table except the one full-height paragraph between the two K|V tables. Drive HTML export: all six `<table>` styles `border-spacing:0;border-collapse:collapse;margin-right:auto` (no `margin-left`); the `<ol>` has `start="1"`. Markdown body cells plain. Playwright (`.playwright-mcp/C2/2026-11-08-tc-doc232.png`): all tables at the left margin incl. those before the quote and the list; only header rows bold; body cells in body font. The list sat just below the captured viewport; its start number was confirmed from the HTML export's `start="1"`.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — No error. Raw read: six tables, header runs {bold: true} only, body runs {}. "Hotel:" bold; "Note:" bold in a bordered paragraph; "code here" Courier New; "After" HEADING_4; list items bulleted together (export `<ol>` one class). No empty paragraph directly after a table except the one full-height paragraph between the two K|V tables. HTML export: all six `<table>` styles have no margin-left. Export body cells plain. Playwright (URL-verified, tc-doc232.png + tc-doc232b.png): all tables at the left margin, only header rows bold, body cells normal font/colour, list starts at 1.
 
 ---
 
@@ -6667,6 +6939,8 @@ Re-run after the `develop` merge (with #1088 and the google-auth bump), on a scr
 `sky`, after `/mcp reconnect`, with the same scope and method as round 1 (scratch doc, trashed afterward). Step 5: `1. step one`, the `A | B` table, `2. step two`.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C2 on `jay`** — On the C2 fixture copy: steps 1, 3, 4 no `error` (step 3 styled [10, 23), "Old heading" through the final empty paragraph, HEADING_2). Raw read after step 4: no HEADING_2; "Intro para"/"After bold" NORMAL_TEXT, no `indentStart`. "step one" bulleted; the empty paragraph before A|B unbulleted and collapsed; "step two" is a literal `2.\tstep two` item at the list's indents (see top: the shared-listId and two-`<ol>` checks are stale since #1118). Both tables' header runs `bold` only, body runs empty. "quote a"/"quote b" `borderLeft` 3 and `indentStart` 36. HTML export: A|B table no `margin-left`; Q|R sits in the #1122 quote-bar wrapper (`margin-left:26.5pt`, inner table none — the 36pt/no-bar check is stale, see top). Markdown: `1. step one`, `2. step two`. Playwright (`.playwright-mcp/C2/2026-11-08-tc-doc233.png`): A|B at the left margin aligned with "Intro para"; numbers 1. and 2.; Q|R aligned to the quote text inside the quote's continuous bar; nothing reads as a heading.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Steps 1, 3, 4 no error (step 3 styled 10–23, the heading and trailing empty paragraph). After step 4: no HEADING_2 anywhere; Intro/After NORMAL_TEXT, no indent. Empty paragraph before A|B has no bullet. Both tables' headers {bold} only, bodies {} (Q|R read inside its wrapper). quote a/b bordered, indentStart 36. A|B `<table>` no margin-left. Export reads "1. step one" … "2. step two". Playwright (URL-verified, tc-doc233.png): A|B at the left margin, numbers 1./2., Q|R aligned with the quote text, nothing a heading. Stale wording (behaviour now intended by later design): "step two" is the #1118 literal item `2.\tstep two` at the list indent, not in step one's list (a table between lists ends a list), so "share one listId" and "two `<ol>` with start 1/2" no longer hold (export has one `<ol>`); Q|R is the #1122 quote-bar wrapper, so its export margin is 26.5pt (36 minus the bar offset) and it shows a gray bar, where the case expects 36pt and no bar.
 
 ---
 
@@ -6710,6 +6984,8 @@ Re-run after the `develop` merge (with #1088 and the google-auth bump), on a scr
 **Result (2026-10-25) ✅ PASS — PR #1215 QA round 4 (Kit) @ 5d2b4e8**
 `kit`: steps 1–2 returned no error, and the `images` entries match round 3. The raw reads match rounds 1–3 row by row, and step 2 reads `[IMG] and [IMG]`. Playwright (`2026-10-25-tc-doc234-r4.png`) matches. Probes (not Checks): the body retry with three unfetchable images plus a linked logo, and the cell batch split, give the same raw reads as round 3. Docs trashed.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — No error on either create. images has 8 entries; only example.invalid has `error: "doc edit failed: insertInlineImage: There was a problem retrieving the image…"` (plus `fallback_text: "nope.png"`). Raw read: row 0 `Text then [IMG] then text` / `[IMG][IMG]` / `After`; row 1 `[IMG]` (inlineObjectElement link https://example.com/linked) / `bad: nope.png end` / `plain`. Second table: `Lead [IMG]`, nested table `[IMG] inner`, `tail [IMG]`; "Final paragraph" after. Step 3: `| Two | ![](…) and ![](…) |`. Playwright (URL-verified, tc-doc234.png): logos in every [IMG] cell, none in bad:, nested table between Lead and tail. Stale wording: `bad:  end` (no image text) predates #1099; the alt-text fallback `nope.png` is intended.
+
 ---
 
 ### TC-DOC235: Line breaks and block content inside a table cell survive HTML parsing ⚠️ requires-oauth ⚠️ destructive
@@ -6747,6 +7023,8 @@ Re-run after the `develop` merge (with #1088 and the google-auth bump), on a scr
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C2 on `jay`** — No `error`. Raw read, first table: cell 0 `para one` / `para two` as two paragraphs; cell 1 `line1` / `  line2` on separate lines; cell 2 `linked` keeps its link to https://example.com/x, then `after` on its own line. Second table: the outer cell holds the nested table between two empty (`"\n"`) paragraphs, none made of indentation spaces. `End` is its own paragraph after it. Side observation (not a check): the cell's `<pre>` text has no Courier New (cell `<pre>` only switches off trimming, html_parser.py ~1654), so it doesn't read as code the way a body `<pre>` does — filed as #1417 ( #1221 is related but about source newlines).
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — No error. Raw read: cell 0 `para one` / `para two` as two paragraphs; cell 1 `line1` / `  line2` on separate lines; cell 2 `linked` carries link https://example.com/x, then its own paragraph mark, `after` on the next line (the out-of-scope source-newline behaviour). Second table's outer cell: empty `\n`, nested table (`inner`), empty `\n` — no indentation-space paragraphs. `End` is its own paragraph after it.
+
 ---
 
 ### TC-DOC236: `get_doc_as_markdown` numbers each ordered item as Docs does, across an interrupting table and nested sublists (#1208) ⚠️ requires-oauth ⚠️ destructive
@@ -6759,9 +7037,9 @@ Re-run after the `develop` merge (with #1088 and the google-auth bump), on a scr
 
 **Checks**
 - Step 1 returns no `error` key
-- Step 2, Docs' own numbering: `1. a`, `1. a1`, `2. a2`, `2. b`, `1. b1`, then the table, `3. c`, `Aside`, `1. x`, `2. y`. If Docs numbers any item differently, the case's premise has changed: report it rather than checking step 3 against this list
-- Raw `documents().get()` read: `a` through `c` share one `listId`, and `x`/`y` share a different one
-- Step 3: every list item's marker matches step 2's number for that item, including `3. c` after the table and `1. x` starting the second list. (The sublist's indent is #1128, not checked here)
+- Step 2, Docs' own numbering: `1. a`, `1. a1`, `2. a2`, `2. b`, `1. b1`, then the table, `1. c`, `Aside`, `1. x`, `2. y`. If Docs numbers any item differently, the case's premise has changed: report it rather than checking step 3 against this list. Since #1118 (PR #1368) the write side keeps the `1. c` after the table as a list of its own starting at 1, as CommonMark reads it; before that it joined `a`'s list as `3. c`. A Docs list continuing past a table is TC-DOC233 step 5
+- Raw `documents().get()` read: `a` through `b1` share one `listId`, `c` has its own, and `x`/`y` share a third
+- Step 3: every list item's marker matches step 2's number for that item, including `1. c` after the table and `1. x` starting the last list. Each sublist item is indented 3 spaces, under its parent's text (#1128)
 
 **Cleanup:** trash the doc
 
@@ -6772,6 +7050,11 @@ Re-run after the `develop` merge (with #1088 and the google-auth bump), on a scr
 `sky`, after `/mcp reconnect`, on a fresh doc (trashed afterward). Steps 1–3 read the same as round 1: txt export `1. a`, `1. a1`, `2. a2`, `2. b`, `1. b1`, the table, `3. c`, `Aside`, `1. x`, `2. y`. `a`–`c` share one `listId` and `x`/`y` another. `get_doc_as_markdown` matches item for item. No sublist here starts past 1, so the new `1.` fallback isn't exercised live: the API can't write `startNumber`, and the case is unit-tested.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C2 on `jay`** — No `error`. Docs' txt export: `1. a`, `1. a1`, `2. a2`, `2. b`, `1. b1`, table, `1. c`, `Aside`, `1. x`, `2. y` — the premise changed for `c` (Docs says `1.`, the case expected `3.`; source `1. c` starts a new list under #1118, see top). Raw read: a–b1 share listId …3p5s90, `c` has its own (…4bbk7l), x/y share …d4968y. Step 3's markers match Docs for every item: `1. a`, `1. a1`, `2. a2`, `2. b`, `1. b1`, `1. c`, `1. x`, `2. y`.
+
+**Result (2026-11-17) ✅ PASS — Kit, PR #1539 round 2 @ 5b48603d**
+`mcp-gee-sweet-kit`, reconnected after the reset. No `error`. Docs' txt export: `1. a`, `1. a1`, `2. a2`, `2. b`, `1. b1`, the table, `1. c`, `Aside`, `1. x`, `2. y`. `get_doc_structure`: `a`–`b1` share one `listId`, `c` has its own, `x`/`y` share a third. Same premise change the release pass found. This round updated the checks to match (#1118, PR #1368). Step 3: `1. a`, `   1. a1`, `   2. a2`, `2. b`, `   1. b1`, then `1. c`, `1. x`, `2. y`. Every marker matches Docs, and each sublist item is at 3 spaces (#1128). Doc trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — No error. Docs txt export: 1. a, 1. a1, 2. a2, 2. b, 1. b1, table, 1. c, Aside, 1. x, 2. y — matches the premise. Raw read: a–b1 share one listId, c its own, x/y a third. Export: `1. a`, `   1. a1`, `   2. a2`, `2. b`, `   1. b1`, table, `1. c`, `Aside`, `1. x`, `2. y` — sublists indented 3 spaces.
 
 ### TC-DOC237: A Docs edit tool cancelled while its edit is in flight re-invalidates the doc cache once the edit lands (#1030) ⚠️ requires-oauth ⚠️ destructive
 
@@ -6802,6 +7085,8 @@ Re-ran both steps on a fresh doc (trashed afterward) from the `kit` checkout at 
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C2 on `jay`** — Ran `scripts/qa_cancel_inflight_write.py` from Aziz's worktree on a fresh doc in the C2 folder. Both `insert_doc_text` and `insert_doc_table` printed `(write landed: no)`, `cancelled <tool> while its write was in flight; the tool returned nothing`, `(write landed: yes)`, and `writes sent: 1; landed: 1`. After `refresh_cache(doc_id)`, `get_doc_structure` shows the 1x1 table at the start of the body and `INFLIGHT1030 Before` after it.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Both steps printed `doc cache marked dirty … (write landed: no)`, `cancelled <tool> while its write was in flight; the tool returned nothing`, `… (write landed: yes)`, `writes sent: 1; landed: 1`. After refresh_cache, get_doc_structure: a 1x1 table at the start of the body (after the required empty paragraph), then `INFLIGHT1030 Before`. Doc trashed.
+
 
 ---
 
@@ -6829,6 +7114,8 @@ Re-ran both steps on a fresh doc (trashed afterward) from the `kit` checkout at 
 Run against PR #1110's merge in an isolated service-account sandbox on a Shared Drive. Step 1: runs `\t`, `inlineObject` `[2,3)`, `after\n`; paragraph text `"\tafter\n"`. Third paragraph: `X`, `inlineObject` `[21,22)`, ` `, `inlineObject` `[23,24)`, `Y\n`. All three IDs match the raw `inlineObjects` keys. `plain text\n` has one run with no `type` key. Step 2 left `[1,8) '\tafter\n'`. Step 3 left `[1,2)` image then `after\n`. Doc trashed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C2 on `jay`** — Setup as written (googlelogo PNG, 60x20, at 21, 20, 2). Step 1: first paragraph runs `\t`, an `inlineObject` run `[2, 3)` (id kix.yd6jyb7mrgda, a key of the raw `inlineObjects`), `after\n`; paragraph text `"\tafter\n"`. Third paragraph: `X`, inlineObject `[21, 22)`, ` `, inlineObject `[23, 24)` (distinct IDs), `Y\n`. Second paragraph one text run with no `type`. Step 2 (`delete_doc_range` [2, 3)) left `\tafter` (find_in_doc). Step 3: image re-inserted at 2, then [1, 2) deleted; raw read shows `[IMG]after\n` (I skipped the intermediate `get_doc_structure` in step 3, which feeds no check).
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Step 1: first paragraph runs `\t`, inlineObject [2,3) (ID present in raw inlineObjects), `after\n`; text still `"\tafter\n"`. Third paragraph: two inlineObject runs with distinct IDs at [21,22) and [23,24). Second paragraph one text run, no `type` key. Step 2 left `\tafter\n`. Step 3 left inlineObject [1,2) then `after\n`. Doc trashed.
 
 ---
 
@@ -6865,6 +7152,8 @@ Run against PR #1138's merge in an isolated service-account sandbox on a Shared 
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C2 on `jay`** — Five `create_doc_from_file` calls plus the seed's `update_doc_from_file`, all without error. Raw read: both heading Docs (create and update) read HEADING_2 "Decisions", one NORMAL_TEXT blank paragraph with `spaceAbove`/`spaceBelow` 0 (unit-only), `lineSpacing` 1 and a 1pt newline, then the 3x2 table; no second heading. Every cell paragraph NORMAL_TEXT; "After the table." NORMAL_TEXT. The normal, bullet and quote Docs' blank paragraphs have the same collapse; the bullet one has no `bullet`, the quote one no `borderLeft`/`indentStart`.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Heading doc (create and the seed doc after update_doc_from_file): HEADING_2 "Decisions", one NORMAL_TEXT blank paragraph (lineSpacing 1, spacing 0, 1pt font on its newline), the table; no second heading; all 6 cell paragraphs NORMAL_TEXT; "After the table." plain NORMAL_TEXT (spaceAbove 10 is the #1427 gap). Normal, bullet and quote docs: same collapse on the blank paragraph, no bullet, no borderLeft or indent. Docs left in the run folder for the final trash.
+
 ---
 
 ## Link targets without a URI scheme (#1120)
@@ -6882,13 +7171,14 @@ Run against PR #1138's merge in an isolated service-account sandbox on a Shared 
 
 **Checks** (raw `documents().get()`)
 - `./guide.md`, `/guide.md` and the table cell's `cell rel` are plain text with their link text kept and no `link`, through all three entry points.
-- Each of the three calls returns `dropped_links` of exactly `[{"url": "./guide.md", "reason": "no_scheme"}, {"url": "/guide.md", "reason": "no_scheme"}]`. The list holds distinct targets, so `cell rel`'s `./guide.md` shares the body link's entry.
+- The HTML and write calls return `dropped_links` of exactly `[{"url": "./guide.md", "reason": "no_scheme"}, {"url": "/guide.md", "reason": "no_scheme"}]`. The Markdown call returns those two, then `{"url": "javascript:alert(1)", "reason": "unsafe_scheme"}`, `{"url": "data:text/plain,hi", "reason": "unsafe_scheme"}` and `{"url": "vbscript:msgbox", "reason": "unsafe_scheme"}`, in that order (since #1238). The list holds distinct targets, so `cell rel`'s `./guide.md` shares the body link's entry.
+- Since #1238 (#1290), the `script`, `data` and `vbscript` paragraphs read exactly `script`, `data` and `vbscript`, with no `link` and no `[`/`](` source, and `file` is linked to `file:///tmp/qa.txt`.
 - `//example.com/x` is linked as `https://example.com/x` through all three entry points, and isn't in `dropped_links`.
 - `HTTPS://Example.com`, `Mailto:qa@example.com`, `tel:+15555550100`, `ftps://example.com/f`, `vscode://file/tmp/qa.txt`, `https://example.com/ok` and the image link `https://example.com/imglink` are stored exactly as written, and no call fails.
 - The padded HTML target is stored as `https://example.com/x`.
 - Both `#target-heading` anchors (body and table cell) resolve to the heading's `headingId`.
 - The linked image keeps its link.
-- Observation only, not a PASS/FAIL check: record what `file:///tmp/qa.txt`, `javascript:alert(1)`, `data:text/plain,hi` and `vbscript:msgbox` become. Whether the script schemes should be stored is #1189's question (now bundled in #1238), so this case doesn't judge it.
+- TC-DOC291 covers the script schemes at the other entry points.
 
 **Cleanup:** `delete_file` each doc.
 
@@ -6902,6 +7192,12 @@ Run against PR #1149's merge in an isolated service-account sandbox on a Shared 
 `mcp-gee-sweet-rio` (OAuth) at PR head 68f2dc91, whose `src/` matches `develop` b2f868f2. The Docs went into the Shared Drive default folder, and the raw `documents().get()` came from a fresh interpreter. All three calls returned no error and `dropped_links` exactly `[{"url": "./guide.md", "reason": "no_scheme"}, {"url": "/guide.md", "reason": "no_scheme"}]`. `relative`, `root relative` and `cell rel` are plain text with no `link`. `protocol relative` is linked to `https://example.com/x` in all three Docs, and the padded HTML target is stored as `https://example.com/x`. Stored as written: `HTTPS://Example.com`, `Mailto:qa@example.com`, `tel:+15555550100`, `ftps://example.com/f`, `vscode://file/tmp/qa.txt`, `https://example.com/ok`, and the image link `https://example.com/imglink`. The Markdown body anchor, the cell anchor and the HTML anchor each became `…/edit?tab=t.0#heading=<the heading's headingId>`, the Doc's own `HEADING_2`. Observation: same as the run above. `file:`, `javascript:`, `data:` and `vbscript:` paragraphs hold their literal Markdown source, now tracked as #1290. Docs trashed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C2 on `jay`** — All three calls returned exactly `dropped_links: [{"url": "./guide.md", "reason": "no_scheme"}, {"url": "/guide.md", "reason": "no_scheme"}]` and no error. Raw read: `relative`, `root relative` and `cell rel` plain text, no link, in every Doc; `//example.com/x` linked `https://example.com/x` everywhere; HTTPS://Example.com, Mailto:qa@example.com, tel:+15555550100, ftps://example.com/f, vscode://file/tmp/qa.txt, https://example.com/ok and the image's https://example.com/imglink stored as written; the padded HTML target stored `https://example.com/x`. Both `#target-heading` anchors (body and cell) point at `…#heading=h.t5bb9q3m2iy0`, the heading's own headingId (HTML Doc: h.gpfi0zp3fk6z, matches). Observation (#1238's question): `file:`, `javascript:`, `data:` and `vbscript:` links land as their literal Markdown source text, e.g. `[file](file:///tmp/qa.txt)`, unlinked.
+
+**Result (2026-11-30) ✅ PASS — Kit, PR #1692 round 1 (`2926f78`).** `mcp-gee-sweet-kit` (OAuth), run folder in the Shared Drive, raw `documents().get()` from a fresh interpreter. The HTML and write calls returned `dropped_links` exactly `[{"url": "./guide.md", "reason": "no_scheme"}, {"url": "/guide.md", "reason": "no_scheme"}]`. The Markdown call returned those two, then `javascript:alert(1)`, `data:text/plain,hi` and `vbscript:msgbox` as `unsafe_scheme`, in that order. `relative`, `root relative` and `cell rel` are plain text with no `link`. The `script`, `data` and `vbscript` paragraphs read exactly `script`, `data`, `vbscript`, with no `link` and no `[`/`](` source, and `file` is linked to `file:///tmp/qa.txt`. `protocol relative` is linked to `https://example.com/x` in all three Docs, and the padded HTML target is stored as `https://example.com/x`. Stored as written: `HTTPS://Example.com`, `Mailto:qa@example.com`, `tel:+15555550100`, `ftps://example.com/f`, `vscode://file/tmp/qa.txt`, `https://example.com/ok`, and the image link `https://example.com/imglink`. The Markdown body anchor, the cell anchor and the HTML anchor each resolved to `…/edit?tab=t.0#heading=<that Doc's heading's headingId>`. Run folder trashed.
+
+**Result (2026-11-30) ✅ PASS — Kit, PR #1692 round 2 (`b11b7fd`).** Re-run after round 1's fixes changed `links._judge`, on `mcp-gee-sweet-kit` (OAuth), run folder in the Shared Drive, raw `documents().get()` from a fresh interpreter. Every check gave the same results as round 1: the same `dropped_links` from each call (the Markdown call with the three `unsafe_scheme` entries after the two `no_scheme` ones); `relative`, `root relative`, `cell rel`, `script`, `data` and `vbscript` plain with no `link`; `file` linked to `file:///tmp/qa.txt`; `//example.com/x` and the padded HTML target stored as `https://example.com/x`; every schemed target and the image link stored as written; and all three anchors resolved to their Doc's own `headingId`. Run folder trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — dropped_links: Markdown = ./guide.md, /guide.md (no_scheme), then javascript:alert(1), data:text/plain,hi, vbscript:msgbox (unsafe_scheme) in that order; HTML and write = exactly the two no_scheme entries. Raw read: relative, root relative and `cell rel` unlinked plain text; script/data/vbscript paragraphs read exactly `script`/`data`/`vbscript` unlinked; `file` → file:///tmp/qa.txt; `//example.com/x` → https://example.com/x in all three; HTTPS://Example.com, Mailto:, tel:, ftps:, vscode:, ok, and the image link stored as written; padded HTML target stored https://example.com/x; body and cell `#target-heading` → `…#heading=<the heading's headingId>`.
 
 ---
 
@@ -6935,6 +7231,11 @@ Run against PR #1164's merge in an isolated service-account sandbox on a Shared 
 `mcp-gee-sweet-jay` (OAuth) at `develop` b2f868f2's code (markdown-it), in `{FOLDER_ID}`, raw `documents().get()` from a fresh interpreter. `tc-doc242-loose.md`: `a\n`/`b\n` (●), `a\n`/`b\n` (`DECIMAL`), `a\n`/`b\n` with a left border at `indentStart` 72pt, `a`/`a1`/`b` at levels 0/1/0, `☑ done`/`☐ todo`, then `t1`/`t2`. Each group has a `listId` of its own shared by its items, and the only empty paragraphs are the five separators and the body's final paragraph. `tc-doc242-loose.html`: `a\n`/`b\n` in one list with no padding, `styled` a `SUBTITLE` paragraph with no bullet, `plain` a bullet item, then the final empty paragraph. Docs trashed.
 
 **Result (2026-11-08) ❌ FAIL — ornithomimus release pass, shard C2 on `jay`** — Markdown Doc passes every check: `a`/`b` one ● list; `a`/`b` one DECIMAL list; quoted `a`/`b` one list with `borderLeft`; `a`/`a1`/`b` levels 0/1/0; `☑ done`/`☐ todo`; tight `t1`/`t2` one list; the only empty paragraphs are the five rule separators and the final one; item text `a\n`/`b\n`. HTML Doc: the first list is `a\n`/`b\n` in one list with no padding, and `styled` is SUBTITLE with no bullet, but an **empty bulleted paragraph** (listId …uv5e4o, the same list as `plain`) now sits before `styled`, and `styled` is indented 36pt as a block inside that item. That breaks "In the HTML Doc, the only [empty paragraph] is the body's final paragraph" (the 2026-10-29 run had none). Cause: #1075 (PR #1322, after that run) makes an `<li>` that holds only a block an empty bullet. A browser draws `<li><p data-style="subtitle">styled</p></li>` with the marker on "styled"'s own line, not as an empty bullet line above it. Filed as #1414, a regression from #1075 (PR #1322); if Aziz decides #1075's behavior is intended here, this check is stale instead.
+
+**Result (2026-11-14) ✅ PASS — after PR #1447**
+Run in an isolated service-account sandbox on a Shared Drive, HTML fixture only (`create_doc_from_file`), raw `documents().get()`. `a\n`/`b\n` are one list with no padding. `styled` is a `SUBTITLE` paragraph with no bullet, and no empty bulleted paragraph sits before it. `plain` is a bullet item, then the final empty paragraph. The Markdown fixture wasn't re-run (#1414 doesn't touch it). TC-DOC257 has #1414's other shapes. Doc trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Markdown doc: `a`/`b` one bullet list; `1. a`/`2. b` one DECIMAL list; quoted list one list with borderLeft on both; `a`/`a1`/`b` one list at levels 0,1,0; `☑ done`/`☐ todo`; tight `t1`/`t2` one list. The only empty paragraphs are the five `---` rules and the final one; item text `a\n`, `b\n` clean. HTML doc: `a`/`b` one list, no stray whitespace; `styled` is SUBTITLE with no bullet (indented 36pt under the list, the #1414 behaviour); only the final empty paragraph.
 
 ---
 
@@ -7026,6 +7327,8 @@ asyncio.run(main())
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C2 on `jay`** — On the C2 fixture copy (scripts run from Aziz's worktree with its token, {DOC_ID} = the copy). Step 1: `docId`/`web_link`, no `error`; `images` = logo (no error) and `/tmp/tc-doc243-missing.png` with `error` "No file found at '/tmp/tc-doc243-missing.png'" and `fallback_text` "Missing". Step 2: heading, logo linked to good-link, `[Missing](https://example.com/bad-link)` alone in its paragraph, "After the images.". Both step 3 runs printed `{'error': "Couldn't convert the content, so the document was left unchanged: RuntimeError: injected parser failure", 'docId': …}`. Step 4 and step 6 (after step 5 printed `cancelled`): content unchanged, `search_files` for "QA-orn-C2-fixture-copy (backup before replace)" empty.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Fixture copy; missing image path in the scratch dir instead of /tmp. Step 1: no error; images = logo (no error) + missing with `error "No file found at '…'"` and `fallback_text "Missing"`. Step 2: heading, `[![](…)](https://example.com/good-link)`, `[Missing](https://example.com/bad-link)`, "After the images.". Step 3 both runs printed exactly the "Couldn't convert the content…injected parser failure" error with docId. Step 5 printed `cancelled`. After refresh_cache the export is identical to step 2's, and search_files for "QA-C fixture copy (backup before replace)" finds nothing (checked once after parts B and C together, not separately after B).
+
 ---
 
 ### TC-DOC244: `get_doc_as_markdown` keeps a block inside a list item in the item, and a bulleted heading as `- # Title` ⚠️ requires-oauth ⚠️ destructive
@@ -7116,10 +7419,10 @@ asyncio.run(main())
 - LB-11: `   > First quote.` and `   > Second quote.`, separated by at least two blank lines, before `2. Next item`
 - LB-12: `    Inner second paragraph` (4 spaces), then `- Outer two`
 - LB-13: `> 1. Quoted one`, `>`, `>    More of quoted one`, `>`, `> 2. Quoted two`
-- LB-14: the table at the margin (no leading spaces), then `1. Step two`: the write side makes two Docs lists here, so the table is outside the list. The second list starts at 1, not 2, because the write side ignores `start` (#1118)
+- LB-14: the table at the margin (no leading spaces), then `2. Step two`: the table is outside the list. Since #1118 (PR #1368) the write side keeps the source's `2.`, so the export writes it too
 - Step 3's export equals step 2's. (Until #1096, LB-10's rule exported as an empty paragraph, which the re-import dropped, so step 3 had two fewer blank lines there.)
 - Step 4, W-1: every line from `> - a` through `> - c` starts with `>`; the table lines are `>   | …` (the quote, then 2 spaces)
-- W-2: the table lines indented 3 spaces between `1. a` and `- b`, then `2. c`. (`- b` itself is indented 2 spaces, which is #1128)
+- W-2: the table lines indented 3 spaces between `1. a` and `   - b` (also 3 spaces, under `a`'s text, #1128), then `2. c`
 - W-3: the table lines indented 2 spaces (in a), not 4 (in b), before `- c`
 - W-4: `> > b` at the margin, not `  > b`
 - An ambiguous block that ends a list's last item reads as outside the list (`docs/known-limitations.md`)
@@ -7136,6 +7439,11 @@ asyncio.run(main())
 `mcp-gee-sweet-sky` at 28c464a4, reconnected, on scratch docs in `{FOLDER_ID}`. Run because the PR rewrote the export's block separator (`_OpenItems.separator`). Step 2: every LB check holds, LB-10 now `   ---`, a blank line, `   After the rule`, then `2. Next item`. Step 3's export is byte-identical to step 2's (diffed). Step 4: W-1 keeps `>` on every line, with the table at `>   | …`; W-2 has the table at 3 spaces, `  - b` (#1128), then `2. c`; W-3 has the table at 2 spaces, then `- c`; W-4 is `> > b` at the margin, then `After.`. Scratch docs trashed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C2 on `jay`** — All three creates without error. Step 2: LB-04 `   Second paragraph…` (3 spaces) between items; LB-05 fence and code at 3 spaces; LB-06 `  > Quoted text inside the item.` (one `>`; no `> >` anywhere except W-4's source); LB-07 table lines at 3 spaces between items; LB-08 `- # Heading inside an item` then `- Plain item after it`; LB-10 `   ---`, blank, `   After the rule` before `2. Next item`; LB-11 `   > First quote.` and `   > Second quote.` with three blank lines between; LB-12 `    Inner second paragraph` (4) then `- Outer two`; LB-13 `> 1. Quoted one`, `>`, `>    More of quoted one`, `>`, `> 2. Quoted two`; LB-14 table at the margin, then `2. Step two` (the check's `1.` is stale since #1118, see top). Step 3 (re-import via `create_doc_from_file` of the saved step-2 export rather than pasting it into `create_doc`; same converter): export byte-identical to step 2. Step 4: W-1 every line `>`-prefixed, table `>   | …`; W-2 table at 3 spaces between `1. a` and `  - b` (#1128), then `2. c`; W-3 table at 2 spaces before `- c`; W-4 `> > b` at the margin.
+
+**Result (2026-11-17) ✅ PASS — Kit, PR #1539 round 2 @ 5b48603d**
+`mcp-gee-sweet-kit`, reconnected after the reset. Steps 1 and 3 ran through `create_doc_from_file`, the same converter as the release pass. Step 2: every LB check holds. LB-09's children are now `   - Child of one` (3 spaces, under `1. `'s text; they were at 2 before #1128). LB-14 is the table at the margin, then `2. Step two`. This round updated that check, which had been stale since #1118. Step 3: byte-identical to step 2 (`cmp`). Step 4: W-1 has `>` on every line and the table at `>   | …`; W-2 has the table at 3 spaces, then `   - b` (3 spaces, #1128), then `2. c`; W-3 has the table at 2 spaces before `- c`; W-4 has `> > b` at the margin. Docs trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Step 2 export: LB-04 second paragraph at 3 spaces; LB-05 fence at 3 spaces between items; LB-06 `  > Quoted text inside the item.` (one `>`); LB-07 table at 3 spaces; LB-08 `- # Heading inside an item`; LB-10 `   ---`, blank, `   After the rule`, then `2. Next item`; LB-11 two indented quotes separated by blank lines; LB-12 `    Inner second paragraph` then `- Outer two`; LB-13 exact; LB-14 table at the margin then `2. Step two`. No stray `> >`. Step 3 round-trip export byte-identical to step 2's. Step 4: W-1 every line `>`-prefixed, table `>   | …`; W-2 table at 3 spaces then `   - b`, `2. c`; W-3 table at 2 spaces before `- c`; W-4 `> > b` at the margin.
 
 ### TC-DOC245: A file's relative image path resolves against the file, and a replace uploads its local images to folder_id, the server default, or the doc's own folder (#1121, #1139) ⚠️ requires-oauth ⚠️ destructive
 **Purpose:** `create_doc_from_file`/`update_doc_from_file` resolved a relative image path against the server's working directory, so a README's images never embedded (#1121). `update_doc_from_file` had no `folder_id`, so on a server with no default folder every local image failed after the doc was cleared, leaving it without its images (#1139). A relative path is now joined to the file's own folder; `write_doc_content`/`update_doc_from_file` take `folder_id`, fall back to the server's default folder and then to the doc's own folder, and refuse before touching the doc when none is known. The doc's-folder fallback only runs on a server with no `DRIVE_FOLDER_ID`, so parts B and C use a scratch script against the checkout under test with `folder_id=None`, the way TC-DOC243 part B does.
@@ -7202,6 +7510,8 @@ Fresh interpreter at 78f5536a (the `develop` merge that renumbered this case fro
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C2 on `jay`** — {FOLDER_ID} = the C2 run folder. Step 1: no `error`, one image `src` `../../qa-fixture-pixel.png` with a `fileId`. Step 2: heading TC-DOC245, "Before the image.", the pixel, "After the image."; the pixel's `parents` = [run folder]. Step 3: the new doc has the same content with the pixel, no image error. Step 4 (script from Aziz's worktree, `folder_id=None`): no error, one image with a `fileId` whose `parents` is the scratch doc's own folder (step 5). Step 6 printed `{'error': "The content has a local image, but there's no Drive folder to upload it to: no folder_id was passed, the server has no default folder, and this account can't see the document's own folder. Pass folder_id. The document was left unchanged.", 'docId': …}`. Step 7: step 4's content unchanged, no backup found. Playwright (`.playwright-mcp/C2/2026-11-08-tc-doc245.png`): heading, both paragraphs and the 1x1 pixel between them.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — {FOLDER_ID} = run folder. Step 1: no error, one image `src ../../qa-fixture-pixel.png` with fileId. Step 2: heading, "Before the image.", image, "After the image."; the pixel's parents = run folder. Step 3: same content, image with no error. Step 4 (script, folder_id=None): no error, one image with fileId; step 5 parents = run folder (the doc's own). Step 6 printed `{'error': "The content has a local image, but there's no Drive folder to upload it to: no folder_id was passed, the server has no default folder, and this account can't see the document's own folder. Pass folder_id. The document was left unchanged.", 'docId': …}`. Step 7: content unchanged, no backup found. Playwright (URL-verified, tc-doc245.png): the 1×1 pixel sits between the two paragraphs.
+
 ### TC-DOC246: A thematic break is drawn as a line, survives a replace without leaking, and exports as a rule, native lines included (#1096) ⚠️ requires-oauth
 **Purpose:** A Markdown `---`/`***`/`___` or an HTML `<hr>` rendered as an empty paragraph, a blank gap with no line (#1096). The Docs API can't insert a horizontal line, so a rule is now an empty 6pt paragraph with a gray bottom border (plus a between-border, so two rules in a row draw two lines). `<p><hr></p>` is the rule alone, and text after `<p><hr>` is no longer lost. `get_doc_as_markdown` reads both that stand-in and a native horizontal line (Drive's Markdown import, Insert > Horizontal line) back as `---`, or `***` when the rule is the doc's first line, where `---` would open front matter. TC-MD003 (C8), TC-MD114 and the TC-MD2xx rule cases grade the rendering across every entry point; this case covers the export, the HTML spellings and the replace path.
 
@@ -7237,6 +7547,8 @@ Live on `mcp-gee-sweet-sky` at 28c464a4, after `/mcp reconnect` (OAuth, Shared D
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C2 on `jay`** — Step 1 no `error`. Playwright (`.playwright-mcp/C2/2026-11-08-tc-doc246-md.png`): a gray line as the doc's first line, between Para before/between, two separate lines above "Two rules above", above the heading, between the quoted paragraphs with one unbroken bar and the line nearer "Quoted two", in the list at "Item one"'s text indent with the next item **2.**, above the table and after "Tail"; no blank gaps. Step 2: `***`, then `---` at each place; `> Quoted one`, `>`, `> ---`, `>`, `> Quoted two`; `   ---` between the items; two `---` blocks above "Two rules above". Step 3: screen A/line/B/line/C/line/D (`…-html.png`); export `A`, `---`, `B`, `---`, `C`, `---`, `D`. Step 4: export `Plain one`/`Plain two`, no lines on screen (`…-replace.png`). Step 5's export has `---` between Para before/after and between Quoted before/after; step 6's keeps every line and text in order (`text before`, `---`, `text after`; item one, `   ---` inside it, item two, one list; `## heading`, `---`; `end`). Step 7: export `- a`, `- `, `  ---`, blank, `- b`, then `> - qa`, `>`, `>   qb`, `>`, `> - qc`, `>`, `> after`; on screen three bullets with the line under the empty middle one at the item text indent, quoted-list bars offset as documented (`…-lists.png`). Step 5's Doc on screen (`…-native.png`) shows Drive's own horizontal lines.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Step 1 no error; Playwright (URL-verified, tc-doc246a/b): a thin gray line at each rule place — doc start, between the paras, two separate lines above "Two rules above", above the heading, inside the quote with the bar unbroken (line nearer "Quoted two"; it starts at the quote's text edge just right of the bar), in the list at the item text indent with "2." next, above the table, after Tail. Step 2: `***` first, `---` elsewhere, `> Quoted one`/`>`/`> ---`/`>`/`> Quoted two`, `   ---` between items, two `---` blocks in a row. Step 3: on screen A/line/B/line/C/line/D (tc-doc246c); export A, ---, B, ---, C, ---, D. Step 4: export `Plain one`/`Plain two`, no lines on screen (tc-doc246e). Step 5: native lines drawn (tc-doc246f); export has `---` between both pairs. Step 6: text before/---/text after; item one, indented `---`, item two in one (quoted, Drive-import) list; `## heading`, `---`; end. Step 7 (tc-doc246d): three bullets, line under the empty middle one at the text indent, quoted-list bars offset as documented; export `- a`, `- `, `  ---`, blank, `- b`, then the quote with `>` on every blank line.
+
 ### TC-DOC247: A table cell's horizontal alignment is applied, from Markdown columns and HTML cells, nested and merged cells included (#1095) ⚠️ requires-oauth
 **Purpose:** a GFM `:--`/`:-:`/`--:` delimiter row had no effect: every cell was left-aligned (#1095). markdown-it writes `style="text-align:…"` on each `<th>`/`<td>`, which the HTML parser didn't read. A cell's alignment, from `text-align` or else the `align` attribute, now becomes the paragraph alignment of every paragraph in that cell, applied after the fill. TC-MD113 (TB-02, TB-10) and the C13 checks grade the Markdown rendering across every entry point; this case covers the HTML spellings, nested and merged cells, an empty cell, and the replace path.
 
@@ -7265,6 +7577,8 @@ Live on `mcp-gee-sweet-sky` at 82373e9f, after `/mcp reconnect` (OAuth, Shared D
 Live on `mcp-gee-sweet-sky` at 10923b31, after `/mcp reconnect` (OAuth, Shared Drive default folder; `folder_id` omitted), all five steps. Steps 1–3 look exactly as in round 1, so alignment riding in the cell-style batch changed nothing on screen. Step 4: the typed text is centered in the empty cell. Docs took only "typ" of the Playwright keystrokes, which is browser input, not the tool. Step 5: "head centered" centered, "head left" left, "body right" right, "bogus skipped" right, "row centered" and "webkit centered" centered, "spaced important" centered, "inherits right" right; "table align ignored" is left-aligned text. Cleanup: the three docs trashed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C2 on `jay`** — Steps 1, 2 and 5 returned `docId`s with no `error`. Playwright, step 1 (`.playwright-mcp/C2/2026-11-08-tc-doc247-md.png`): Left/Center/Right columns left/centered/right in every row, header included; Plain left; "Est. (€)"/"540" right, "Item"/"Hotel" left; Intro/Between left. Step 2 (`…-html.png`): outer before/after right; inner centered centered, inner plain left; merged centered spans both columns, centered; css wins left; long text justified; Before/After left (raw read agrees: END/CENTER/none/CENTER span 1x2/none/JUSTIFIED). Step 3: raw read shows only the new table, A/1 END, B/2 CENTER. Step 4: clicked the empty top-right cell and typed "typed"; it appears centered (`…-typed.png`). Step 5 (`…-inherit.png`, raw read agrees): head centered centered, head left left, body right right, bogus skipped right, row centered centered, webkit centered centered, spaced important centered, inherits right right, "table align ignored" left.
+
+**Result (2026-12-05) ⚠️ PARTIAL — ankylosaurus release pass, shard C on `jay`** — Steps 1, 2, 3, 5 pass on screen (URL-verified, tc-doc247a/b/c/e): Left/Center/Right/Plain columns aligned in every row, header included; Est. (€)/540 right; Intro/Between left. HTML doc: outer before/after right, inner centered/inner plain as expected, merged centered, css wins left, long text justified, Before/After left. Step 3: only the new table, A/1 right, B/2 centered. Inherit doc: all nine cells sit as the case says. Step 4 did not run as written: the driver has no coordinate click, and my keyboard route (click editor, Cmd+Up, Down, Tab, type) typed `typed` into the collapsed paragraph before the table instead of the cell (throwaway doc, trashed with the run folder). In its place, a raw read shows the empty top-right cell's paragraph alignment is CENTER, which is what the typed check is meant to show.
 
 ### TC-DOC248: A quoted table has the quote's bar beside it, reads back as a quoted table, and two quotes that meet at a table stay two (#1122) ⚠️ requires-oauth
 **Purpose:** a table inside a blockquote sat at the quote's indent with no gray bar beside it (#1122): the bar is a paragraph border, which a table can't take. A quoted table now goes in the one cell of a 1x1 wrapper table whose left cell border is the bar, placed so the bar lines up with the quote's and the table with the quote's text. `get_doc_as_markdown` reads the wrapper back as the quoted table. TC-MD201 (CT-68, CT-78) grades the Markdown rendering across every entry point; this case covers quotes in list items, separate quotes meeting at a table, widths and merges on a quoted table, the read side, and the table tools reaching the quoted table.
@@ -7305,8 +7619,10 @@ Live on `mcp-gee-sweet-sky` at 5619ff36, after `/mcp reconnect` (OAuth, Shared D
 
 **Result (2026-11-08) ⚠️ PARTIAL — ornithomimus release pass, shard C2 on `jay`** — Steps 1, 2 and 6 returned `docId`s with no `error`. Playwright, step 1 (`.playwright-mcp/C2/2026-11-08-tc-doc248-md.png`): "One quote" has one unbroken bar from the first line beside the V/W table to the last line, with the table's left border on the quote text; V/3 left, W/4 right. First quote / T|U / Third quote have three bars with gaps. Outer's bar at level 1; Inner line and N/M share one bar at level 2, table aligned with Inner line. Quote in item + A/B share one bar inside Item one, Item two is the next bullet; C/D sits under Quoted item with a bar, then Quoted item two. Step 2 (`…-html.png`): bar beside "Sized quote" and the table; table narrow (~120/60pt), "merged" spans both columns. Step 3: V/W inside the same quote joined by `>` lines; three separate quotes for First/T|U/Third; N/M lines `> > `; A/B indented under `- Item one` with `  > ` (joined by `  >`); C/D `>   | `; Plain/Table no `>`; no `nested table omitted`. Step 5 (`insert_table_row(table_start_index=29, row_index=1)`, P=28): no error, V/W gains an empty third row `> |  |  |`, still in the quote. Step 6 (`…-edges.png`): a/b + c/d one unbroken bar, tables not touching; Before/After paragraph and List item after have the usual gap around the table quotes; i/j and k/l two bars with a gap. Step 7: a/b and c/d joined by `>`; i/j and k/l split by blank lines with no `>`. **Not run:** the on-screen check that the Plain/Table table has no bar and sits at the margin. It was below the viewport, and the one scroll attempt (`browser_run_code_unsafe` with a mouse wheel) hung the Playwright server for 30 min. Indirect evidence: the export has no `>`, and the HTML export shows the last table with no `margin-left`. Cosmetic note: the export writes the N/M quote's blank line as `>>` rather than `> >` (still valid CommonMark).
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Steps 1, 2, 6 no error. Playwright (URL-verified, tc-doc248a–d): "One quote" has one unbroken bar from the first line, past the V/W table, to the last line, and the table lines up with the quote text; V/3 sit left and W/4 right. First/T-U/Third are three bars with gaps between them. Outer's bar is at level 1; Inner line and N/M share a level-2 bar. Quote in item and A/B share one bar under Item one, and Item two is the next bullet. C/D sits under Quoted item with a bar, and Quoted item two follows. Plain/Table sits at the margin with no bar. Sized quote: the bar runs beside a narrow table, and "merged" spans both columns. Edges: a/b and c/d share one unbroken bar and don't touch. Before, After and List item after each have a gap. i/j and k/l are two bars with a gap between them. Step 3: V/W is inside one quote, joined by `>` lines. First/T-U/Third are three separate quotes. N/M lines start `> > `. A/B is indented `  > |`, joined by `  >`. C/D lines start `>   | `. Plain has no `>`, and there is no "nested table omitted". Step 4: P=28, so the inner table starts at 29. Step 5: no error, and V/W now has an empty third row `> |  |  |` still inside the quote. Step 7: a/b and c/d are joined by `>`. i/j and k/l are separated by blank lines with no `>`.
+
 ### TC-DOC249: Text directly inside a div, section, dl or other block container reaches the Doc, and hidden text stays out (#1391) ⚠️ requires-oauth
-**Purpose:** `create_doc` with its default HTML format reported success while dropping any text not in a `<p>`, heading or list item: `html_parser` kept text only with no tag around it at all. Text directly inside a tag a browser draws as a block is now its own paragraph, inline-only content included, in a `<blockquote>` too. A `<script>`, `<style>` or `<title>`'s text stays out, and a `<span>` with no block around it stays a no-op.
+**Purpose:** `create_doc` with its default HTML format reported success while dropping any text not in a `<p>`, heading or list item: `html_parser` kept text only with no tag around it at all. Text directly inside a tag a browser draws as a block is now its own paragraph, inline-only content included, in a `<blockquote>` too. A `<script>`, `<style>` or `<title>`'s text stays out, and a `<span>` with no block around it stays a no-op (superseded by #1795: its text is now the implicit paragraph bare text gets, see TC-DOC301).
 
 **Steps**
 1. `create_doc(title="TC-DOC249 issue", folder_id={FOLDER_ID}, content="<div>first in a div</div><section>second in a section</section><dl><dt>term</dt><dd>definition</dd></dl><p>only this paragraph</p><blockquote><div>quoted in a div</div></blockquote>")` → record `docId` as `{ISSUE}`
@@ -7336,6 +7652,8 @@ Live on `mcp-gee-sweet-kit` at 4eb1a2e6, after `/mcp reconnect` (OAuth, Shared D
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C2 on `jay`** — Three creates without error. Step 2: `first in a div`, `second in a section`, `term`, `definition`, `only this paragraph` as separate paragraphs, then `> quoted in a div`. Step 4: `**Bold** and [linked](https://example.com) on two source lines` first (one line, nothing before it), one empty paragraph, then `after a blank line`, `Summary`, `Details body`; no "Page title", "color: red" or "var hidden". Step 6: `Before`, `raw html block`, `After`.
 
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — All three creates no error. Step 2: first in a div / second in a section / term / definition / only this paragraph as separate paragraphs, then `> quoted in a div`. Step 4: `**Bold** and [linked](https://example.com) on two source lines` first (no empty paragraph before), one blank Doc line, then after a blank line / Summary / Details body; no "Page title", "color: red" or "var hidden". Step 6: Before / raw html block / After.
+
 ### TC-DOC250: An end tag closes everything left open inside it, and hidden elements add nothing to the Doc (#1391) ⚠️ requires-oauth
 **Purpose:** PR #1400's first version tracked open tags as counters, so an unclosed hidden element hid the rest of the document while `create_doc` reported success, a stray `</section>` closed the wrong container, and a hidden element still left an empty heading, table or image behind. The parser now keeps a stack of open elements: an end tag closes the element it names and everything opened inside it, an end tag naming nothing open is ignored, and nothing inside a hidden element (a `<script>`, `<noscript>`, `hidden` attribute, `display:none` style, or unopened `<dialog>`) reaches the Doc.
 
@@ -7359,6 +7677,8 @@ Live on `mcp-gee-sweet-kit` at 24877225, after `/mcp reconnect` (OAuth, Shared D
 Live on `mcp-gee-sweet-kit` at 4eb1a2e6, after `/mcp reconnect` (OAuth, Shared Drive fixture folder), all four steps with step 1's new `<datalist>` content. Step 2 exports "visible one", "visible two", a table with an empty first cell and "cell text" in the second (after the usual empty paragraph before a table), then "a", "b", "c", "de", `- item`, "after list", `> **quoted bold**` and an unbolded "after quote" outside the quote. Step 4 exports exactly "shown", "open dialog" and "end". Cleanup: the two docs trashed.
 
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard C2 on `jay`** — Both creates without error. Step 2: `visible one`, `visible two`, a table with an empty first cell and `cell text`, then `a`, `b`, `c`, `de`, bullet `item`, `after list`, `> **quoted bold**`, `after quote` (outside the quote, not bold). Step 4: exactly `shown`, `open dialog`, `end`; no heading, table or image; none of preheader / var x / no script / hidden div / closed dialog.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Both creates no error. Step 2: visible one, visible two, table `|  | cell text |`, a, b, c, de, `- item`, after list, `> **quoted bold**`, after quote (unquoted, plain). Step 4: exactly `shown`, `open dialog`, `end`; nothing hidden leaked, no heading/table/image.
 
 ### TC-DOC251: Media fallback is shown, a linked image in a div keeps its link, omitted cell and row end tags split cells and rows, and display resolves as CSS does (#1391) ⚠️ requires-oauth
 **Purpose:** PR #1400 round 2. A Doc can't play or draw `<video>`, `<audio>`, `<canvas>` or `<object>`, so their fallback content is shown, and one left unclosed in Markdown no longer hides the rest of the document. An `<a>` around a `<div>` holding an image links the image. A `<td>` start tag closes the open cell and a `<tr>` the open row, as a browser's implied end tags do. A `display` declaration follows CSS: `!important` wins, and an invalid value is ignored.
@@ -7384,3 +7704,1135 @@ Live on `mcp-gee-sweet-kit` at 4eb1a2e6, after `/mcp reconnect` (OAuth, Shared D
 
 ---
 Cleanup: run folder QA-orn-C2-2026-11-08 trashed (not permanent), with everything in it. TC-DOC242's evidence doc (HTML Doc <evidence doc, in the trashed run folder>) is in the trash and can be restored; the failure also reproduces with one `create_doc_from_file` of `docs/qa/fixtures/tc-doc242-loose.html`. Scratch scripts are in tmp/C2/scripts; no large local files are left behind.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Both creates no error. Step 2: `# Demo`, `## Install`, `Run the thing.`. Step 4: "before canvas fallback after", an image, an image linked to https://example.com/logo, a 2×2 table a/b, c/d, then "shown block"; "important hidden"/"invalid hidden" absent.
+
+---
+
+## Live coverage for merged PRs #1360, #1435, #1447, #1448, #1457, #1458 and #1495
+
+Run on 2026-11-14 in an isolated service-account sandbox on a Shared Drive, against `develop` with all seven PRs merged (`d5879ad`). Each case says which checks it read through the tools and which through a raw `documents().get()` from a read-only script (`get_doc_structure` doesn't report fonts, alignment or `baselineOffset`). This session had no browser, so a check that only shows on screen is recorded as pending.
+
+### TC-DOC252: A heading's hard break adds nothing to its GitHub anchor, on write and on revision export (#1357) ⚠️ destructive
+
+**Purpose:** a `<br>` in a heading is stored as `"\v"`. The GitHub anchor scheme used to treat it as a word separator, so `[a](#heading-oneheading-two)` matched no heading and was dropped as `no_matching_heading`. The `"\v"` is now dropped from the GitHub slug, and `export_revision`'s heading-link slugs use the same rule.
+
+**Steps**
+1. `create_doc(title="TC-DOC252", folder_id={FOLDER_ID}, content_format="markdown", content="## Heading one<br>heading two\n\n## Heading one heading two\n\n## Intro\n\n## Intro\n\n## Plain heading\n\nLinks: [a](#heading-oneheading-two) and [b](#heading-one-heading-two), [c](#intro), [d](#intro-1), [e](#plain-heading).\n")` → `{DOC}`
+2. `get_doc_structure(doc_id={DOC})`: note each heading's `headingId`
+3. `get_doc_as_markdown(doc_id={DOC})`
+4. Relink a–e by heading ID, as the Docs UI does (no tool sets an ID-only link; see TC-D281 step 2): a scratch script sending `updateTextStyle` with `textStyle: {"link": {"headingId": "<id>"}}` over each letter, to the heading its URL points at
+5. `list_revisions(file_id={DOC})`, then `export_revision(file_id={DOC}, revision_id=<last>)`
+
+**Checks**
+- Step 1: no `error` and no `dropped_links`
+- Step 2: `a` links to the break heading's `headingId`, `b` to the plain heading's, `c` and `d` to the first and second `Intro`, and `e` to `Plain heading`
+- Step 3: the break heading reads `## Heading one<br>heading two`. Links keep their `docs.google.com/…#heading=h.…` URLs: `get_doc_as_markdown` doesn't slug heading links. Only `export_revision` does (its docstring)
+- Step 5: the links read `[a](#heading-oneheading-two)`, `[b](#heading-one-heading-two)`, `[c](#intro)`, `[d](#intro-1)` and `[e](#plain-heading)`, and the break heading reads `## Heading one<br>heading two`
+
+**Cleanup:** `delete_file` the doc
+
+**Result (2026-11-14) ✅ PASS**
+Step 1 returned no `dropped_links`. Step 2: a → `h.xrg9…` (the break heading), b → `h.c63h…` (the plain one), c and d → the first and second `Intro`, e → `Plain heading`. Step 3 rendered `## Heading one<br>heading two` with each link as its same-document URL. An `export_revision` of the URL links (before step 4) returned the URLs unchanged: the write side stores a URL, and only an ID-only link is slugged. After step 4, `export_revision` on revision 5 returned exactly `[a](#heading-oneheading-two) and [b](#heading-one-heading-two), [c](#intro), [d](#intro-1), [e](#plain-heading)`. The headings come first, `## Heading one<br>heading two` included. Doc trashed.
+
+**Result (2026-11-14) ✅ PASS (steps 1–3 only) — Rio's re-run for PR #1505's review, on `mcp-gee-sweet-rio` (OAuth, Shared Drive default folder) at `f569d024`**
+Step 1: no `error`, no `dropped_links`. Step 2: `a` → the break heading's `headingId` (`Heading one\vheading two`), `b` → `Heading one heading two`'s, `c`/`d` → the first and second `Intro`, `e` → `Plain heading`. Step 3: `## Heading one<br>heading two`, each link its same-document URL. Steps 4–5 (relink by ID through a script, then `export_revision`) weren't re-run; they rest on the run above. Doc trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Step 1 no error, no dropped_links. Raw read: a→break heading's headingId, b→plain "Heading one heading two", c/d→first/second Intro, e→Plain heading. Step 3: `## Heading one<br>heading two`, links as docs.google.com `#heading=h.…` URLs. Step 4 relinked all five by headingId (scratch script). Step 5 (last revision): `[a](#heading-oneheading-two)`, `[b](#heading-one-heading-two)`, `[c](#intro)`, `[d](#intro-1)`, `[e](#plain-heading)`, heading `## Heading one<br>heading two`.
+
+### TC-DOC253: A `<pre>` in a table cell is Courier New, like a body `<pre>` (#1417) ⚠️ destructive
+
+**Purpose:** a cell `<pre>` kept its line breaks (#1215) but rendered in the doc's normal font. Its runs now get the Courier New a body `<pre>` gets.
+
+**Playwright: required**
+
+**Steps**
+1. `create_doc(title="TC-DOC253", folder_id={FOLDER_ID}, content="<table><tr><td><pre>x\n  y</pre></td><td>plain</td></tr></table><p>sep1</p><table><tr><td><pre>a<br>b</pre>tail</td></tr></table><p>sep2</p><table><tr><td><pre>code</table><p>after</p><pre>body pre</pre><table><tr><td>inline <code>cc</code> end</td></tr></table>")` (a real newline after `x`) → `{DOC}`
+2. `get_doc_as_markdown(doc_id={DOC})`
+3. `write_doc_content` into a second doc with step 1's first table only
+
+**Checks** (raw `documents().get()`, and on screen)
+- The first cell's `x` and `  y` are Courier New, on separate lines, with the two leading spaces kept. `plain` has no font set
+- `a` and `b` are Courier New on separate lines, and `tail` has no font set
+- `code` is Courier New, and `after` has no font set
+- `body pre` is Courier New, and the inline `cc` in a cell is Courier New between plain `inline ` and ` end`
+- Step 2: the first cell reads `` `x`<br>`  y` ``, and each table keeps its rows
+- Step 3: the same runs and fonts as the first table in step 1
+- 🔍 On screen: the same fonts and line breaks
+
+**Cleanup:** `delete_file` both docs
+
+**Result (2026-11-14) ✅ PASS (API); on-screen check pending — no browser in this session**
+Raw read: cell 1 is `x\n` and `  y\n`, both `weightedFontFamily` Courier New; `plain` has an empty `textStyle`. `a\n` and `b` are Courier New, and `tail` follows `b` in the same paragraph with no font. Text sharing a line with a cell `<pre>` is out of scope (follow-up work). `code` is Courier New and `after` plain. `body pre` is Courier New, and `cc` is Courier New between plain runs. Step 2 exported `` | `x`<br>`  y` | plain | `` with every table's rows intact. Its delimiter rows read `:--`, which is #1503. Step 3's raw read matches step 1's first table run for run. Docs trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Raw read: `x` / `  y` Courier New on separate lines (spaces kept), `plain` no font; `a` / `b` Courier New, `tail` no font; `code` Courier New, `after` none; `body pre` Courier New; `inline ` + `cc`[Courier New] + ` end`. Step 2: first cell `` `x`<br>`  y` ``, every table keeps its row. Step 3 (write_doc_content): same runs/fonts. Playwright (URL-verified, tc-doc253.png): monospace and line breaks as read.
+
+### TC-DOC254: Text after a nested table in a cell starts flush (#1418) ⚠️ destructive
+
+**Purpose:** the source space between a nested `</table>` and the text after it was kept, so that text started one character in. It now collapses. An empty nested table collapses nothing, and an authored `&nbsp;` stays.
+
+**Playwright: required**
+
+**Steps**
+1. `create_doc(title="TC-DOC254", folder_id={FOLDER_ID}, content="<table><tr><td>Before <table><tr><td>inner</td></tr></table> After</td></tr></table><p>sep1</p><table><tr><td><table><tr><td>x</td></tr></table> <b> After</b></td></tr></table><p>sep2</p><table><tr><td><table><tr><td>x</td></tr></table>&nbsp; After</td></tr></table><p>sep3</p><table><tr><td>Before<table></table> After</td></tr></table><p>sep4</p><table><tr><td> spaced</td></tr></table><p>sep5</p>")`, then the pretty-printed table `<table>\n  <tr>\n    <td>\n      line one\n    </td>\n    <td>\n      <p>para</p>\n    </td>\n  </tr>\n</table>`, all as one `content` string → `{DOC}`
+2. `write_doc_content` into a second doc with step 1's first table only
+
+**Checks** (raw `documents().get()`, and on screen)
+- Table 1: after the nested table, the cell's paragraph is `After\n`, with no leading space
+- Table 2: `After\n` is bold, with no leading space
+- Table 3: the paragraph is `  After\n` (the no-break space stays)
+- Table 4: one paragraph, `Before After\n`
+- Table 5: ` spaced\n` keeps its own leading space
+- The pretty-printed table's cells are `line one\n` and `para\n`, with no empty paragraphs (#1073)
+- Step 2: the same as table 1
+- 🔍 On screen: `After` sits at the cell's left edge
+
+**Cleanup:** `delete_file` both docs
+
+**Result (2026-11-14) ✅ PASS (API); on-screen check pending — no browser in this session**
+Raw read, each as the checks list: `After\n`, bold `After\n`, `\xa0 After\n`, `Before After\n`, ` spaced\n`, and `line one\n` / `para\n` with no empty paragraphs. Step 2's cell after the nested table is `After\n`. Docs trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Raw read: table 1 `After\n` (no leading space); table 2 `After\n` bold; table 3 `\xa0 After\n`; table 4 `Before After\n`; table 5 ` spaced\n`; pretty-printed table `line one\n` / `para\n`, no empty paragraphs. Step 2 (write_doc_content) matches table 1. Playwright (URL-verified, tc-doc254.png): After flush at the cell's left edge in tables 1–2.
+
+### TC-DOC255: `get_doc_as_markdown` keeps a table's column alignment (#1337) ⚠️ destructive
+
+**Purpose:** the GFM delimiter row now writes `:--`, `:-:` or `--:` for a column whose non-empty cells agree on an alignment, read from each cell's paragraphs. A column with no alignment should stay `---`.
+
+**Steps**
+1. `create_doc(title="TC-DOC255", folder_id={FOLDER_ID}, content_format="markdown", content="| a | b | c |\n|:-:|--:|---|\n| 1 | 2 | 3 |\n\n> | a | b | c |\n> |:-:|--:|---|\n> | 1 | 2 | 3 |\n\n| p | q |\n|---|---|\n| 1 | 2 |\n")` → `{DOC}`
+2. `get_doc_as_markdown(doc_id={DOC})`
+3. Build a `.docx` holding a 2×2 table with no `w:jc` anywhere, and `upload_local_file(convert=True)` it → `{IMPORTED}`; `get_doc_as_markdown(doc_id={IMPORTED})`
+4. `export_revision` on `{IMPORTED}` and on `{DOC}` (each one's last revision)
+
+**Checks**
+- Step 2: the first table's delimiter row is `| :-: | --: | --- |`, and the quoted one is the same inside its `> `
+- Step 2: the `p | q` table is `| --- | --- |`
+- Step 3: every column is `---`. Record the raw `paragraphStyle.alignment` of the imported cells
+- Step 4: each export's delimiter rows match that doc's `get_doc_as_markdown`
+
+**Cleanup:** `delete_file` both docs
+
+**Result (2026-11-14) ❌ FAIL — unaligned columns export `:--` (#1503)**
+Step 2: `| :-: | --: | :-- |` for both the plain and the quoted table (quote kept), and `| :-- | :-- |` for `p | q`. The CENTER and END columns are right, but every unaligned column reads `:--`. Raw read: every cell paragraph of a table written through the API carries `"alignment": "START"`. A bare `insertTable` sent to the API on its own gives the same `START` on its empty cells, so the PR's assumption that an unaligned cell leaves `alignment` unset doesn't hold. The same `:--` shows on HTML tables (TC-DOC253 step 2). Step 3: the `.docx` import stores no `alignment` field on its cells, and exports `| --- | --- |` (pass). Step 4: `export_revision` matches `get_doc_as_markdown` for both docs, `:--` included (pass). Docs trashed.
+
+**Result (2026-11-14) ❌ FAIL (steps 1, 2 and 4 on `{DOC}`) — Rio's re-run for PR #1505's review, on `mcp-gee-sweet-rio` (OAuth, Shared Drive default folder) at `f569d024`; reproduces #1503**
+Step 2: `| :-: | --: | :-- |` for the plain and the quoted table (inside its `> `), and `| :-- | :-- |` for `p | q`. Step 4: `export_revision` of the last revision returned the same delimiter rows. Step 3 (the `.docx` import) wasn't re-run; it rests on the run above. Doc trashed.
+
+**Result (2026-11-15) ✅ PASS — Kit, PR #1524 round 1 @ 50d18d37 (fixes #1503)**
+Step 2: `| :-: | --: | --- |` for the plain table and for the quoted one inside its `> `, and `| --- | --- |` for `p | q`. Step 3: a `.docx` with no `w:jc` on column 3 stores no `alignment` there, and that column exports `---` (TC-DOC260's extra probe). Step 4: `export_revision` of the last revision gives the same delimiter rows for `{DOC}` and the import. Docs trashed.
+
+**Result (2026-11-16) ✅ PASS — Kit, PR #1524 round 2 @ c15fe204**
+Step 2: `| :-: | --: | --- |` plain and quoted (inside its `> `), and `| --- | --- |` for `p | q`. Step 3: the `.docx` column with no `w:jc` stores no `alignment` and exports `---` (TC-DOC260 step 6). Step 4: `export_revision` of the last revision matches for `{DOC}` and the import. Docs trashed.
+
+**Result (2026-11-18) ✅ PASS — re-run after #1503's fix, in an isolated service-account sandbox on a Shared Drive, against `develop` at `d10215a`**
+Step 2: `| :-: | --: | --- |` for the plain table and for the quoted one inside its `> `, and `| --- | --- |` for `p | q`. Step 3: a `.docx` 2×2 table with no `w:jc` anywhere stores no `alignment` on any cell, and exports `| --- | --- |`. Step 4: `export_revision` of each doc's last revision gives the same delimiter rows as its `get_doc_as_markdown`. Docs trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Step 2: first table `| :-: | --: | --- |`, quoted one `> | :-: | --: | --- |`, p/q `| --- | --- |`. Step 3: hand-built .docx (no `w:jc`) imported via upload_local_file(convert=True); every column `---`; raw `paragraphStyle.alignment` absent (None) on all four imported cells. Step 4: export_revision of each doc's last revision matches its get_doc_as_markdown delimiter rows exactly.
+
+### TC-DOC256: An embedded image and its fallback text keep only their own character styles (#1334) ⚠️ requires-network ⚠️ destructive
+
+**Purpose:** an image or its alt-text fallback took the character styles of the run before it, so an image after `<sup>` was raised and shrunk, and fallback text after bold was bold. Each now gets a style request clearing bold, italic, underline, strikethrough, `baselineOffset`, `smallCaps` and `backgroundColor`, keeping its link.
+
+**Playwright: required**
+
+**Steps** (`{IMG}` = `https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png`; `{BAD}` = an image URL that returns 404)
+1. `create_doc(title="TC-DOC256", folder_id={FOLDER_ID}, content_format="markdown", content="C1 Note<sup>1</sup>![badge]({IMG})\n\nC2 **bold** ![x]({BAD})\n\nC3 <mark>hi</mark><img src=\"{BAD}\" alt=\"fallback\">\n\nC4 *ital* [![badge]({IMG})](https://example.com) and *ital* [![lfb]({BAD})](https://example.com/l)\n\nC5 [site](https://example.com)![x]({BAD})\n\n- ![badge]({IMG})\n")` → `{DOC}`
+2. `write_doc_content` into a second doc: `| cell |\n|---|\n| Note<sup>1</sup>![badge]({IMG}) |\n` (Markdown)
+
+**Checks** (raw `documents().get()`, and on screen)
+- Step 1: no `error`. `images` has an `error` and `fallback_text` for each `{BAD}` image only
+- C1: the image's `textStyle` has no `baselineOffset`. 🔍 It sits on the baseline at full size
+- C2 and C3: the fallback text has no `bold` and no `backgroundColor`, and no font of its own
+- C4: the image keeps `link` and has no `italic`. The linked fallback `lfb` has the link plus the link color and underline an ordinary link gets
+- C5: the fallback after a link has no link, color or underline
+- The image-only list item is a bulleted paragraph
+- Step 2: the cell's image has no `baselineOffset`
+
+**Cleanup:** `delete_file` both docs
+
+**Result (2026-11-14) ❌ FAIL — the linked fallback has no underline (#1504)**
+Step 1: no `error`, with four fallbacks (`x`, `fallback`, `lfb`, `x`) and three embedded images. C1: the image's `textStyle` is empty after the `SUPERSCRIPT` run. Docs accepted the clearing request on an inline image. C2's ` x` and C3's `fallback` have an empty `textStyle`. C4: the image has `link` and the link color, and no `italic`. **`lfb` has `link` and `foregroundColor` but no `underline`**, while `site` in C5 has `underline: true`. The request clears `underline` while setting the link. C5's `x` has an empty `textStyle`. The list item is bulleted, holding the image. Step 2: the cell's image has an empty `textStyle` after the superscript. On screen (the image on the baseline at full size): pending — no browser in this session. Docs trashed.
+
+**Result (2026-11-18) ✅ PASS (API); on-screen check not run — no browser in this session. Re-run after #1504's fix, in the same sandbox and at the same commit as TC-DOC255's 2026-11-18 run**
+`{BAD}` was a 404 URL. Step 1: no `error`, and `images` has `error` + `fallback_text` for the four `{BAD}` images only (`x`, `fallback`, `lfb`, `x`). Raw read: C1's image `textStyle` is empty after the `SUPERSCRIPT` `1`. C2's ` x` and C3's `fallback` have an empty `textStyle`. C4: the image has `link`, the link color and `underline`, and no `italic`. `lfb` has `link`, the link color and `underline: true`, like `site` in C5 (#1504 fixed). C5's `x` has an empty `textStyle`. The image-only list item is bulleted, and its `bullet.textStyle` is only `{"underline": false}`. Step 2: the cell's image has an empty `textStyle` after the superscript. Docs trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — {BAD} = a google.com 404 path. Step 1 no error; `images` has `error` + `fallback_text` for the four {BAD} images only (x, fallback, lfb, x). Raw read: C1 image textStyle `{}` (no baselineOffset); C2 ` x` and C3 `fallback` have empty textStyle (no bold/backgroundColor/font); C4 image has link + link color + underline, no italic; `lfb` has link https://example.com/l + link color + underline; C5 `x` after the link has empty style; image-only list item is a bulleted paragraph. Step 2: cell image textStyle `{}`. Playwright (URL-verified, tc-doc256.png): C1 logo sits on the line's baseline at full size, not raised; fallback text plain.
+
+### TC-DOC257: A first `<li>` holding only a named-style block is that block; every other such item keeps its empty bullet (#1414) ⚠️ destructive
+
+**Purpose:** #1075 made an `<li>` holding only a block an empty bullet, which put an empty bullet above TC-DOC242's `data-style` item. A first item of a `<ul>` whose only content is a `title`/`subtitle` block (no `&nbsp;` before it) is now that block, indented under the list with no bullet. Every other item keeps #1075's empty bullet.
+
+**Steps**
+1. `create_doc_from_file` on `docs/qa/fixtures/tc-doc242-loose.html` into `{FOLDER_ID}`, then `get_doc_as_markdown` on it
+2. `create_doc(title="TC-DOC257", folder_id={FOLDER_ID}, content=...)` with these groups, each after a `<p>` label: a pretty-printed `<ul>\n  <li>\n    <p data-style="subtitle">styled</p>\n  </li>\n  <li>plain</li>\n</ul>`; `<ol start="3"><li><p data-style="subtitle">s</p></li><li>b</li></ol>`; `<ol><li value="5"><p data-style="title">T</p></li><li>x</li></ol>`; `<ul><li>a</li><li><p data-style="subtitle">s</p></li><li>b</li></ul>`; `<ul><li>&nbsp;<p data-style="subtitle">s</p></li></ul>`; `<ul><li></li><li>&nbsp;</li><li><ul><li>nested</li></ul></li><li><blockquote><p>q</p></blockquote></li><li><pre>code</pre></li><li><hr></li></ul>`
+
+**Checks** (raw `documents().get()`)
+- Step 1 and the pretty-printed group: `styled` is `SUBTITLE` with no bullet and no empty bulleted paragraph before it, and `plain` is a bullet
+- `start="3"`: an empty `3.` item, then `s`, then `4.` `b`
+- `value="5"`: an empty `5.` item, then `T` (`TITLE`), then `6.` `x`
+- `a`, then an empty bullet, then `s`, then `b`, all in one list
+- The `&nbsp;` item keeps its empty bullet before `s`
+- #1075's rows (`<li></li>`, `<li>&nbsp;</li>`, and an item holding only a nested list, quote, code block or rule) are each an empty bullet
+- Record step 1's `get_doc_as_markdown`. The styled block is expected to read back nested under the previous list's last item (#1468)
+
+**Cleanup:** `delete_file` both docs
+
+**Result (2026-11-14) ✅ PASS**
+Step 1: `a`/`b` bulleted, `styled` a `SUBTITLE` at `indentStart` 36pt with no bullet and nothing before it, then `plain` bulleted. The pretty-printed group reads the same. `start="3"` gives `3.\t` (empty), `s` (`SUBTITLE`), then `4.\tb`. `value="5"` gives `5.\t`, `T` (`TITLE`), then `6.\tx`. A custom start is drawn as literal number text, as before. The `a`/empty/`s`/`b` group shares one `listId`. The `&nbsp;` item is an empty bullet before `s`. The #1075 rows are six empty bullets, each followed by its nested item, quote, code or rule. Step 1's export, recorded: `- a\n- b\n\n  ## styled\n\n- plain`, with `styled` nested under `b` as #1468 expects. Docs trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Raw read. Step 1 (fixture) and G1: `styled` is SUBTITLE at indent 36 with no bullet and no empty bullet before it; `plain` is a bullet. start=3: literal `3.\t` (empty), SUBTITLE `s`, `4.\tb`. value=5: `5.\t`, TITLE `T`, `6.\tx` (both are #1118 literal items, as designed). G4: `a`, an empty bullet, SUBTITLE `s`, `b`, all one listId. G5: the `&nbsp;` item keeps its empty bullet before `s`. G6: `<li></li>`, `<li>&nbsp;</li>`, and the items holding a nested list, quote, code and rule are each an empty level-0 bullet. Step 1's get_doc_as_markdown: `- a\n- b\n\n  ## styled\n\n- plain`: styled reads back nested under `b`, as the case expects (#1468, OPEN).
+
+### TC-DOC258: `insert_softbreak_paragraph` with no `named_style_type` leaves the paragraph's style and inline styles alone (#1489) ⚠️ destructive
+
+**Purpose:** the default used to send `updateParagraphStyle` with `NORMAL_TEXT`, which wiped the paragraph's inline text styles. Without a `named_style_type` no paragraph-style request is sent now.
+
+**Steps**
+1. `create_doc(title="TC-DOC258", folder_id={FOLDER_ID}, content="<h3><s>struck</s> mid <b>bold</b></h3><p><s>s2</s> plain <b>b2</b></p><h1>Heading one</h1><p>placeholder</p>")`; `get_doc_structure` for indices
+2. Bottom-up, so earlier indices stay put: empty `placeholder` with `delete_doc_range` (keeping its `\n`) and insert TC-DOC116's two lines there with `HEADING_2`; insert `N1`/`N2` with `named_style_type='NORMAL_TEXT'` at the start of `Heading one`; insert `H2 line one` (bold) / `H2 line two` with `HEADING_2` at the start of the `s2` paragraph; insert `First line`/`Second line` with no `named_style_type` at the start of the `H3`
+
+**Checks** (`get_doc_structure`, raw `documents().get()`)
+- The `H3` paragraph is still `HEADING_3`, one paragraph with the lines joined by `\v`, and `struck` is still struck and `bold` still bold
+- The `s2` paragraph is `HEADING_2`, and `H2 line one` is bold
+- The `Heading one` paragraph is `NORMAL_TEXT`
+- TC-DOC116's paragraph is one `HEADING_2` paragraph with only the first line bold
+
+**Cleanup:** `delete_file` the doc
+
+**Result (2026-11-14) ✅ PASS**
+Raw read: `First line\vSecond linestruck` (struck) + ` mid ` + `bold\n` (bold), in `HEADING_3`. The inserted lines took the struck neighbour's strikethrough, which is inheritance and out of scope (#1499). `H2 line one` is bold (and struck, inherited), followed by `\vH2 line twos2 plain b2` in `HEADING_2`. `N1\vN2Heading one` is `NORMAL_TEXT`. `Document ID: KH-OPS-001` (bold) `\vCategory: AWS / Database` is one `HEADING_2` paragraph. Doc trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Bottom-up inserts at 41 (after emptying placeholder 41–52), 29, 17, 1, all no error. Raw read: H3 paragraph still HEADING_3, `First line\vSecond line` + `struck mid bold` in one paragraph, `struck` still strikethrough and `bold` still bold. `s2` paragraph HEADING_2, `H2 line one` bold, `b2` still bold. `Heading one` paragraph NORMAL_TEXT. TC-DOC116 paragraph one HEADING_2, only `Document ID: KH-OPS-001` bold. Side note: the lines inserted at the start of a struck run also took its strikethrough. The docstring documents this inheritance from the paragraph's first character.
+
+### TC-DOC259: An image and its fallback text take the style of their own span, and a list marker stays plain (#1475) ⚠️ requires-network ⚠️ destructive
+
+**Purpose:** after TC-DOC256's fix (#1334) an image's style request only cleared, so an image or its fallback text inside a bold, struck, highlighted or superscript span came out plain in the middle of it, and fallback text after an inline code span was in Courier New. Each image now records its own span's style, set explicitly on the image or its fallback text, with every other character style cleared, the font included. In a list item whose whole text is a styled image, styling it must not bold the bullet marker.
+
+**Playwright: required**
+
+**Steps** (`{IMG}` = `https://www.google.com/images/branding/googlelogo/1x/googlelogo_color_272x92dp.png`; `{BAD}` = `https://img.shields.io/badge/build-passing-brightgreen.svg`, an SVG Docs can't fetch)
+1. `create_doc(title="TC-DOC259", folder_id={FOLDER_ID}, content_format="markdown", content="S1 **Build: ![status]({BAD}) passing**\n\nS2 Run `make` ![build]({BAD}) now\n\nS3 **bold ![logo]({IMG}) image**\n\nS4 <mark>hi ![logo]({IMG})</mark> ~~gone ![struck]({BAD})~~\n\nS5 <code>c <img alt=\"codealt\" src=\"{BAD}\"></code> after\n\n- **![logo]({IMG})**\n- **![badge]({BAD})**\n- [![linked]({BAD})](https://example.com)\n- plain item\n\n| cell |\n|---|\n| **![cellalt]({BAD})** tail |\n")` → `{DOC}`
+
+**Checks** (raw `documents().get()`, and on screen)
+- Step 1: no `error`. `images` has an `error` and `fallback_text` for each `{BAD}` image only
+- S1: `status` is bold, in one bold run with `Build: ` and ` passing`
+- S2: ` build now` has no `weightedFontFamily`. 🔍 `build` is in the paragraph's font, not Courier New
+- S3: the image's `textStyle` is `{"bold": true}`
+- S4: the image's `textStyle` has the yellow `backgroundColor`. `struck` is `strikethrough`
+- S5: `codealt` has `weightedFontFamily` Courier New, like `c `
+- Each of the four list items is bulleted, and each item's `bullet.textStyle` has no `bold`. The first item's image is bold, the second item's `badge` is bold, and the third item's `linked` has the link, the link color and `underline: true`, as an ordinary link does (#1504). 🔍 Every marker is a plain bullet
+- The table cell's `cellalt` is bold and ` tail` isn't
+
+**Cleanup:** `delete_file` the doc
+
+**Result (2026-11-14) ⚠️ PARTIAL — Kit, PR #1508 round 1 @ 3b84ce87**
+Every listed check passes. Step 1: no `error`, `images` has `error` + `fallback_text` for the seven `{BAD}` images only (`status`, `build`, `struck`, `codealt`, `badge`, `linked`, `cellalt`). Raw read: S1 `Build: status passing` is one bold run. S2 ` build now` has no `weightedFontFamily` (only `make` is Courier New). S3 image `textStyle` `{"bold": true}`. S4 image has the yellow `backgroundColor`, `gone struck` is one struck run. S5 `c codealt` is one Courier New run. All four items bulleted, each `bullet.textStyle` only `{"underline": false}` (no `bold`); item 1's image `{"bold": true}`, `badge` bold, `linked` has the link. Cell: `cellalt` bold, ` tail` plain. Screenshot (URL-verified, `.playwright-mcp/tc-doc259.png`): every marker is a plain bullet, `build` in Arial. Not PASS because of one defect seen in the same doc and outside the listed checks: `linked` has the link and link color but no `underline`, while an ordinary Markdown link in the same doc has `underline: true` (#1504). Doc trashed.
+
+**Result (2026-11-14) ✅ PASS — Kit, PR #1508 round 2 @ 57437115**
+Step 1 as written: `images` has `error` + `fallback_text` for the seven `{BAD}` images only. Raw read: every check as in round 1, and the third item's `linked` now has `link`, the link color and `underline: true` (#1504). Extra probes (HTML): an unlinked fallback after `<u>under</u>` has no underline; a linked one inside `<u>` keeps underline and link; a bare `<b><sup><img>` fallback is bold and superscript, a bare `<s><mark><img>` one struck and highlighted. Screenshot (URL-verified, `.playwright-mcp/tc-doc259-r2.png`): `linked` underlined and blue, every marker a plain bullet, `build` in Arial. Doc trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Step 1 no error; `images` has error + fallback_text for each shields.io SVG only (7), none for the logos. Raw read: S1 `Build: status passing` is one bold run. S2 ` build now` has no font. S3 image `{"bold": true}`. S4 image has the yellow backgroundColor, and `gone struck` is strikethrough. S5 `c codealt` is Courier New. All four list items are bulleted, and each `bullet.textStyle` is `{"underline": false}` with no bold. Item 1's image and item 2's `badge` are bold. `linked` has the link, link color and underline. `cellalt` is bold, ` tail` is plain. Playwright (URL-verified, tc-doc259.png): `build` is in Arial, every marker is a plain bullet, and the styles match the read.
+
+### TC-DOC260: `get_doc_as_markdown` reads a Docs table's START cells as unaligned (#1503) ⚠️ destructive
+
+**Purpose:** `insertTable` stores `alignment: START` on every cell paragraph it creates, so every unaligned column of a table written through the API exported `:--`. START now reads as unset in a table where every cell paragraph carries an alignment, as there it's the default: an unaligned column exports `---`, and so does a `:--` column, which Docs stores the same way. A `.docx` import leaves an unaligned cell's alignment out, so when some cell in the table has no alignment of its own, its START cells keep `:--`. CENTER and END columns keep `:-:` and `--:`. TC-DOC255 reproduces the original failure; this case adds an explicit `:--` column, a column mixing CENTER with unaligned cells, an HTML table, and a `.docx` import.
+
+**Steps**
+1. `create_doc(title="TC-DOC260", folder_id={FOLDER_ID}, content_format="markdown", content="| l | c | n | m |\n|:--|:-:|---|---|\n| 1 | 2 | 3 | 4 |\n")` → `{MD}`
+2. `get_doc_as_markdown(doc_id={MD})`
+3. `create_doc(title="TC-DOC260 html", folder_id={FOLDER_ID}, content="<table><tr><th>x</th><th style=\"text-align:center\">y</th><th style=\"text-align:right\">z</th></tr><tr><td>1</td><td style=\"text-align:center\">2</td><td>3</td></tr></table>")` → `{HTML}`
+4. `get_doc_as_markdown(doc_id={HTML})`
+5. Re-run TC-DOC255 steps 1, 2 and 4
+6. Build a `.docx` holding a 2×3 table with `w:jc w:val="left"` on every column-1 paragraph, `w:jc w:val="center"` on every column-2 paragraph and no `w:jc` in column 3, and `upload_local_file(convert=True)` it → `{DOCX}`; `get_doc_as_markdown(doc_id={DOCX})` and `export_revision` on its last revision
+
+**Checks**
+- Step 2: the delimiter row is `| --- | :-: | --- | --- |`
+- Step 4: the delimiter row is `| --- | :-: | --- |`: `y` and `2` agree on CENTER, and `z`'s column mixes END with an unaligned `3`
+- Step 5: TC-DOC255's step 2 and step 4 checks pass (`| :-: | --: | --- |` plain and quoted, `| --- | --- |` for `p | q`)
+- Step 6: both exports' delimiter rows are `| :-- | :-: | --- |`. Record the raw `paragraphStyle.alignment` of each row's cells (expected `START`, `CENTER`, and no field)
+
+**Cleanup:** `delete_file` every doc
+
+**Result (2026-11-15) ⚠️ PARTIAL — Kit, PR #1524 round 1 @ 50d18d37**
+Every listed check passes. Step 2: `| --- | :-: | --- | --- |`. Step 4: `| --- | :-: | --- |`. Step 5: TC-DOC255 steps 2 and 4 pass (see its Result). Extra probe, not in the steps: a `.docx` built with `w:jc="left"` on column 1, `center` on column 2 and no `w:jc` on column 3, uploaded with `upload_local_file(convert=True)`, stores raw `[START] [CENTER] [None]` on every row. `get_doc_as_markdown` and `export_revision` both give `| --- | :-: | --- |`, so the explicit left column, which `develop` exported as `:--`, is lost (sent back). A `.md` with `|:--|:-:|---|` uploaded the same way stores START on every cell, the `insertTable` shape, and exports `| --- | :-: | --- |`. Docs trashed.
+
+**Result (2026-11-16) ⚠️ PARTIAL — Kit, PR #1524 round 2 @ c15fe204**
+Every listed check passes. Step 2: `| --- | :-: | --- | --- |`. Step 4: `| --- | :-: | --- |`. Step 5: TC-DOC255 steps 2 and 4 pass (see its Result). Step 6: raw `[START] [CENTER] [None]` on both rows; `get_doc_as_markdown` and `export_revision` both give `| :-- | :-: | --- |`. Extra probe, not in the steps: a `.docx` with `w:jc` on every cell (`left`, `center`, `left`) stores raw `[START] [CENTER] [START]`, the `insertTable` shape, and exports `| --- | :-: | --- |`. That loss is the designed trade-off, but this case's Purpose and the known-limitations entry both say a `.docx` import keeps its `:--` columns without that condition (sent back). Docs trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Step 2: `| --- | :-: | --- | --- |`. Step 4: `| --- | :-: | --- |`. Step 5 (fresh copy of TC-DOC255's doc): `| :-: | --: | --- |` plain and quoted, `| --- | --- |` for p/q, in both get_doc_as_markdown and export_revision (rev 8). Step 6: hand-built .docx (jc left / center / none) imported; get_doc_as_markdown and export_revision both `| :-- | :-: | --- |`. Raw alignment per row: START, CENTER, absent.
+
+### TC-DOC261: `get_doc_as_markdown` indents a nested list to its parent item's text, so it nests in CommonMark (#1128) ⚠️ destructive
+
+**Purpose:** The export indented every nested item 2 spaces per level, whatever its parent's marker. Under `1. ` (text at column 3) a child at 2 spaces is a sibling in CommonMark, so a numbered outline exported flat for any CommonMark reader. This server's own import repairs that indent (`md_to_html` rule D1), so a round trip through it doesn't show the bug: check the export with plain CommonMark. Each item now starts at its parent's text column: 2 under `- `, 3 under `1. `, 4 under `10. `. A task item's text column is 2, after `- `: the `[ ] ` is the item's text, and the export had put a block inside a task item at 6 spaces, which CommonMark reads as an indented code block.
+
+**Steps**
+1. `create_doc(title="TC-DOC261", folder_id={FOLDER_ID}, content_format="markdown", content="1. Top\n   1. Nested\n      - deep bullet\n2. Next\n\nBreak\n\n- a\n  - b\n    1. c\n\nBreak\n\n1. one\n2. two\n3. three\n4. four\n5. five\n6. six\n7. seven\n8. eight\n9. nine\n10. ten\n    1. ten child\n\nBreak\n\n- [ ] task\n  - [x] subtask\n\n  more in task\n\nBreak\n\n1. p\n   1. q\n\n      more in q\n\n2. r\n")` → `{DOC}`
+2. `get_doc_as_markdown(doc_id={DOC}, local_path="<scratch dir>/tc-doc261.md")`
+3. Render step 2's file with plain CommonMark: `uv run python -c "import sys; from markdown_it import MarkdownIt; print(MarkdownIt('commonmark').render(open(sys.argv[1]).read()))" <scratch dir>/tc-doc261.md`
+4. `create_doc(title="TC-DOC261 round trip", folder_id={FOLDER_ID}, content_format="markdown", content=<step 2's file>)` → `{RT}`, then `get_doc_as_markdown(doc_id={RT})`
+5. Items Markdown can't nest under their parent (PR #1539 QA round 1): `create_doc(title="TC-DOC261 can't nest", folder_id={FOLDER_ID}, content_format="markdown", content="1. one\n2. two\n3. three\n4. four\n5. five\n6. six\n7. seven\n8. eight\n9. nine\n10. ten\n    > - quoted child\n\nBreak\n\n- a\n  - b\n    - c\n      - d\n")` → `{NN}`, then `get_doc_as_markdown(doc_id={NN}, local_path="<scratch dir>/tc-doc261-nn.md")` and render it as in step 3
+
+**Checks**
+- Step 2's lines, in order: `1. Top`, `   1. Nested` (3 spaces), `      - deep bullet` (6), `2. Next`; `- a`, `  - b` (2), `    1. c` (4); `10. ten`, `    1. ten child` (4); `- [ ] task`, `  - [x] subtask` (2), a blank line, `  more in task` (2); `1. p`, `   1. q` (3), a blank line, `      more in q` (6), a blank line, `2. r`
+- Step 3: each child list sits inside its parent's `<li>`: `Nested` and `deep bullet` inside `Top`'s, `c` inside `b`'s inside `a`'s, `ten child` inside `ten`'s, `subtask` inside `task`'s, `q` inside `p`'s. `more in task` and `more in q` are `<p>`s inside their items. There's no `<pre>` anywhere
+- Step 4's export is identical to step 2's
+- Step 5: `quoted child` is a depth-1 item in a quote under the unquoted `10. ten`, and Markdown can't put a quoted line inside an unquoted item's indent. It exports as `> - quoted child` at the margin, after a blank line, never `>` followed by 4+ spaces. `- a` through `      - d` keep 2 more spaces per level. The render has no `<pre>`: `quoted child` is an `<li>` in a `<blockquote>`, and `d` is inside `c`'s `<li>`
+
+**Cleanup:** `delete_file` all three docs; delete the scratch files
+
+**Result (2026-11-16) ✅ PASS — Kit, PR #1539 round 1 @ 3da51399**
+Step 2 matches every listed line (`   1. Nested`, `      - deep bullet`, `  - b`, `    1. c`, `    1. ten child`, `  - [x] subtask`, `  more in task`, `   1. q`, `      more in q`). Step 3: every child list sits inside its parent's `<li>`, both blocks are `<p>`s in their items, and there's no `<pre>`. Step 4: byte-identical to step 2. Both docs trashed. The round was sent back for code-review findings this case doesn't cover (a quoted child under `10.`, a depth jump of 3, an orphan item).
+
+**Result (2026-11-17) ✅ PASS — Kit, PR #1539 round 2 @ 5b48603d**
+`mcp-gee-sweet-kit`, reconnected after the reset. Steps 1–2: the export is byte-identical to round 1's, so the step 2 and step 3 checks hold as in round 1. Step 4 wasn't re-run: its input is that same text, and round 1's round trip was byte-identical. Step 5: `10. ten`, a blank line, `> - quoted child` at the margin (no `>` followed by 4+ spaces), then `- a`, `  - b`, `    - c`, `      - d`. CommonMark render: `quoted child` is an `<li>` in a `<blockquote>`, `d` is inside `c`'s `<li>`, and there's no `<pre>`. Both docs trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Step 2: every line matches at the specified indent: `   1. Nested` at 3, `      - deep bullet` at 6, `  - b` at 2, `    1. c` at 4, `    1. ten child` at 4, `  - [x] subtask` and `  more in task` at 2, `   1. q` at 3, and `      more in q` at 6, with the blank lines as specified. Step 3 (plain CommonMark): each child list sits inside its parent's `<li>`; `more in task` and `more in q` are `<p>` inside their items; there is no `<pre>`. Step 4: the round-trip export is byte-identical to step 2's. Step 5: `10. ten`, a blank line, then `> - quoted child` at the margin; a–d at 2/4/6. The render has quoted child as an `<li>` in a `<blockquote>`, d inside c's `<li>`, and no `<pre>`.
+
+---
+
+### TC-DOC265: `create_named_range` with no `end_index` makes a one-character anchor, as `create_bookmark` did ⚠️ destructive
+
+**Purpose:** `create_bookmark` folds into `create_named_range`: an omitted `end_index` spans the single character at `start_index`. `create_bookmark` stays for one release, deprecated.
+
+**Steps**
+1. `create_doc(title="TC-DOC265", folder_id={FOLDER_ID}, content="Some paragraph text")` → `{DOC}`
+2. `create_named_range(doc_id={DOC}, name="anchor", start_index=3)`
+3. `create_bookmark(doc_id={DOC}, name="old", index=3)`
+4. In the client's tool list, read `create_bookmark`'s description
+
+**Checks**
+- Step 2: `{docId, namedRangeId, name: "anchor", startIndex: 3, endIndex: 4}` with a non-empty `namedRangeId`
+- Step 3: `{docId, namedRangeId, name: "old", index: 3}`, as before
+- Step 4: it starts with `Deprecated: use` and names `create_named_range` with `end_index` omitted
+
+**Cleanup:** `delete_file` the doc
+
+**Result (2026-11-19) ✅ PASS — Kit, PR #1548 round 1 @ 1f5fd10b**
+`mcp-gee-sweet-kit`, reconnected after the reset. Step 2: `{docId, namedRangeId: "kix.…", name: "anchor", startIndex: 3, endIndex: 4}`. Step 3: `{docId, namedRangeId: "kix.…", name: "old", index: 3}`. Step 4: `create_bookmark`'s description starts `Deprecated: use \`create_named_range\` with \`start_index\` set to \`index\` and \`end_index\` omitted`. Extra probe (review finding on astral characters): with `😀` inserted at index 1, `create_named_range(start_index=1)` with no `end_index` returned `startIndex: 1, endIndex: 2` with no error, so a range ending mid-surrogate-pair isn't rejected. Doc trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Step 2 returns `{docId, namedRangeId: "kix.mk5…", name: "anchor", startIndex: 3, endIndex: 4}`. Step 3 returns `{docId, namedRangeId, name: "old", index: 3}`. Step 4: create_bookmark's description starts "Deprecated: use `create_named_range` with `start_index` set to `index` and `end_index` omitted".
+
+---
+
+### TC-DOC266: `get_doc_as_markdown` is cached, and an edit is seen at once ⚠️ destructive
+
+**Playwright: required**
+
+**Purpose:** `get_doc_as_markdown` now reads through the doc cache, as `get_doc_content` does, which is deprecated in its favor (#1527). Every edit through this server invalidates the entry, and an edit made elsewhere is caught at once by comparing the Docs API's `revisionId` (`CACHE_VALIDATE_MODIFIED_TIME`, on by default): Drive's `modifiedTime`, which the first version checked, lagged a Docs editor edit by about 2.5 minutes (PR #1548 QA round 1). Comments are read on every call.
+
+**Steps**
+1. `create_doc(title="TC-DOC266", folder_id={FOLDER_ID}, content_format="markdown", content="# Title\n\nFirst paragraph\n")` → `{DOC}`
+2. `get_doc_as_markdown(doc_id={DOC})` twice
+3. `get_doc_structure(doc_id={DOC})`, then `insert_doc_text(doc_id={DOC}, insertions=[{"index": <the endIndex of "First paragraph"> - 1, "text": " edited"}])`, then `get_doc_as_markdown(doc_id={DOC})`
+4. In Playwright, type ` typed` at the end of the paragraph in the Docs editor, wait 10 seconds, then `get_doc_as_markdown(doc_id={DOC})`
+5. `add_file_comment(file_id={DOC}, content="cached?")`, then `get_doc_as_markdown(doc_id={DOC}, include_comments=True)`
+6. `get_doc_content(file_id={DOC})`, and read its description in the client's tool list
+
+**Checks**
+- Step 2: both calls return the same `markdown`, `# Title\n\nFirst paragraph\n\n` (the last `\n` is the empty paragraph `create_doc` leaves at the end)
+- Step 3: the export reads `First paragraph edited`
+- Step 4: the export reads `First paragraph edited typed` (the UI edit changed the doc's `revisionId`)
+- Step 5: the `## Comments` section lists `cached?`
+- Step 6: it still returns the doc's plain text; its description starts with `Deprecated: use` and names `get_doc_as_markdown`, `export_file` and `download_file` with `export_format='txt'`, and `get_file_metadata`
+
+**Cleanup:** `delete_file` the doc
+
+**Result (2026-11-19) ❌ FAIL — Kit, PR #1548 round 1 @ 1f5fd10b**
+`mcp-gee-sweet-kit`, reconnected after the reset. Step 2: both calls `# Title\n\nFirst paragraph\n\n` (check corrected for the trailing empty paragraph). Step 3: `First paragraph edited`. Step 4 fails, the defect this case exists to catch. Done with the default `playwright` (sign-in check passed): after a fresh cached export reading `… typed`, ` again` was typed in the Docs editor ("Saved to Drive" shown), and 20 seconds later `get_doc_structure` read `… typed again` while `get_doc_as_markdown` still returned `… typed`. Drive's `modifiedTime` lags a Docs edit: after an edit sent straight to the Docs API, `modifiedTime` and `version` stayed unchanged for at least 24 s, and the new `modifiedTime` was first seen about 2.5 minutes after the edit. Throughout, `get_doc_as_markdown` served the pre-edit export. A first UI-edit attempt read fresh only because that earlier edit's lagging `modifiedTime` had just come through. A `documents.get(fields="revisionId")` changed immediately after the same kind of edit. Step 5: `## Comments` lists `cached?` (the export above it was still stale: `ext` without the ` v2 v3` edits made 2–3 minutes earlier). Step 6: plain text returned; the description starts `Deprecated: use \`get_doc_as_markdown\` … or \`export_file\` with \`export_format='txt'\``. Doc trashed.
+
+**Result (2026-11-19) ✅ PASS — Kit, PR #1548 round 2 @ b3ad8da3**
+`mcp-gee-sweet-kit`, reconnected after the reset to the revisionId fix. Steps 1–3 as round 1: both step 2 calls `# Title\n\nFirst paragraph\n\n`, step 3 `First paragraph edited`. The cache DB held a `<doc_id>:document` row with a `revision_id`, and a repeat export left its `fetched_at` unchanged (a hit). An edit sent straight to the Docs API (` ext`, bypassing the server) showed up in the very next export, where round 1 served it stale for about 2.5 minutes. Step 4 (default `playwright`, sign-in check passed, URL-verified): ` typed` typed in the Docs editor ("Saved to Drive"); the export read `First paragraph edited ext typed` within seconds, matching `get_doc_structure`. Step 5: `## Comments` lists `cached?`. Step 6: plain text returned; the new deprecation note (`get_doc_as_markdown` with `local_path`, `export_file`/`download_file` with `export_format='txt'`, `get_file_metadata`) checked in `content.py` at this head, since `ToolSearch` kept the pre-reset description. Doc trashed.
+
+**Result (2026-12-05) ⚠️ PARTIAL — ankylosaurus release pass, shard C on `jay`** — Step 2: both calls return `# Title\n\nFirst paragraph\n\n`. Step 3: the export after insert_doc_text reads `First paragraph edited`. Step 4: not run as written. The QA browser driver's `press` (bare, and with the `iframe.docs-texteventtarget-iframe` selector) put no keystrokes into the Docs editor in three attempts (shot tc-doc266.png, URL-verified). As a substitute, a raw Docs API `insertText` from a scratch script (outside this server) added " typed". The next get_doc_as_markdown read `First paragraph edited typed` at once, so the revisionId check caught an edit made outside the server. Step 5: `## Comments` lists `cached?`. Step 6: get_doc_content returns plain text (`Title\r\nFirst paragraph edited typed`), and its description starts "Deprecated: use `get_doc_as_markdown`", naming `export_file`/`download_file` with `export_format='txt'` and `get_file_metadata`.
+
+---
+
+## Live coverage for merged PRs #1459, #1470 and #1471
+
+Run on 2026-11-18 in an isolated service-account sandbox on a Shared Drive, against `develop` with all three PRs merged (`d10215a`). Raw reads are a `documents().get()` from a read-only script. This session had no browser, so on-screen checks were not run.
+
+### TC-DOC267: A table's `<caption>` is kept as a paragraph above the table (#1402) ⚠️ destructive
+
+**Purpose:** a `<caption>`'s text was dropped with the rest of a table's table-scope text. It now reads as a paragraph above the table, with its own inline styles. A caption left open closes at the table's first row, a caption on a nested table goes into the outer cell ahead of that table, a wrapped caption is one paragraph, a trailing `<br>` draws no empty line, and a table with no rows keeps its caption.
+
+**Playwright: required**
+
+**Steps**
+1. `create_doc(title="TC-DOC267", folder_id={FOLDER_ID}, content=...)` with these groups, each after a `<p>G1</p>`…`<p>G9</p>` label, then `<p>end</p>`: G1 `<table><caption>Quarterly <b>sales</b></caption><tr><td>a</td><td>b</td></tr></table>`; G2 `<table><caption><b>cap<tr><td>c</td></tr></table><p>after</p>`; G3 `<table><caption>Quarterly\n  sales</caption><tr><td>x</td></tr></table>` (a real newline); G4 `<table><caption>Sales<br></caption><tr><td>x</td></tr></table>`; G5 `<table><caption>Only a caption</caption></table>`; G6 `<table><tr><td>a<table><caption>inner</caption><tr><td>i</td></tr></table></td></tr></table>`; G7 `<table><caption>Title<table><tr><td>x</td></tr></table></caption><tr><td>y</td></tr></table>`; G8 `<table><tr><td>nocap</td></tr></table>`; G9 `<table><caption>cap</caption>lost<tr><td>c</td></tr></table>` → `{DOC}`
+2. `write_doc_content` (HTML) into a second doc with G1's table only
+
+**Checks** (raw `documents().get()`, and on screen)
+- G1: `Quarterly ` + bold `sales` is one paragraph above the table, with only the empty spacer paragraph every inserted table gets between them. The cells read `a` and `b`
+- G2: `cap` is bold; `c` and `after` aren't
+- G3: one paragraph, `Quarterly sales`
+- G4: `Sales`, then the table, with no empty paragraph besides the spacer
+- G5: a paragraph `Only a caption`, and no table
+- G6: the outer cell reads `a`, a soft break, `inner`, then the nested table
+- G7: `Title` above the outer table, which keeps its row `y`
+- G8: the table with `nocap`, with no paragraph above it besides the spacer
+- G9: `cap` above the table; `lost` appears nowhere
+- Step 2: the same as G1
+- 🔍 On screen: each caption sits directly above its table
+
+**Cleanup:** `delete_file` both docs
+
+**Result (2026-11-18) ✅ PASS (API); on-screen check not run — no browser in this session**
+Raw read, as the checks list: G1 `Quarterly ` + `sales\n` (bold), the 1pt spacer, then `a` / `b`. G2 `cap\n` bold, `c` and `after` plain. G3 `Quarterly sales\n`. G4 `Sales\n`, the spacer, the table. G5 `Only a caption\n` and no table. G6's cell is `a\vinner\n` followed by the nested `i` table. G7 `Title\n`, then the table with `y` (the table inside the caption doesn't render, which is out of this case's scope). G8 the spacer, then `nocap`. G9 `cap\n`, then the table, with `lost` nowhere. Step 2 matches G1. Docs trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Raw read:
+- G1: `Quarterly ` + bold `sales`, the spacer, then the table a|b.
+- G2: bold `cap`; plain `c` and `after`.
+- G3: `Quarterly sales`.
+- G4: `Sales`, the spacer, then the table.
+- G5: `Only a caption`, with no table.
+- G6: the outer cell is `a\vinner`, then the nested table `i` (plus Docs' required trailing cell paragraph).
+- G7: `Title` above the outer table with row `y`.
+- G8: only the spacer above `nocap`.
+- G9: `cap` above the table; `lost` appears nowhere.
+
+Step 2 matches G1. Playwright (URL-verified, tc-doc267a/b): each caption sits directly above its table.
+
+### TC-DOC268: A block container inside an open block breaks its text as a browser draws it (#1403) ⚠️ destructive
+
+**Purpose:** a `<div>` (or another display:block tag the parser builds no node for) inside an open block ran its text into the block's: `<p>x<div>y</div>z</p>` read "xyz". The block's text now breaks around the container. A container holding the block's only text keeps the block whole, an empty or whitespace-only container draws no line, a `<br>` at the boundary is the boundary's break, a task-list marker before a container stays a checkbox item, and a container inside `<pre>` or a table cell is unchanged.
+
+**Playwright: required**
+
+**Steps**
+1. `create_doc(title="TC-DOC268", folder_id={FOLDER_ID}, content=...)` with these groups, each after a `<p>K1</p>`…`<p>K8</p>` label, then `<p>end</p>`: K1 `<p>x<div>y</div>z</p>`; K2 `<ul><li>a<div>b</div>c</li></ul>`; K3 `<ul><li><div>x</div></li></ul><h1><div>x</div></h1>`; K4 `<ul><li>a<div></div>c</li></ul>`; K5 `<ul><li><div> </div>c</li></ul>`; K6 `<p>a<br><div>b</div></p>`; K7 `<pre>a<div>b</div>c</pre>`; K8 `<table><tr><td>a<div>b</div>c</td></tr></table>` → `{DOC}`
+2. `write_doc_content` (HTML) into a second doc with K1's input
+3. `write_doc_content` (Markdown) into a third doc with `- [ ] <div>details</div>\n`, and `create_doc(content_format="markdown")` a fourth with `- [ ] details\n` as the control
+4. K7 and K8 "as before": run `html_parser.html_to_ast` on their inputs from clean exports of the merge commit and of its first parent, and compare
+
+**Checks** (raw `documents().get()`, and on screen)
+- K1: one paragraph, `x\vy\vz` (superseded by #1551: since PR #1587 a `<p>` with text before the container closes at it, so K1 is three paragraphs, see TC-DOC296)
+- K2: one bullet, `a\vb\vc`
+- K3: one bullet `x` and one `HEADING_1` `x`, with no empty paragraph
+- K4: one bullet, `a\vc`. K5: one bullet with no empty line (record its text)
+- K6: one paragraph, `a\vb`
+- K7 and K8: step 4's two parses are identical
+- Step 2: the same as K1
+- Step 3: one bulleted paragraph `☐ details`, the same shape as the control, with no empty first line
+- 🔍 On screen: K1 and K2 read on three lines
+
+**Cleanup:** `delete_file` all four docs
+
+**Result (2026-11-18) ✅ PASS (API); on-screen check not run — no browser in this session**
+Raw read: K1 `x\vy\vz\n`. K2 one bullet, `a\vb\vc\n`. K3 one bullet `x\n` and a `HEADING_1` `x\n`, nothing between. K4 one bullet, `a\vc\n`. K5 one bullet, ` c\n`: the whitespace-only container draws no line, but its space stays as a leading space. That's unchanged by this PR (`html_to_ast` at the first parent also gives `[' ', 'c']`), and a single space beside a break is out of this case's scope. K6 `a\vb\n`. K7 `abc\n` in Courier New, and K8's cell `abc\n`. Step 4's parses of both are identical before and after the PR. Step 2 `x\vy\vz\n`. Step 3 is one bulleted `☐ details\n`, and the control is `☐ details\n` too. Docs trashed.
+
+**Result (2026-11-20) ✅ PASS (step 1, K1–K4 and K6, API only) — Rio's re-run for PR #1556's review, on `mcp-gee-sweet-rio` (OAuth, Shared Drive default folder) at `342f0ec0`**
+One doc with K1–K4 and K6. `get_doc_structure`: K1 `x\vy\vz\n`. K2 one bullet, `a\vb\vc\n`. K3 one bullet `x\n`, then a `HEADING_1` `x\n`, with nothing between. K4 one bullet, `a\vc\n`. K6 `a\vb\n`. K5, K7, K8, steps 2–4 and the on-screen check weren't re-run; they rest on the 2026-11-18 run. Doc trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Raw read:
+- K1: three paragraphs `x`/`y`/`z`, the superseded form (#1551).
+- K2: one bullet `a\vb\vc`.
+- K3: one bullet `x`, then HEADING_1 `x`, with nothing between.
+- K4: one bullet `a\vc`.
+- K5: one bullet ` c`, with no empty line; the leading space is the same as in earlier runs.
+- K6: two paragraphs, `a` and `b`, not the checked `a\vb`. This is the same #1551 rule that superseded K1 (a `<p>` with text before a container closes at it), so I read it as stale wording, not a defect. Aziz to confirm.
+- K7: `abc`. K8: cell `abc`.
+
+Step 2 matches K1 (`x`/`y`/`z`). Step 3: `☐ details`, one bulleted paragraph, the same as the control. Step 4: `html_to_ast` on K7 and K8 from `git archive` exports of f1feeea7 (the #1470 merge) and its first parent gives identical output. Playwright (URL-verified, tc-doc268.png): K1 and K2 each read on three lines.
+
+### TC-DOC269: An NBSP or tab in a heading is dropped from its GitHub anchor, not turned into a hyphen (#1460) ⚠️ destructive
+
+**Purpose:** the GitHub anchor scheme keeps literal spaces and hyphens and strips github-slugger's character set (punctuation, symbols and every separator or control character, since #1545). Non-space whitespace (a tab, an NBSP, a `<br>` break's `"\v"`) is in that set, so it's now stripped with no separator instead of becoming a hyphen, and each literal space turns into a hyphen. The in-doc link resolver and `export_revision`'s heading-link slugs both use the rule.
+
+**Steps**
+1. `create_doc(title="TC-DOC269", folder_id={FOLDER_ID}, content="<h2>Price&nbsp;List</h2><h2>Price List</h2><p>Links: <a href=\"#pricelist\">a</a> and <a href=\"#price-list\">b</a>.</p>")` → `{DOC}`
+2. `get_doc_structure(doc_id={DOC})`, and a raw read of the first heading's text
+3. `create_doc(title="TC-DOC269 regressions", folder_id={FOLDER_ID}, content_format="markdown", content="## Heading one<br>heading two\n\n## A - Approved\n\n## Intro\n\n## Intro\n\nLinks: [a](#heading-oneheading-two) and [b](#heading-one-heading-two), [c](#a---approved), [d](#intro), [e](#intro-1).\n")` → `{REG}`, then `get_doc_structure`
+4. `get_doc_as_markdown` on both docs
+5. Relink each link by heading ID, as TC-DOC252 step 4 does, then `export_revision` of each doc's last revision
+
+**Checks**
+- Steps 1 and 3: no `error` and no `dropped_links`
+- Step 2: the first heading's text is `Price List` (if Docs normalizes the NBSP to a space, record that and stop). `a` links to the first heading's `headingId`, `b` to the second's
+- Step 3: `a` and `b` both link to the break heading (it has no plain twin), `c` to `A - Approved`, and `d` and `e` to the first and second `Intro`
+- Step 4: links keep their same-document URLs (only `export_revision` slugs heading links, see TC-DOC252)
+- Step 5: `[a](#pricelist)` and `[b](#price-list)`; `[a](#heading-oneheading-two)`, `[b](#heading-oneheading-two)`, `[c](#a---approved)`, `[d](#intro)` and `[e](#intro-1)`
+
+**Cleanup:** `delete_file` both docs
+
+**Result (2026-11-18) ✅ PASS**
+Steps 1 and 3 returned no `dropped_links`. Step 2: the raw text is `Price\xa0List\n`, so Docs keeps the NBSP. `a` → the NBSP heading's `headingId`, `b` → the plain one's. Step 3: `a` and `b` → the break heading, `c` → `A - Approved`, `d` / `e` → the first and second `Intro`. Step 4: every link is its same-document URL. Step 5: `export_revision` returned `Links: [a](#pricelist) and [b](#price-list).` and `Links: [a](#heading-oneheading-two) and [b](#heading-oneheading-two), [c](#a---approved), [d](#intro), [e](#intro-1).`, with `## Heading one<br>heading two` intact. Docs trashed.
+
+**Result (2026-11-20) ✅ PASS (steps 1–3 and 5) — Rio's re-run for PR #1556's review, on `mcp-gee-sweet-rio` (OAuth, Shared Drive default folder) at `342f0ec0` (`develop` `0762485`, which changes no docs code since `d10215a`)**
+Steps 1 and 3: no `error`, no `dropped_links`. Step 2: `a` → the first heading's `headingId`, `b` → the second's. Step 3: `a` and `b` → the break heading (`Heading one\vheading two`), `c` → `A - Approved`, `d`/`e` → the first and second `Intro`. Step 5: an `export_revision` before the relink returned the same-document URLs unchanged, as TC-DOC252 records. After relinking by `headingId` through a scratch script, `export_revision` returned exactly `Links: [a](#pricelist) and [b](#price-list).` and `Links: [a](#heading-oneheading-two) and [b](#heading-oneheading-two), [c](#a---approved), [d](#intro), [e](#intro-1).`, with `## Heading one<br>heading two` intact. Step 4 wasn't re-run; it rests on the 2026-11-18 run. Docs trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Steps 1 and 3: no error, no dropped_links. Step 2: the first heading's raw text is `Price\xa0List` (NBSP kept); a→first headingId, b→second. Step 3: a and b both→the break heading, c→`A - Approved`, d/e→first/second Intro. Step 4: links stay docs.google.com `#heading=` URLs. Step 5 (relinked by headingId, rev 5 of each): `[a](#pricelist)`, `[b](#price-list)`; `[a](#heading-oneheading-two)`, `[b](#heading-oneheading-two)`, `[c](#a---approved)`, `[d](#intro)`, `[e](#intro-1)`.
+
+---
+
+## Live coverage for merged PRs #1530 and #1531
+
+Run on 2026-11-21 in an isolated service-account sandbox on a Shared Drive, against `develop` with both PRs merged (`ef402e5`). Raw reads are a `documents().get()` from a read-only script, since `get_doc_structure` reports neither a run's font nor an inline image's style. This session had no browser. Neither case has an on-screen check.
+
+### TC-DOC270: A `font_family` line keeps the bold its insert inherits, from the neighbour Docs actually styles it from (#1499) ⚠️ destructive
+
+**Purpose:** a `weightedFontFamily` request clears bold, so an inserted `font_family` line that sends no `bold` of its own lost the bold the insert inherited (#1273's behaviour, in `insert_softbreak_paragraph`). The bold is now restored after the font request. Without `named_style_type` nothing else changes. With one, the paragraph-style request has already cleared the inherited bold, so nothing is restored.
+
+**Steps** (one doc per step; `{P}` = `<p>aaa <b>bold</b> bbb</p>`, where `bold` is 5–9)
+1. `create_doc(title="TC-DOC270 a", folder_id={FOLDER_ID}, content={P})`, then `insert_softbreak_paragraph(index=9, lines=[{"text": "code", "font_family": "Courier New"}])`
+2. As step 1 at `index=5` (after the plain `aaa `)
+3. As step 1 with `{"text": "code", "font_family": "Courier New", "bold": false}`
+4. As step 1 with `named_style_type="NORMAL_TEXT"`
+5. `content="<p><b>Header</b></p><p>tail</p>"`: insert the step 1 line at the start of `tail` (8). A control doc gets `[{"text": "code"}]` (no font, so no restore) at the same index
+6. `content="<p>plain</p><p><b>Bold</b></p>"`: insert the step 1 line at the start of `Bold` (7), with the same control
+7. Regression (#1489): `content="<p><s>struck</s> mid <i>it</i></p>"`, then `insert_softbreak_paragraph(index=12, lines=[{"text": "new"}])`
+
+**Checks** (raw `documents().get()`)
+- Step 1: `code` bold and Courier New
+- Step 2: `code` Courier New, not bold
+- Step 3: `code` Courier New, not bold
+- Step 4: `code` not bold
+- Steps 5 and 6: the control shows which neighbour Docs styles a paragraph-start insert from. `code` is bold exactly when that neighbour is
+- Step 7: `struck` still struck and `it` still italic
+
+**Cleanup:** `delete_file` every doc
+
+**Result (2026-11-21) ❌ FAIL — steps 5 and 6: a paragraph-start insert takes its style from the text after `index`, but the restore reads the character before it (#1584)**
+Step 1: `code` `{bold, Courier New}`. Step 2: `code` Courier New only. Step 3: `code` Courier New only. Step 4: `code` Courier New only (the `NORMAL_TEXT` request also cleared `bold`'s own bold, as the docstring says). Step 7: `struck` struck, ` mid new` plain, `it` italic. Step 5: the control's `code` is plain, so Docs follows `tail`, but the font line's `code` is bold: the restore read `Header`'s bold newline. Step 6: the control's `code` is bold, following `Bold`, but the font line's `code` is plain: the font request cleared the inherited bold and nothing restored it. Docs trashed.
+
+**Result (2026-11-21) ❌ FAIL (steps 5 and 6) — Rio's re-run for PR #1585's review, on `mcp-gee-sweet-rio` (OAuth, Shared Drive default folder) at `32d7e98b` (on `develop` `ef402e5`)**
+Raw reads from a read-only `documents().get()` script. Step 5: the control's `code` is plain and the font line's `code` is bold + Courier New. Step 6: the control's `code` is bold (one run with `Bold`) and the font line's `code` is Courier New, not bold. The same failure as above (#1584). Steps 1–4 and 7 weren't re-run; they rest on the run above. Docs trashed.
+
+**Result (2026-11-23) ✅ PASS — re-run after PR #1594 (#1584), in an isolated service-account sandbox on a Shared Drive, against `develop` with it merged (`faab6cc`)**
+Raw reads from a read-only `documents().get()` script. Step 1: `code` `{bold, Courier New}`. Step 2: `code` Courier New only. Step 3: `code` Courier New only. Step 4: `code` Courier New only. Step 5: the control's `code` is plain and the font line's `code` is Courier New, not bold. Step 6: the control's `code` is bold and the font line's `code` is bold + Courier New. Step 7: `struck` struck, ` mid new` plain, `it` italic. Docs trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Raw read, all of `code` in Courier New:
+- Step 1: `code` bold.
+- Step 2 (at 5, after plain `aaa `): not bold.
+- Step 3 (`bold: false`): not bold.
+- Step 4 (`NORMAL_TEXT`): not bold. As documented, re-applying the paragraph's own style also cleared `bold`'s inline bold.
+- Step 5: the control `code` is plain (Docs styles it from `tail`), and the font line is not bold.
+- Step 6: the control `code` is bold (from `Bold`), and the font line is bold.
+- Step 7: `struck` is still struck and `it` still italic; `new` is plain.
+
+### TC-DOC271: `get_doc_as_markdown` keeps one emphasis span across an inline image that shares it (#1509) ⚠️ requires-network ⚠️ destructive
+
+**Purpose:** an inline image inside a styled span exported bare, splitting the span in two (`**bold** ![](…) **image**`). The export now reads the image's own character style and renders one span across a run–image–run sequence that shares it, and a span around a lone styled image. It falls back to the split rendering, the image bare, when a marker would sit next to a letter, a digit or a neighbouring run's own `*` at the image's edge.
+
+**Steps** (each a `.md` or `.html` file beside a local `logo.png`, through `create_doc_from_file(folder_id={FOLDER_ID})`, then `get_doc_as_markdown`)
+1. `**bold ![logo](logo.png) image**`; then `update_doc_from_file` the same doc from step 1's export
+2. `**![logo](logo.png)**`
+3. `*a ![logo](logo.png) b*` and `~~a ![logo](logo.png) b~~`
+4. `[**a ![logo](logo.png) b**](https://example.com)`
+5. HTML `<p><b>bold <img src="logo.png" alt="logo"></b><i>(it)</i></p>` and `<p><i>it</i><b><img src="logo.png" alt="logo"> bold</b></p>`
+6. A one-column table whose body cell is `**a ![logo](logo.png) b**`
+7. `plain ![logo](logo.png) text`
+
+**Checks**
+- Step 1: `**bold ![](…) image**`. After the update, a raw read has the image bold
+- Step 2: `**![](…)**`
+- Step 3: `*a ![](…) b*` and `~~a ![](…) b~~`
+- Step 4: `[**a ![](…) b**](https://example.com)`, one link, the image not wrapped twice
+- Step 5: the image bare between the two runs, both still styled, with no `***`
+- Step 6: the cell reads `**a ![](…) b**`
+- Step 7: `plain ![](…) text`
+
+**Cleanup:** `delete_file` every doc and uploaded image
+
+**Result (2026-11-21) ✅ PASS**
+Step 1: `**bold ![](…) image**`. Raw read after `update_doc_from_file` from that export: `bold `, the image and ` image` all `bold: true`. Step 2: `**![](…)**`. Step 3: `*a ![](…) b*` and `~~a ![](…) b~~`. Step 4: `[**a ![](…) b**](https://example.com)`. Raw read: the image carries the link, bold and the link colour. Step 5: `**bold** ![](…)*(it)*` and `*it*![](…) **bold**`. Raw read: each image is `bold: true`, so the fallback, not a missing style, left it bare. Step 6: `| **a ![](…) b** |`. Step 7: `plain ![](…) text`. Every export drops the alt `logo` (`![]`), as earlier image cases record. Docs and images trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Local 40×20 logo.png in a scratch folder; each file went through create_doc_from_file. Step 1 `**bold ![](…) image**`; after update_doc_from_file from that export, the raw read has the image `{"bold": true}` inside one bold span. Step 2 `**![](…)**`. Step 3 `*a ![](…) b*` and `~~a ![](…) b~~`. Step 4 `[**a ![](…) b**](https://example.com)`, one link. Step 5 `**bold** ![](…)*(it)*` and `*it*![](…) **bold**`: the image is bare, both runs stay styled, and there is no `***`. Step 6: the cell `**a ![](…) b**`. Step 7 `plain ![](…) text`.
+
+## Live coverage for merged PRs #1594 and #1595
+
+Run on 2026-11-23 in an isolated service-account sandbox on a Shared Drive, against `develop` with both PRs merged (`faab6cc`). Raw reads are a `documents().get()` from a read-only script, since `get_doc_structure` reports neither a run's font nor an inline image's style. This session had no browser. Neither case has an on-screen check.
+
+### TC-DOC272: A `font_family` line at a paragraph start matches what Docs inherits there: empty paragraph, table cell, non-text first element (#1584) ⚠️ destructive
+
+**Purpose:** #1594 made `insert_softbreak_paragraph`'s bold restore read the character at `index` when `index` is a paragraph's first index. These are the paragraph-start shapes TC-DOC270 doesn't reach, plus the same non-text neighbour mid-paragraph. Each step gets a control doc with the same insert as `[{"text": "code"}]` (no font, so no restore): the control shows what Docs itself inherits, and the font line must match its bold.
+
+**Steps** (one doc per step, plus its control; the font line is `[{"text": "code", "font_family": "Courier New"}]`)
+1. Empty paragraph: `content="<p><b>Header</b></p>"` (the doc's trailing empty paragraph is at 8). Insert at 8
+2. Table cell: `content="<table><tr><td><b>Bold</b></td><td>plain</td></tr></table>"`. Insert at the second cell's paragraph start (11)
+3. As step 2 with the bold reversed: `<td>plain</td><td><b>Bold</b></td>`, insert at 12
+4. Bold image first: `content="<p>Header</p><p>tail</p>"`, `insert_inline_image(index=8, uri=<a public PNG>)`, `style_doc_range` bold on [8, 9). Insert at 8
+5. Bold image mid-paragraph: `content="<p>aaa bbb</p>"`, the image at 5, bold on [5, 6). Insert at 6
+6. A paragraph led by a directly bold person chip, followed by plain text. Insert at its start
+
+**Checks** (raw `documents().get()`)
+- Each step: `code` is Courier New, and bold exactly when the control's `code` is
+
+**Cleanup:** `delete_file` every doc
+
+**Result (2026-11-23) ❌ FAIL — steps 4 and 5: Docs inherits bold from a bold inline image, but the restore reads text runs only (#1606 item 1)**
+Step 1: the control's `code` is plain (it follows the empty paragraph's own newline, not `Header`); the font line's `code` is Courier New, not bold. Step 2: control plain; font line Courier New, not bold. Step 3: control bold (one run with `Bold`); font line bold + Courier New. Step 4: control `code` bold, ahead of the bold image; font line Courier New, not bold. Step 5: control `code` bold, after the bold image; font line Courier New, not bold. Step 6 pending: no tool inserts a person chip. Docs trashed.
+
+**Result (2026-11-25) ❌ FAIL (step 4) — Rio's re-run for PR #1613's review, on `mcp-gee-sweet-rio` (OAuth, Shared Drive default folder) at `35c98df9` (on `develop` `7f87481`)**
+Steps 1 and 4 only, raw reads from a read-only `documents().get()` script. Step 1: control `code` plain; font line `code` Courier New, not bold. Step 4: the image is `bold: true`; control `code` bold; font line `code` Courier New, not bold. The same failure as above (#1606 item 1). Steps 2, 3 and 5 weren't re-run; they rest on the run above. Docs trashed.
+
+**Result (2026-11-28) ✅ PASS (steps 4–6) — Kit, QA round 1 of PR #1655 (#1635), on `mcp-gee-sweet-kit` (OAuth, Shared Drive default folder) at `d07df3b0`**
+Steps 4, 5 and 6 only, raw reads from a fresh interpreter. Step 4: image [8, 9) `bold: true`; control `code` [8, 12) bold; font line `code` bold + Courier New. Step 5: image [5, 6) `bold: true`; control `code` [6, 10) bold; font line `code` bold + Courier New. Step 6 (no tool inserts a person chip; it went in through a raw `insertPerson` at 8 in `<p>Header</p><p> tail</p>`, then bold on [8, 9)): control `code` [8, 12) bold, ahead of the chip; font line `code` bold + Courier New. Steps 1–3 weren't re-run: their neighbours are text runs, which the change reads as before. Docs trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Raw read; each font line is Courier New:
+
+| Step | Setup | Control `code` | Font line |
+|---|---|---|---|
+| 1 | empty paragraph after bold Header | plain | plain |
+| 2 | 2nd cell, plain | plain | plain |
+| 3 | 2nd cell, bold | bold | bold |
+| 4 | bold image first | bold | bold |
+| 5 | bold image mid-paragraph | bold | bold |
+| 6 | bold person chip first | bold | bold |
+
+For steps 4 and 5, the image is a 60×20 google logo URI. For step 6, the chip (qa-chip@example.com) was inserted and bolded with a raw `insertPerson` + `updateTextStyle` from a scratch script, since no tool inserts a chip.
+
+### TC-DOC273: A leading UTF-8 byte-order mark in a doc source file is dropped (#1581) ⚠️ destructive ⚠️ local-filesystem
+
+**Purpose:** `create_doc_from_file` and `update_doc_from_file` read the source file as `utf-8-sig`, so a leading byte-order mark (`EF BB BF`) no longer reaches the parser.
+
+**Steps** (each file starts with the bytes `EF BB BF`)
+1. `bom.md` = `# Title\n\nbody\n`: `create_doc_from_file(local_path=<bom.md>, folder_id={FOLDER_ID})`
+2. `update_doc_from_file` on an existing doc (`<p>old content</p>`) with `bom.md`
+3. `bom.html` = `<h1>Title</h1>\n`: `create_doc_from_file`
+4. `bomfm.md` = `---\ntitle: x\n---\n# H\n`: `create_doc_from_file`
+5. Comparison, Drive's own import: `upload_local_file(local_path=<bom.md>, parent_folder_id={FOLDER_ID}, convert=True, skip_if_exists=False)`
+
+**Checks** (raw `documents().get()`)
+- Steps 1, 2 and 5: the first paragraph is `HEADING_1` reading `Title`, then `body`
+- Step 3: the first paragraph is `HEADING_1` reading `Title`
+- Step 4: the first paragraph is `HEADING_1` reading `H`; no front matter in the doc
+- No U+FEFF anywhere in any doc's text
+
+**Cleanup:** `delete_file` every doc
+
+**Result (2026-11-23) ✅ PASS**
+Steps 1 and 2: `HEADING_1` `Title` at index 1, then `NORMAL_TEXT` `body`. Step 3: `HEADING_1` `Title`. Step 4: `HEADING_1` `H`, then only the trailing empty paragraph. Step 5: Drive's import also gives `HEADING_1` `Title`, then `body`, so that path needs no change. No U+FEFF in any doc. Docs trashed.
+
+**Result (2026-11-25) ✅ PASS — Rio's re-run for PR #1613's review, on `mcp-gee-sweet-rio` (OAuth, Shared Drive default folder) at `35c98df9` (on `develop` `7f87481`)**
+Steps 1–4, read with `get_doc_structure`. Steps 1 and 2: `HEADING_1` `Title` spanning [1, 7), then `NORMAL_TEXT` `body`. Step 3: `HEADING_1` `Title` [1, 7). Step 4: `HEADING_1` `H` [1, 3), then only the trailing empty paragraph. Every span is exactly its text's length, so no U+FEFF survived. Step 5 (Drive's import, no code path this fix changes) wasn't re-run; it rests on the run above. Docs trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Every source file started with EF BB BF. Raw read: steps 1, 2 (update over `old content`) and 5 (Drive import) all give HEADING_1 `Title`, then `body`. Step 3 gives HEADING_1 `Title`. Step 4 gives HEADING_1 `H`, with no front matter. The repr of every paragraph shows no U+FEFF.
+
+### TC-DOC286: A nested table's cells and the text after it don't take the style of the text before it (#1321) ⚠️ destructive
+
+**Purpose:** in a cell holding a nested table, the text right before the nested table passed its style on to the nested table's cells, empty or filled, and to the text after the table, though the content has them plain: `<b>a</b>` before the table made `x` and `b` bold. Each nested table is now cleared of character styles right after it's inserted, along with the line after it, and every cell's text is cleared before its own runs are styled.
+
+**Playwright: required**
+
+**Steps**
+1. `create_doc(title="TC-DOC286", folder_id={FOLDER_ID}, content="<table><tr><td><b>a</b><table><tr><td>x</td><td></td></tr></table>b</td></tr></table><p>sep1</p><table><tr><td><i>c</i><table><tr><td></td></tr></table></td></tr></table><p>sep2</p><table><tr><td><mark>h</mark><table><tr><td>y</td><td><b>w</b></td></tr></table><a href=\"https://example.com\">link</a> tail</td></tr></table><p>sep3</p><table><tr><td><code>cd</code><table><tr><td><s>s</s><table><tr><td>deep</td></tr></table>after</td></tr></table></td></tr></table>")` → `{DOC}`
+2. `get_doc_as_markdown(doc_id={DOC})`
+3. `create_doc(title="TC-DOC286 write", folder_id={FOLDER_ID}, content="<p>old</p>")` → `{DOC2}`
+4. `write_doc_content(doc_id={DOC2}, content="<table><tr><td><b>a</b><table><tr><td>x</td><td></td></tr></table>b</td></tr></table>")`
+
+**Checks** (raw `documents().get()`: each text run's `textStyle`, its paragraph's closing newline included, at every table depth)
+- Table 1: `a` is bold. `x`, the nested table's empty second cell, and `b` have an empty `textStyle`
+- Table 2: `c` is italic. The nested table's empty cell and the empty line after the table have an empty `textStyle`
+- Table 3: `h` has the yellow `backgroundColor` and `w` is bold. `y` and ` tail` have an empty `textStyle`. `link` carries its link with Docs' link color and underline
+- Table 4: `cd` is Courier New and `s` is struck through. `deep`, `after` and the empty line after the outer nested table have an empty `textStyle`
+- Step 2: table 1's cell reads `**a**`, then the nested-table note, then a plain `b`, not `**b**`
+- Step 4: `{DOC2}` reads the same as table 1
+- 🔍 On screen: only `a`, `c`, `h`, `w`, `link`, `cd` and `s` are styled. `x`, `b`, `y`, `tail`, `deep` and `after` are plain
+
+**Cleanup:** `delete_file` both docs
+
+**Result (2026-11-29) ✅ PASS — Sky, QA round 1 on PR #1664, `mcp-gee-sweet-sky` (OAuth, Shared Drive default folder) at `f86ffad1`**
+Steps 1–4, each doc read with a raw `documents().get()`, every text run at every table depth. Table 1: `a` bold; `x`, the empty second cell and `b` `{}`. Table 2: `c` italic; the nested empty cell and the line after the table `{}`. Table 3: `h` yellow `backgroundColor`, `w` bold, `link` with its URL, link color and underline; `y` and ` tail` `{}`. Table 4: `cd` Courier New, `s` struck through; `deep`, `after` and the empty line after the outer nested table `{}`. Each `a`/`c`/`h`/`cd` paragraph's closing newline is `{}` too. Step 2: the cell reads `**a**`, the nested-table note, then `<br>b` with `b` plain. (The note itself, written straight after `**a**` as `**a***(…)*`, renders with literal asterisks: a pre-existing export issue outside this case, raised in the round 1 comment.) Step 3's doc, after step 4's replace, reads exactly as table 1. 🔍 Playwright, URL-verified: only `a`, `c`, `h`, `w`, `link`, `cd` and `s` styled; `x`, `b`, `y`, `tail`, `deep`, `after` plain. Steps 3–4 were run as now written (this pass made them exact calls). Docs trashed.
+
+**Result (2026-11-29) ✅ PASS — Sky, QA round 2 on PR #1664, `mcp-gee-sweet-sky` at `e759cda5`**
+Step 1 re-run after the paragraph-lookup fix, since every nested table here is placed through it. Raw `documents().get()` matches round 1 run for run: the same styles, indices and order at every depth. Steps 2–4 and the on-screen check weren't re-run: they rest on round 1, and the fix changes only where text after a table goes, which step 1's read covers. Doc trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Raw read at every depth:
+- Table 1: `a` bold; `x`, the empty 2nd cell and `b` all `{}`.
+- Table 2: `c` italic; the empty nested cell and the empty line after it `{}`.
+- Table 3: `h` yellow, `w` bold, `y` and ` tail` `{}`, `link` with link color and underline.
+- Table 4: `cd` Courier New, `s` struck; `deep`, `after` and the empty line after the nested table `{}`.
+
+Step 2: table 1 reads `**a***(nested table omitted…)*<br>b`, with `b` plain. Step 4: write_doc_content matches table 1. Playwright (URL-verified, tc-doc286.png): only a/c/h/w/link/cd/s are styled.
+
+### TC-DOC287: Text after a nested table lands after it when multi-line text comes before the table (PR #1664 QA round 1) ⚠️ destructive
+
+**Purpose:** a cell `<pre>`'s `\n` splits its text into several paragraphs, and the fill took the paragraph after the Nth nested table to be the cell's Nth paragraph counted from the top. So the text after the table went in front of the `<pre>`'s last line. It now goes in the paragraph right after the table.
+
+**Steps**
+1. `create_doc(title="TC-DOC287", folder_id={FOLDER_ID}, content="<table><tr><td><pre>l1\nl2</pre><table><tr><td>n</td></tr></table>b</td></tr></table><p>sep</p><table><tr><td><b>a</b><pre>p1\np2\np3</pre><table><tr><td>x</td></tr></table><pre>m1\nm2</pre><table><tr><td>y</td></tr></table>c</td></tr></table>")` (each `\n` a real newline) → `{DOC}`
+
+**Checks** (raw `documents().get()`, each cell's `content` in order)
+- Table 1's cell: `l1`, `l2`, the nested table (`n`), then `b`
+- Table 2's cell: the `a`/`p1` paragraph, `p2`, `p3`, the nested table (`x`), `m1`, `m2`, the nested table (`y`), then `c`
+- No text is written into a paragraph in front of a nested table that the source has after it
+
+**Cleanup:** `delete_file` the doc
+
+**Result (2026-11-29) ✅ PASS — Sky, QA round 2 on PR #1664, `mcp-gee-sweet-sky` (OAuth, Shared Drive default folder) at `e759cda5`**
+Raw `documents().get()`. Table 1's cell: `l1`, `l2`, the nested table (`n`), then `b`. Table 2's cell: `a` (bold) + `p1`, `p2`, `p3`, the nested table (`x`), `m1`, `m2`, the nested table (`y`), then `c`. Nothing lands in front of a table it follows in the source; `b` and `c` keep an empty `textStyle`. At round 1's head the same `<pre>` + table + `b` cell read `l1` / `bl2` / table. Doc trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Raw read. Table 1's cell holds `l1`, `l2`, nested `n`, then `b`. Table 2's cell holds `a`+`p1`, `p2`, `p3`, nested `x`, `m1`, `m2`, nested `y`, then `c`. No text sits before a nested table that the source has after it.
+
+### TC-DOC288: Caption shapes #1402 didn't cover: two captions, a reopened caption, a table or `<p>`/`<br>`/`<pre>` in a caption, a no-rows nested caption in a cell, an unclosed table (#1550) ⚠️ destructive
+
+**Purpose:** TC-DOC267 covers one caption per table. A second caption (or one reopened after a row) now reads as its own paragraph above the table. Caption text on both sides of a table nested in it stays apart. A `<p>` inside a caption is the caption's line break, and a caption holding only a `<br>` is one empty line. A `<pre>` in a caption keeps its line breaks and code font with no empty line at either edge. A no-rows nested table's caption in a cell ends its own line when text follows it, and an unclosed `<table>` at the end of input keeps its caption and rows.
+
+**Playwright: required**
+
+**Steps**
+1. `create_doc(title="TC-DOC288", folder_id={FOLDER_ID}, content=...)` with these groups, each after a `<p>C1</p>`…`<p>C8</p>` label: C1 `<table><caption>A</caption><caption>B</caption><tr><td>c</td></tr></table>`; C2 `<table><caption>Title<table><tr><td>x</td></tr></table>Sub</caption><tr><td>y</td></tr></table>`; C3 `<table><caption>One<p>Two</p></caption><tr><td>c</td></tr></table>`; C4 `<table><caption><br></caption><tr><td>c</td></tr></table>`; C5 `<table><caption><pre><code>x = 1\ny = 2\n</code></pre></caption><tr><td>c</td></tr></table>` (real newlines); C6 `<table><tr><td>a<table><caption>inner</caption></table>b</td></tr></table>`; C7 `<table><tr><td>a<table><caption>inner</caption></table> </td></tr></table>`; C8 `<table><caption>cap</caption><tr><td>c</td></tr>` (last, with no `</table>`) → `{DOC}`
+2. `write_doc_content` (HTML) into a blank second doc with C1's input
+3. Regression (#1547): re-run TC-DOC267 step 1 into a third doc
+
+**Checks** (raw `documents().get()`, and on screen)
+- C1: `A` and `B` are separate paragraphs above the table, not one run `AB`
+- C2: `Title` and `Sub` are separate paragraphs, never `TitleSub`; the outer table keeps its row `y`
+- C3: one caption paragraph, `One\vTwo`
+- C4: one full-size empty paragraph, then the 1pt spacer every inserted table gets, then the table
+- C5: one Courier New paragraph `x = 1\vy = 2`, then the spacer: no empty paragraph above or below the code
+- C6: the cell reads `a\vinner\vb`; `inner` never joins `b`
+- C7: the cell reads `a\vinner`, with no trailing empty line
+- C8: `cap` above the table, which keeps its row `c`
+- Step 2: the same as C1
+- Step 3: TC-DOC267's checks, as recorded there
+- 🔍 On screen: each caption sits directly above its table; C5's lines are monospace
+
+**Cleanup:** `delete_file` the three docs
+
+**Result (2026-11-28) ✅ PASS (API); on-screen check not run — no browser in this session**
+Run in an isolated service-account sandbox on a Shared Drive, against `develop` at `1f2d703` (PR #1586 merged as `de97c10`). Raw read, as the checks list: C1 `A\n`, `B\n`, the 1pt spacer, the table (`c`). C2 `Title\n`, `Sub\n`, the spacer, the table with `y` (the table inside the caption doesn't render, as in TC-DOC267 G7). C3 `One\vTwo\n`. C4 an empty paragraph with no font size of its own, then the 1pt spacer, then the table. C5 `x = 1\vy = 2\n` in Courier New, then the spacer. C6's cell `a\vinner\vb\n`. C7's cell `a\vinner\n`. C8 `cap\n`, the spacer, the table with `c`. Step 2: `A\n`, `B\n`, the spacer, the table, identical to C1. Step 3: G1 to G9 read exactly as TC-DOC267's 2026-11-18 Result records them. Docs trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Raw read:
+- C1: `A` and `B` as separate paragraphs.
+- C2: `Title` and `Sub` as separate paragraphs, and the table keeps row `y`.
+- C3: `One\vTwo`.
+- C4: one full-size empty paragraph, the 1pt spacer, then the table.
+- C5: one Courier New paragraph `x = 1\vy = 2`, then the spacer, with no empty line above or below.
+- C6: the cell is `a\vinner\vb`. C7: the cell is `a\vinner`, with no trailing line.
+- C8: `cap` above the table, which keeps `c`.
+
+Step 2 matches C1. Step 3 (TC-DOC267 re-run) gives the same G1–G9 as recorded under TC-DOC267. Playwright (URL-verified, tc-doc288a/b): each caption sits directly above its table, and C5 is monospace.
+
+## `insert_inline_image` shares a `drive_file_id` itself (#1183)
+
+### TC-DOC290: An unshared `drive_file_id` embeds with a temporary share that's revoked after, kept with `revoke_sharing=False`, and an already-public file keeps its link ⚠️ requires-oauth ⚠️ destructive
+
+**Background:** `insert_inline_image(drive_file_id=)` used to need the file shared `anyone`/`reader` first, through a separate `share_file` call; without it the Docs fetch failed with "There was a problem retrieving the image". The tool now grants that share itself and revokes it once the edit is over, the same lifecycle as a `drive:` image in `create_doc`/`update_doc_from_file` (`images.ImageShareLifecycle`).
+
+**Setup:**
+1. `create_doc(title="QA-TC-DOC290", content="Start", folder_id={FOLDER_ID})`. Record `docId` as `{DOC_ID}`.
+2. Three times: `upload_local_file(local_path="<repo-root>/docs/qa/fixtures/qa-fixture-pixel.png", parent_folder_id={FOLDER_ID}, name="qa-tc-doc290-<n>.png", skip_if_exists=False)` with `<n>` = `a`, `b`, `c`. Record the `fileId`s as `{FILE_A}`, `{FILE_B}`, `{FILE_C}`. Don't share any of them yet.
+3. `list_permissions(file_id={FILE_A})`. If it already shows an `anyone` permission, `{FOLDER_ID}` hands out link sharing: use a folder that doesn't, since the case needs an unshared file.
+
+**Playwright: required**
+
+**Steps**
+1. `insert_inline_image(doc_id={DOC_ID}, index=1, drive_file_id={FILE_A})`, then `list_permissions(file_id={FILE_A})`.
+2. `insert_inline_image(doc_id={DOC_ID}, index=1, drive_file_id={FILE_B}, revoke_sharing=False)`, then `list_permissions(file_id={FILE_B})`.
+3. `share_file(file_id={FILE_C}, permissions=[{"type": "anyone", "role": "reader"}])`. Then `insert_inline_image(doc_id={DOC_ID}, index=1, drive_file_id={FILE_C})`, then `list_permissions(file_id={FILE_C})`.
+4. `get_doc_structure(doc_id={DOC_ID})`.
+
+**Checks**
+- Step 1 returns `{docId, index: 1, shared: false}` with no `share_error` or `revoke_error`, and its listing shows no `anyone` permission
+- Step 2 returns `shared: true`, and its listing shows the `anyone`/`reader` permission
+- Step 3 returns `shared: true, already_shared: true`, and its listing still shows the `anyone` permission the setup step gave it: the call never removes a link it didn't create
+- Step 4 shows three inline-image elements at the start of the body
+- 🔍 Visual check in Google Docs: three (tiny) images at the start of the document, in order C, B, A
+
+**Cleanup:** `delete_file` `{DOC_ID}`, `{FILE_A}`, `{FILE_B}`, `{FILE_C}`
+
+**Result (2026-11-29) ✅ PASS** Run against PR #1679's head `9f766b7` on `mcp-gee-sweet-sky` (OAuth user, folder in the Shared Drive). Setup step 3: `{FILE_A}` had no `anyone` permission. Step 1: `{docId, index: 1, shared: false}`, no `share_error`/`revoke_error`; listing shows no `anyone` permission. Step 2: `shared: true`; listing shows `anyoneWithLink`/`reader`. Step 3: `shared: true, already_shared: true`; listing still shows `anyoneWithLink`. Step 4: three `inlineObject` runs at indices 1–3, before `Start`. Visual (URL-verified, Playwright signed into the fixture account): the images render before `Start`, revoked ones included; the fixture is a 1×1 pixel, so the C, B, A order can't be told apart on screen and rests on step 4. Extra probe: a file shared `anyone`/`writer` beforehand returned `already_shared: true` and kept `writer` (Drive didn't downgrade it). A discoverable `anyone` grant couldn't be set up: this Workspace domain saves an `allowFileDiscovery: true` create as link-only. Cleanup: run folder trashed with everything in it.
+
+**Result (2026-11-29) ✅ PASS — Sky, PR #1679 round 2 (`9a4e69f`).** Steps 1–4 re-run after the round 1 fixes, fresh files and doc: step 1 `shared: false`, no `anyone` permission after; step 2 `shared: true`, `anyoneWithLink`/`reader` kept; step 3 `shared: true, already_shared: true`, `anyoneWithLink` kept; step 4 three `inlineObject` runs before `Start`. Extra probe for the per-file hold (round 1's concurrency finding): two subagents released together at a `mkdir` barrier each called `insert_inline_image(drive_file_id=<one unshared file>)` into the same doc, three iterations (`docs/qa/run.md` "Running true-concurrency test cases" mechanism, both on `mcp-gee-sweet-sky`). Iteration 1's calls finished 27 ms apart. All six returned `{docId, index: 1, shared: false}`, no `share_error` or `revoke_error`; the doc gained six images; the file has no `anyone` permission after. Run folder trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Setup: three uploads of qa-fixture-pixel.png into the run folder; FILE_A had no `anyone` permission (the folder doesn't hand out link sharing). Step 1 returned `{docId, index: 1, shared: false}` with no share/revoke error, and the listing shows no `anyone`. Step 2 returned `shared: true`, and the listing shows `anyoneWithLink` reader. Step 3 (after share_file anyone/reader) returned `shared: true, already_shared: true`, and the listing still shows `anyoneWithLink`. Step 4: three inlineObject runs at 1–4, before `Start`. Playwright (URL-verified, tc-doc290.png): three tiny images before "Start". The C, B, A order can't be told apart by eye, since all three are the same pixel; it rests on the insert order at index 1.
+
+---
+
+## One link rule at every entry point (#1238)
+
+### TC-DOC291: Script-scheme, drive-letter and host:port links: the converter writes them as text, the editing tools refuse them, and get_doc_as_markdown renders a stored one as text ⚠️ destructive
+**Purpose:** One helper (`tools/docs/links.py`) decides which link targets a Doc may hold (#1238). `javascript:`, `vbscript:` and `data:` targets are refused, with the scheme read the way a browser reads it: case-insensitive, padded, or with a tab or newline inside the scheme (#1189). A drive path (`C:\x`) or host:port (`localhost:3000/x`) isn't a scheme (#1191). The converter writes a refused target as plain text and reports it in `dropped_links`. `style_doc_range` and `insert_softbreak_paragraph` return `{"error"}` and change nothing (#1189, #1179). `get_doc_as_markdown` renders a script link that's already stored as its text (#1237). TC-DOC241 covers the Markdown fixture's script links (#1290).
+
+**Setup:** none.
+
+**Playwright: required**
+
+**Steps (part A, the converter)**
+1. `create_doc(title="QA-TC-DOC291-convert", folder_id={FOLDER_ID}, content='<p><a href=" javascript:alert(1)">padded</a></p><p><a href="&nbsp;javascript:alert(1)">nbsp</a></p><p><a href="java&#9;script:alert(1)">tabbed</a></p><p><a href="JavaScript:alert(1)">mixed</a></p><p><a href="data:text/html,hi">data</a></p><p><a href="vbscript:msgbox"><img src="https://www.gstatic.com/images/branding/product/2x/docs_48dp.png" alt="pixel"></a></p><p><a href="C:\docs\guide.md">drive</a></p><p><a href="localhost:3000/x">local</a></p><p><a href="example.com:8080">port</a></p><p><a href="tel:911">phone</a></p><p><a href="https://example.com/ok">ok</a></p>')`
+
+**Checks (part A)** (raw `documents().get()`)
+- No error. `dropped_links` is exactly `[{"url": "javascript:alert(1)", "reason": "unsafe_scheme"}, {"url": "java\tscript:alert(1)", "reason": "unsafe_scheme"}, {"url": "JavaScript:alert(1)", "reason": "unsafe_scheme"}, {"url": "data:text/html,hi", "reason": "unsafe_scheme"}, {"url": "vbscript:msgbox", "reason": "unsafe_scheme"}, {"url": "C:\\docs\\guide.md", "reason": "no_scheme"}, {"url": "localhost:3000/x", "reason": "no_scheme"}, {"url": "example.com:8080", "reason": "no_scheme"}]`.
+- `padded`, `nbsp`, `tabbed`, `mixed`, `data`, `drive`, `local` and `port` are plain text with no `link`. (`nbsp`'s target strips to `padded`'s, so it shares that `dropped_links` entry.) The image is embedded with no `link`.
+- `phone` is linked to `tel:911` and `ok` to `https://example.com/ok`.
+
+**Steps (part B, the editing tools)** — on the part A doc, `{DOC}`. Note its `revisionId` from `documents().get()` first.
+2. `style_doc_range(doc_id={DOC}, ranges=[{"start_index": 1, "end_index": 3, "bold": true}, {"start_index": 1, "end_index": 3, "link_url": "javascript:alert(1)"}])`
+3. `style_doc_range(doc_id={DOC}, ranges=[{"start_index": 1, "end_index": 3, "link_url": "./guide.md"}])`, then the same with `"link_url": "localhost:3000"`, then with `"link_url": " VBScript:x"`. Then the same once each with `"link_url"` set to `"\u00a0javascript:alert(1)"` (a no-break space in front, written as that JSON escape), `"#intro"`, `"localhost:"`, `"example.com:123456"` and `"localhost:3000abc"` (PR #1692 QA round 1).
+4. `insert_softbreak_paragraph(doc_id={DOC}, index=1, lines=[{"text": "TC-DOC291 one"}, {"text": "two", "link_url": "data:text/plain,hi"}])`
+5. `style_doc_range(doc_id={DOC}, ranges=[{"start_index": 1, "end_index": 3, "link_url": "www.example.com/x"}])`
+
+**Checks (part B)**
+- Step 2 returns `{"error"}` starting `ranges[1]: link_url 'javascript:alert(1)' uses a javascript:, vbscript: or data: scheme`. Step 3's three calls return `{"error"}` starting `ranges[0]: link_url `, the first two saying it has no URL scheme and the third naming the javascript:, vbscript: or data: scheme. Step 4 returns `{"error"}` starting `lines[1]: link_url `.
+- Step 3's five later calls also return `{"error"}` starting `ranges[0]: link_url `: the no-break-space one names the javascript:, vbscript: or data: scheme, `#intro` says it's a #heading anchor this tool doesn't resolve, and the three host targets say there's no URL scheme.
+- After steps 2 to 4, `revisionId` is unchanged and the first paragraph is still the plain, unbolded `padded`.
+- Step 5 succeeds, and the raw read shows characters 1–3 linked to `https://www.example.com/x`, not `http://`.
+
+**Steps (part C, a script link already stored)** — the tools no longer write one, so plant it with a scratch script from the checkout under test, using the same OAuth token as the server under test.
+6. `create_doc(title="QA-TC-DOC291-read", folder_id={FOLDER_ID}, content="<h2>Target</h2><p>js</p><p>data</p><p>padded</p><p>pic</p><p>ok</p><p>phone</p><p>jump</p>")`. Call its ID `{READ_DOC}`.
+7. `insert_inline_image(doc_id={READ_DOC}, index=<the start of the "pic" paragraph>, uri="https://www.gstatic.com/images/branding/product/2x/docs_48dp.png")`, then `refresh_cache(doc_id={READ_DOC})`.
+8. Run, with `{READ_DOC}` filled in. It links each paragraph's text (the image, in `pic`'s paragraph) to its target, and `jump` to the heading:
+```
+uv run python3 -c "
+from googleapiclient.discovery import build
+from mcp_gee_sweet import auth
+docs = build('docs', 'v1', credentials=auth._oauth_creds())
+doc = docs.documents().get(documentId='{READ_DOC}').execute()
+paras = [e for e in doc['body']['content'] if 'paragraph' in e]
+heading_id = paras[0]['paragraph']['paragraphStyle']['headingId']
+targets = {'js': {'url': 'JavaScript:alert(1)'}, 'data': {'url': 'data:text/html,hi'},
+    'padded': {'url': ' javascript:alert(1)'}, 'ok': {'url': 'https://example.com/ok'},
+    'phone': {'url': 'tel:+15555550100'}, 'jump': {'headingId': heading_id}}
+reqs = []
+for p in paras[1:]:
+    el = p['paragraph']['elements'][0]
+    text = el.get('textRun', {}).get('content', '').strip()
+    link = {'url': 'vbscript:msgbox'} if 'inlineObjectElement' in el else targets.get(text)
+    if link:
+        reqs.append({'updateTextStyle': {'range': {'startIndex': p['startIndex'], 'endIndex': p['endIndex'] - 1},
+            'textStyle': {'link': link}, 'fields': 'link'}})
+docs.documents().batchUpdate(documentId='{READ_DOC}', body={'requests': reqs}).execute()
+print(len(reqs), 'links set')
+"
+```
+9. `refresh_cache(doc_id={READ_DOC})`, then `get_doc_as_markdown(doc_id={READ_DOC})`.
+
+**Checks (part C)**
+- Step 8 prints `7 links set`.
+- The Markdown holds `js`, `data` and `padded` as plain lines, with no `javascript`, `data:` or `[` on them. The image renders as `![…](…)` with no surrounding `[…](vbscript:msgbox)`, and the output contains neither `javascript` nor `vbscript`.
+- `[ok](https://example.com/ok)`, `[phone](tel:+15555550100)` and `[jump](https://docs.google.com/document/d/{READ_DOC}/edit?tab=t.0#heading=<the heading's headingId>)` are unchanged.
+
+**Steps (part D, an HTML upload of raw Markdown)**
+10. `upload_file(name="QA-TC-DOC291-upload.html", folder_id={FOLDER_ID}, source_format="markdown", content="[click](javascript:alert(1)) <vbscript:msgbox> [ok](https://example.com/ok)")`, then `download_file(file_id=<its id>, local_path=<a scratch directory>)` and read the downloaded file.
+
+**Checks (part D)**
+- The file's body has `click` and `vbscript:msgbox` as plain text, with no `<a href="javascript:` or `<a href="vbscript:`, and `<a href="https://example.com/ok">ok</a>`.
+
+**Checks (Playwright)**
+- In `{DOC}`, `padded`, `nbsp`, `tabbed`, `mixed`, `data`, `drive`, `local` and `port` render as plain text with no link styling, and `phone`, `ok` and characters 1–3 (step 5) render as links.
+- Observation only, not a PASS/FAIL check: in `{READ_DOC}`, click `js` and record what Docs does (opens nothing, warns, or runs it). #1189's live check couldn't cover the UI.
+
+**Cleanup:** `delete_file` `{DOC}`, `{READ_DOC}` and part D's upload, and remove the downloaded copy.
+
+**Result (2026-11-30) ❌ FAIL — Kit, PR #1692 round 1 (`2926f78`).** Every scripted check passes, but an extra probe of part B's purpose finds a script link stored. `mcp-gee-sweet-kit` (OAuth), run folder in the Shared Drive, raw `documents().get()` from a fresh interpreter. Part A: no error, `dropped_links` exactly as listed (five `unsafe_scheme`, then `C:\docs\guide.md`, `localhost:3000/x` and `example.com:8080` as `no_scheme`). `padded`, `tabbed`, `mixed`, `data`, `drive`, `local` and `port` have no `link`, the image is embedded with no `link`, `phone` is linked to `tel:911` and `ok` to `https://example.com/ok`. Part B: steps 2–4 each returned the expected `{"error"}` (`ranges[1]: … uses a javascript:, vbscript: or data: scheme`; `ranges[0]: … has no URL scheme` twice; `ranges[0]: link_url ' VBScript:x' uses …`; `lines[1]: link_url 'data:text/plain,hi' uses …`), and `padded` was still plain and unbolded afterwards. Step 5 stored `https://www.example.com/x` on characters 1–3. **Defect (extra probe):** `style_doc_range(ranges=[{"start_index": 8, "end_index": 14, "link_url": "\u00a0javascript:alert(1)"}])` returned `{"requests": 1}`, and the raw read shows `tabbed` linked to `javascript:alert(1)`: `links._judge` checks the unstripped value for a script scheme, then stores `str.strip()`'s value, which also strips U+00A0. Extra probe: `link_url: "#intro"` is also accepted and stored unresolved as `#intro`. Part C: step 8 printed `7 links set`. The Markdown holds `js`, `data` and `padded` as plain lines, and the image renders as `![](…)pic` with no `vbscript` wrapper; the output contains neither `javascript` nor `vbscript`. `[ok](https://example.com/ok)`, `[phone](tel:+15555550100)` and `[jump](…/edit?tab=t.0#heading=h.k6w84ex6492i)` are as written. Playwright (account check passed on `{DOC}`'s title; URL-verified captures): in `{DOC}`, `data`, `drive`, `local` and `port` render as plain text, and `phone`, `ok` and characters 1–3 render as links (`tabbed` and `mixed` were links only because of the extra probes). Observation: clicking `js` in `{READ_DOC}` opens nothing (the page URL is unchanged), and Docs' link chip says "Invalid link". Run folder trashed.
+
+**Result (2026-11-30) ✅ PASS — Kit, PR #1692 round 2 (`b11b7fd`).** The case as updated by round 1's fixes (the `nbsp` paragraph, five more step 3 calls, part D), on `mcp-gee-sweet-kit` (OAuth), run folder in the Shared Drive, raw `documents().get()` from a fresh interpreter. Part A: no error, `dropped_links` exactly as listed (`nbsp` shares `padded`'s entry). `padded`, `nbsp`, `tabbed`, `mixed`, `data`, `drive`, `local` and `port` have no `link`, the image is embedded with no `link`, `phone` is linked to `tel:911` and `ok` to `https://example.com/ok`. Part B: steps 2–4 and step 3's five later calls each returned the expected `{"error"}`. `'\xa0javascript:alert(1)'` names the javascript:, vbscript: or data: scheme, `#intro` is "a #heading anchor, which this tool doesn't resolve", and `localhost:`, `example.com:123456` and `localhost:3000abc` have no URL scheme. `revisionId` was unchanged across all of them, and `padded` was still plain and unbolded. Step 5 stored `https://www.example.com/x` on characters 1–3. Part C: step 8 printed `7 links set`. The Markdown holds `js`, `data` and `padded` as plain lines, and the image renders as `![](…)pic`; the output contains neither `javascript` nor `vbscript`. `[ok](https://example.com/ok)`, `[phone](tel:+15555550100)` and `[jump](…/edit?tab=t.0#heading=h.b6duritt5ya4)` are as written. Part D: the downloaded file's body is `<p>click vbscript:msgbox <a href="https://example.com/ok">ok</a></p>`, with no script href. Playwright (URL-verified captures, signed in as the fixture account): in `{DOC}`, `padded`, `nbsp`, `tabbed`, `mixed`, `data`, `drive`, `local` and `port` render as plain text, and `phone`, `ok` and characters 1–3 render as links. Run folder trashed and the downloaded copy removed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** —
+- **Part A:** no error, and `dropped_links` is exactly the eight listed entries. The raw read shows padded/nbsp/tabbed/mixed/data/drive/local/port with no link and the image with no link. `phone` is linked to `tel:911` and `ok` to `https://example.com/ok`.
+- **Part B:** step 2 errors with `ranges[1]: link_url 'javascript:alert(1)' uses a javascript:, vbscript: or data: scheme…`. Step 3's three calls error with "no URL scheme", "no URL scheme" and the scheme message. Its five later calls: NBSP gives the scheme message, `#intro` the #heading-anchor message, and `localhost:`, `example.com:123456` and `localhost:3000abc` all "no URL scheme". Step 4 errors with `lines[1]: link_url 'data:text/plain,hi' uses…`. `revisionId` is unchanged and `padded` is still plain. Step 5 links 1–3 to `https://www.example.com/x`.
+- **Part C:** the script prints `7 links set`. The export has js/data/padded as plain lines, the image as a bare `![](…)`, and no "script" anywhere. `[ok](…)`, `[phone](tel:+15555550100)` and `[jump](…#heading=h.wd2e37x62gix)` are intact.
+- **Part D:** the downloaded HTML is `<p>click vbscript:msgbox <a href="https://example.com/ok">ok</a></p>`.
+- **Playwright** (URL-verified, tc-doc291.png): the refused targets are plain text, and phone, ok and "pa" render as links.
+
+The observation-only click on `js` was not done, since the driver can't click a text run.
+
+### TC-DOC294: A container inside an open block keeps every piece of text in its own block (#1699) ⚠️ destructive
+
+**Purpose:** PR #1587 regressed four HTML shapes with a block container (`<div>`, `<section>`) inside an open block: text after it was dropped, moved out of its list item, or joined into the wrong item, and a lone `[x]` became an empty checked item. Each now keeps its text where it belongs. A same-tag block inside the container stays local to it, as a different-tag one already did under #1551. An `<li>` in an item's container closes the item and the container, as a browser does, and opens the next item. A split `<p>` is counted until its element closes, and a `[x]` plus a line break is a checkbox only with text after it.
+
+**Steps**
+1. `create_doc(title="TC-DOC294", folder_id={FOLDER_ID}, content=...)` with these groups, each after a `<p>K1</p>`…`<p>K10</p>` label, then `<p>end</p>`: K1 `<p><div>a<p>b</p>c</div></p>`; K2 `<h2>Title<div><h2>Sub</h2></div>more</h2>`; K3 `<ul><li>a<div><li>b</li></div>c</li></ul>`; K4 `<ul><li>a<div>desc<li>b</ul>`; K5 `<p><b>a<div>b<p>c<div>d</div>e</p>f</div>g</b></p>`; K6 `<ul><li>x<p>a<div><p>b</p></div></p>y</li></ul>`; K7 `<p>a<div>b<p>c<div>d</div>e</div><i>f</i></p>`; K8 `<ul><li>[x]` + a newline + `</li><li>[ ]` + a newline + `task</li></ul>`; K9 `<ol><li>a<div>b<li>c</div>d</li></ol>`; K10 `<p><div>a<p>b<div>c</div>d</div>e</p><p>x</p><span>yy</span><h2>h</h2><b>zz</b>` → `{DOC}`
+2. `get_doc_structure(doc_id={DOC})`
+
+**Checks** (`get_doc_structure`; each group is the paragraphs between its label and the next)
+- K1: one paragraph, `a\vb\vc`
+- K2: one `HEADING_2`, `Title\vSub\vmore`
+- K3: two bullets in one list, `a` and `b`, then an unbulleted paragraph `c`
+- K4: two bullets in one list, `a\vdesc` and `b`
+- K5: seven paragraphs, `a` through `g`, one letter each. `g` is present
+- K6: a bullet `x`, then `a`, `b` and `y` as unbulleted paragraphs indented under it (inside the item). `y` has the same indent as `a` and `b`
+- K7: six paragraphs, `a` through `f`. `f` is present
+- K8: a bullet whose text is `[x]` (not a checkbox), and a checkbox bullet `task`, unchecked, in one list, with no empty bullet between them (the `[x]` item's trailing source line break, dropped since #1229)
+- K9: two items in one numbered list, `a\vb` and `cd`
+- K10: one paragraph `a\vb\vc\vd\ve`, then `x`, then a `HEADING_2` `h`, and no `yy` or `zz` paragraph
+- No group's text is missing, and `end` is the last paragraph
+
+**Cleanup:** `delete_file` `{DOC}`
+
+**Result (2026-12-01) ❌ FAIL — Kit, PR #1715 round 1 (`1988297`).** `mcp-gee-sweet-kit` (OAuth), run folder in the Shared Drive, checked with `get_doc_structure`. K1: one paragraph `a\vb\vc`. K2: one `HEADING_2` `Title\vSub\vmore`. K3: bullets `a` and `b` in one list, then unbulleted `c`. K4: bullets `a\vdesc` and `b` in one list. K5: seven paragraphs `a`–`g`, `g` present (`c`–`g` aren't bold while `a` and `b` are; `develop` gives the same, a browser-recovery styling difference tracked in #1329). K6: bullet `x`, then unbulleted `a`, `b`, `y`. K7: six paragraphs `a`–`f`, `f` italic. **K8 fails:** the list is three bullets in one list: `[x]`, then an **empty bullet** (`\n` only), then `☐ task`. `html_to_ast` keeps the `[x]` item's text as `"[x]\n"`, with its source line break, and that `\n` becomes a second, empty bulleted paragraph. `end` is the last text paragraph. Indents weren't read: `get_doc_structure` doesn't report them. Doc and run folder trashed.
+
+**Result (2026-12-01) ✅ PASS — Kit, PR #1715 round 2 (`e570c4e`).** `mcp-gee-sweet-kit` (OAuth), run folder in the Shared Drive, checked with `get_doc_structure`. K1: one paragraph `a\vb\vc`. K2: one `HEADING_2` `Title\vSub\vmore`. K3: bullets `a` and `b` in one list, then unbulleted `c`. K4: bullets `a\vdesc` and `b` in one list. K5: seven paragraphs `a`–`g` (`c`–`g` not bold, as on `develop`; #1329). K6: bullet `x`, then unbulleted `a`, `b`, `y`. K7: six paragraphs `a`–`f`, `f` italic. K8: in one list, `[x]` as text, an empty bullet (recorded as #1229's trailing source line break, per the check), then `☐ task`. K9: numbered list, `a\vb` and `cd`. K10: one paragraph `a\vb\vc\vd\ve`, then `x`, then `HEADING_2` `h`, with no `yy` or `zz`. `end` is the last text paragraph. Indents weren't read: `get_doc_structure` doesn't report them. Doc and run folder trashed.
+
+**Result (2026-12-05) ❌ FAIL (known gap #1229, OPEN) — ankylosaurus release pass, shard C on `jay`** — Every listed shape is right:
+- K1: `a\vb\vc`.
+- K2: HEADING_2 `Title\vSub\vmore`.
+- K3: bullets `a` and `b` in one list, then an unbulleted `c`.
+- K4: bullets `a\vdesc` and `b`, one list.
+- K5: `a` through `g` as seven paragraphs.
+- K6: bullet `x`, then `a`, `b` and `y`, unbulleted, all at indent 36.
+- K7: `a` through `f`.
+- K9: numbered `a\vb` and `cd`, one list.
+- K10: `a\vb\vc\vd\ve`, `x`, HEADING_2 `h`; no yy/zz.
+- `end` is last.
+
+K8: `[x]` as text, then an **empty bullet**, then `☐ task`, all in one list. The case says to record the empty bullet, not fail on it, as #1229's open defect (the trailing source line break). Under the pass rules a known gap is still a FAIL, so I'm recording it as one against #1229. Aziz to judge whether the case's carve-out stands.
+
+**Result (2026-12-06) ✅ PASS — Sky, PR #1799 round 1 (`e09f57cb`).** `mcp-gee-sweet-sky` (OAuth), run folder in the Shared Drive, read raw with `documents().get()`. K1: one paragraph `a\vb\vc`. K2: one `HEADING_2` `Title\vSub\vmore`. K3: bullets `a` and `b` in one list, then unbulleted `c`. K4: bullets `a\vdesc` and `b` in one list. K5: seven paragraphs `a`–`g`. K6: bullet `x`, then unbulleted `a`, `b`, `y`. K7: six paragraphs `a`–`f`. K8: `[x]` as text and `☐ task` in one list, **no empty bullet between them**. K9: one numbered list, `a\vb` and `cd`. K10: one paragraph `a\vb\vc\vd\ve`, then `x`, then `HEADING_2` `h`, no `yy` or `zz`. `end` is the last text paragraph. Run folder trashed.
+
+**Result (2026-12-06) ✅ PASS — Sky, PR #1799 round 2 (`7cde4891`).** Same setup and reads as round 1, and the same result for every group: K8 is `[x]` and `☐ task` in one list with no empty bullet; K1–K7, K9 and K10 match their checks; `end` is the last text paragraph. Run folder trashed.
+
+**Result (2026-12-06) ✅ PASS — Sky, PR #1799 round 3 (`599f905f`).** Same setup and reads as round 1, and the same result for every group, K8 included: no empty bullet. Run folder trashed.
+
+**Result (2026-12-06) ✅ PASS — Sky, PR #1799 round 4 (`26111866`).** Same setup and reads as round 1, and the same result for every group, K8 included: no empty bullet. Run folder trashed.
+
+**Result (2026-12-06) ✅ PASS — ankylosaurus release pass, #1229 re-check by Aziz @ bf953110 (merged PR #1799), a throwaway stdio server from that commit's source, service account, run folder** — `get_doc_structure`: K1 `a\vb\vc`. K2 HEADING_2 `Title\vSub\vmore`. K3 bullets `a`, `b` (one list), unbulleted `c`. K4 bullets `a\vdesc`, `b` (one list). K5 seven paragraphs `a`…`g`, `g` present. K6 bullet `x`, then unbulleted `a`, `b`, `y`; a second doc holding K6 alone exports through `get_doc_as_markdown` as `- x` with `a`, `b`, `y` each at the item's two-space content column, so all three sit inside the item at one indent. K7 `a`…`f`, `f` present (italic). **K8: bullet `[x]` (text, not a checkbox), then checkbox bullet `☐ task`, one list, no empty bullet between them** (yesterday's FAIL, fixed). K9 numbered `a\vb`, `cd`, one list. K10 `a\vb\vc\vd\ve`, `x`, HEADING_2 `h`, no `yy`/`zz`. `end` is the last text paragraph (Docs' own trailing empty paragraph follows, as in every create_doc). Both docs trashed.
+
+---
+
+## Live coverage for merged PRs #1456, #1587 and #1625
+
+Run on 2026-11-30 in an isolated service-account sandbox on a Shared Drive, against `develop` with all three PRs merged (`bf929a9`). Raw reads are a `documents().get()` from a read-only script. This session had no browser, so on-screen checks were not run.
+
+### TC-DOC295: An inline tag opened before a block container keeps its style and link on every block inside it (#1404) ⚠️ destructive
+
+**Purpose:** an inline formatting or link tag wrapping block containers lost its effect at the first block boundary inside it, so only the first line was bold or linked. The tag now records its formatting on its own open element, so it lasts until the tag closes. A formatting tag whose own `style` turns its effect off (Google Docs' clipboard wrapper, `<b style="font-weight:normal">`) records nothing.
+
+**Playwright: required**
+
+**Steps**
+1. `create_doc(title="TC-DOC295 groups", folder_id={FOLDER_ID}, content=...)` with these groups, each after a `<p>A1</p>`… label, then `<p>end</p>`: A1 `<b><div>l1</div><div>l2</div></b>`; A2 `<a href="https://example.com"><div>Title</div><div>Sub</div></a>`; A3 `<div><a href="https://example.com"><div>Title</div></a></div>`; A4 `<i><ul><li>a<ul><li>b</li></ul></li></ul></i>`; A7 `<b><div>Title\n<span hidden></span>\n<ul><li>x</li></ul></div></b>` (real newlines); R1 `<table><caption><b>Cap</b></caption><tr><td>c</td></tr></table>`; R2 `<table><tr><b><td>x</td></b></tr></table>` → `{DOC}`
+2. Each as its own doc, since it depends on what starts the input: A5 `Intro <b><div>x</div></b>`; A6 `<meta charset="utf-8"><b style="font-weight:normal;" id="docs-internal-guid-abc"><p><span>Hello</span></p><p>World</p></b>`; R3 `<b>bold</b> <div>after</div>`
+
+**Checks** (raw `documents().get()`, and on screen)
+- A1: `l1` and `l2` are separate paragraphs, both bold
+- A2: `Title` and `Sub` both link to `https://example.com`. A3: `Title` links to it
+- A4: `a` and `b` both italic, `b` one nesting level deeper
+- A5: `Intro` plain, `x` bold, separate paragraphs
+- A6: neither `Hello` nor `World` is bold
+- A7: `Title` bold, then the bullet `x` bold, with no empty paragraph between them
+- R1: `Cap` bold above the table. R2: the cell's `x` plain. R3: a paragraph `bold` (bold) then ` ` (plain), then a separate paragraph `after`, plain. Before #1795 `bold` was dropped (see this case's 2026-11-30 Result and TC-DOC301)
+- 🔍 On screen: the same styles and links show in the Docs UI
+
+**Cleanup:** `delete_file` all four docs
+
+**Result (2026-12-06) ✅ PASS (R3 only) — Sky, PR #1802 round 1 (`dfae6885`).** Only R3's expectation changed in this PR, so only R3 was run. Raw read: `bold` (bold) then ` \n` (plain), then a separate paragraph `after\n`, plain, then the Doc's closing paragraph. On screen (URL-verified, `.playwright-mcp/pr1802-tc-doc295-r3.png`): `bold` in bold, `after` plain on the next line. Doc trashed.
+
+**Result (2026-11-30) ✅ PASS (API); on-screen check not run — no browser in this session**
+Raw read: A1 `l1\n` and `l2\n`, both bold. A2 `Title` and `Sub` each linked to `https://example.com` (underlined), as separate paragraphs; A3 `Title` linked. A4 bullet `a` at level 0 and `b` at level 1, both italic. A5 `Intro \n` plain, then `x\n` bold. A6 `Hello\n` and `World\n`, neither bold. A7 `Title\n` bold, then a bullet `x` bold, nothing between. R1 `Cap\n` bold, the spacer, then the table with `c`. R2 the spacer, then the table with `x` plain. R3 is `after\n` only, plain: `bold` is dropped because an inline tag with no block ancestor writes nothing (TC-DOC132), and `html_to_ast` at the PR's first parent gives the same single `after` paragraph, so that's unchanged. Docs trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Raw read:
+- A1: `l1` and `l2` are separate paragraphs, both bold.
+- A2: `Title` and `Sub` both link to https://example.com. A3: `Title` links to it.
+- A4: `a` (L0) and `b` (L1) are both italic.
+- A5: `Intro ` plain and `x` bold, as separate paragraphs.
+- A6: `Hello` and `World` not bold.
+- A7: `Title` bold, then bullet `x` bold, with no empty paragraph between them.
+- R1: `Cap` bold above the table. R2: the cell's `x` is `{}`. R3: `after` is `{}`.
+
+Playwright (URL-verified, tc-doc295a/b) shows the same styles and links.
+
+**Observation for Aziz:** R3's leading `<b>bold</b> ` is missing from the doc entirely; the doc is just `after`. `html_to_ast` gives only the `after` paragraph. This matches CLAUDE.md's documented "text inside only an inline tag stays a no-op" rule. The case doesn't check it, so it isn't counted against this case. It is still lost user text (cf. #1329 OPEN).
+
+**Result (2026-12-06) ✅ PASS — ankylosaurus release pass, run again for #1795 (R3 updated) by Aziz @ b5ce8528, same server, raw read and browser as TC-DOC301** — A1 `l1`, `l2` separate, both bold. A2 `Title`, `Sub` both link to https://example.com; A3 `Title` links. A4 `a` L0 and `b` L1, both italic. A5 `Intro ` plain, `x` bold, separate. A6 neither `Hello` nor `World` bold. A7 `Title` bold, then bullet `x` bold, no empty paragraph. R1 `Cap` bold above the table. R2 the cell's `x` plain. **R3: `bold`[bold] then ` ` plain in one paragraph, then `after` plain** (the leading `bold` was dropped before #1795). 🔍 On screen (groups doc and R3 doc): the same styles and links. Docs trashed.
+
+### TC-DOC296: A `<p>` with text before a block container closes at it (#1551) ⚠️ destructive
+
+**Purpose:** a `<p>` holding a block container now ends at the container, as a browser's parser does: the container's text, and whatever follows it, become paragraphs of their own instead of soft-broken lines in one paragraph. A `<p>` with no text of its own before the container stays one paragraph and keeps its named style. A list item is unchanged (TC-DOC268 K2), a task-list marker on its own line still makes a checkbox item, and a caption `<pre>` keeps its indentation.
+
+**Playwright: required**
+
+**Steps**
+1. `create_doc(title="TC-DOC296 groups", folder_id={FOLDER_ID}, content=...)` with these groups, each after a label paragraph, then `<p>end</p>`: B1 `<p>a<div>b</div>c</p>`; B2 `<p data-style="title">pre<div>T</div>after</p>`; B3 `<p data-style="title"><div>My Title</div></p>`; B4 `<p><b>a<div>b</div></b>c</p>`; B5 `<ul><li>a<div>b</div>c</li></ul>`; B7 `<table><caption><pre>def f():\n    return 1</pre></caption><tr><td>x</td></tr></table>` (a real newline); R1 `<pre>a<div>b</div>c</pre>`; R2 `<table><tr><td>a<div>b</div>c</td></tr></table>` → `{DOC}`
+2. `create_doc(title="TC-DOC296 B6", folder_id={FOLDER_ID})`, then `write_doc_content(content_format="markdown", content="- [ ]\n  next line\n")`; and `create_doc(content_format="markdown")` a control with `- [ ] next line\n`
+
+**Checks** (raw `documents().get()`, and on screen)
+- B1: three paragraphs, `a`, `b` and `c`, not one paragraph with soft breaks
+- B2: `pre` is `TITLE`; `T` and `after` are `NORMAL_TEXT`
+- B3: one `TITLE` paragraph, `My Title`
+- B4: `a` and `b` bold, `c` not bold, each its own paragraph
+- B5: one bullet, `a\vb\vc`
+- B7: the caption is `def f():\v    return 1`, its second line keeping four leading spaces
+- R1 and R2: as TC-DOC268 K7 and K8 recorded (`abc` in Courier New; the cell's `abc`)
+- Step 2: one unchecked checkbox item reading `next line`, the same as the control
+- 🔍 On screen: B1 and B4 read as separate paragraphs
+
+**Cleanup:** `delete_file` all three docs
+
+**Result (2026-11-30) ✅ PASS (API); on-screen check not run — no browser in this session**
+Raw read: B1 `a\n`, `b\n`, `c\n`. B2 `pre\n` `TITLE`, then `T\n` and `after\n` `NORMAL_TEXT`. B3 one `TITLE` `My Title\n`. B4 `a\n` bold, `b\n` bold, `c\n` plain. B5 one bullet, `a\vb\vc\n`. B7 `def f():\v    return 1\n` in Courier New, the spacer, then the table. R1 `abc\n` in Courier New and R2's cell `abc\n`, as on 2026-11-18. Step 2: one bulleted `☐ next line\n`, and the control is `☐ next line\n` too. Docs trashed.
+
+**Result (2026-12-01) ✅ PASS — Rio, PR #1718 round 1 (`cb0e1a2`).** Re-run on `mcp-gee-sweet-rio` (OAuth, so the user-identity side of the service-account run above), run folder in the Shared Drive, raw `documents().get()` from a fresh interpreter. B1 `a\n`, `b\n`, `c\n`. B2 `pre\n` `TITLE`, then `T\n` and `after\n` `NORMAL_TEXT`. B3 one `TITLE` `My Title\n`. B4 `a\n` and `b\n` bold, `c\n` plain. B5 one bullet `a\vb\vc\n`. B7 `def f():\v    return 1\n` in Courier New, the spacer, then the table with `x`. R1 `abc\n` in Courier New; R2 the spacer, then the table with `abc\n`. Step 2: B6 and the control are each one bulleted `☐ next line\n`. Playwright (account check passed on the fixture doc's title; URL-verified full-page capture of the groups doc): B1's `a`, `b`, `c` and B4's `a`, `b`, `c` show as separate paragraphs with paragraph spacing, B4's `a` and `b` bold, while B5 shows one bullet with three soft-broken lines. Run folder trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Raw read:
+- B1: `a`, `b`, `c` as three paragraphs.
+- B2: `pre` is TITLE; `T` and `after` are NORMAL_TEXT.
+- B3: one TITLE `My Title`.
+- B4: `a` and `b` bold, `c` plain, each its own paragraph.
+- B5: one bullet `a\vb\vc`.
+- B7: caption `def f():\v    return 1` in Courier New, with four spaces kept.
+- R1: `abc` in Courier New. R2: the cell reads `abc`.
+- Step 2: the B6 doc and the control both hold one checkbox item, `next line`.
+
+Playwright (URL-verified, tc-doc296.png): B1 and B4 read as separate paragraphs.
+
+### TC-DOC297: A hidden element at the end of a list item adds no empty bullet (#1619) ⚠️ destructive
+
+**Purpose:** the source line break after a hidden element (an HTML comment, `<script>`, `<style>`, or a `hidden`/`display:none` element) at the end of a block was kept, so a Markdown list item followed by a comment got an extra empty bullet. That break is now trimmed. A paragraph whose only content is a comment between spaces still draws a blank spacer paragraph.
+
+**Playwright: required**
+
+**Steps**
+1. `create_doc(title="TC-DOC297 markdown", folder_id={FOLDER_ID})`, then `write_doc_content(content_format="markdown")` with these groups, each after a plain label paragraph, then `end`: C1 `- c <!-- note -->\n- d`; C2 `- c\n  <!-- markdownlint-disable-line -->\n- d`; C3 `- <!-- x -->\n\n  text`; C4 `- [ ] <!-- todo -->\n- [x] <!-- done -->`; R1 `- a\n- b`; R2 `- a\n\n- b`
+2. `create_doc(title="TC-DOC297 C5", folder_id={FOLDER_ID}, content="<p>before</p><p> <!-- spacer --> </p><p>after</p>")`
+
+**Checks** (raw `documents().get()`, and on screen)
+- C1 and C2: two bullets, `c` and `d`, with no empty bullet between them
+- C3: one bullet, `text`
+- C4: an empty unchecked checkbox item and an empty checked one
+- C5: a blank paragraph stays between `before` and `after`
+- R1 and R2: two bullets, `a` and `b`, with no empty bullet
+- 🔍 On screen: no empty bullet in any group
+
+**Cleanup:** `delete_file` both docs
+
+**Result (2026-11-30) ✅ PASS (API); on-screen check not run — no browser in this session**
+Raw read: C1 bullets `c\n`, `d\n`. C2 bullets `c\n`, `d\n`. C3 one bullet `text\n`. C4 bullets `☐ \n` and `☑ \n`. R1 and R2 each bullets `a\n`, `b\n`. Step 2: `before\n`, a whitespace-only `  \n` paragraph, `after\n`. Docs trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Raw read:
+- C1 and C2: two bullets, `c` and `d`, with no empty bullet between them.
+- C3: one bullet, `text`.
+- C4: an empty unchecked item (`☐ `) and an empty checked one (`☑ `).
+- R1 and R2: bullets `a` and `b`.
+- C5: a whitespace-only paragraph (`'  '`) stays between `before` and `after`.
+
+Playwright (URL-verified, tc-doc297.png): no empty bullet in any group.
+
+### TC-DOC298: Text after a hidden element keeps its own edges, and a second comment doesn't bring back the padding (#1710) ⚠️ destructive
+
+**Purpose:** since #1625, the trim of the whitespace after a hidden element also reached text written after it. Text right after a comment lost its authored trailing space (`<p>a<!-- c -->b </p>` read `ab`, and a code or link run after the comment lost its own). So did a code run in a loose item that opens with a comment. A second comment brought back the space before the first one (`item <!-- a --> <!-- b -->` read `item `). The checkbox rule also gave a `[ ]` outside a list item a trailing space. Text after the comment now keeps every authored edge, the space before a run of comments is trimmed, and only a list item's own text keeps the marker space.
+
+**Steps**
+1. `create_doc(title="TC-DOC298", folder_id={FOLDER_ID}, content=...)` with this HTML: `<p>x<!-- c --><code>a </code></p><p>x<!-- c --><a href="https://example.com">link </a></p><p>a<!-- c -->b </p><ul><li>\n<!-- x -->\n<p><code>a </code></p>\n</li></ul><ul><li>item <!-- a --> <!-- b --><ul><li>s1</li></ul></li></ul><ul><li>item <!-- a -->b<!-- c --> <ul><li>s2</li></ul></li></ul><p>[ ]\n<!-- c --></p><h2>[x]\n<!-- c --></h2><ul><li>[ ]\n<!-- c --></li></ul>`
+2. `get_doc_structure(doc_id=<id>)`, and the raw `documents().get()` for the run styles
+
+**Checks**
+- Paragraph 1: `x` then a Courier New run `a ` (trailing space kept)
+- Paragraph 2: `x` then a run `link ` linked to `https://example.com` (trailing space kept)
+- Paragraph 3: `ab ` (trailing space kept)
+- The loose item: one bullet whose text is a Courier New run `a ` (trailing space kept)
+- The `item <!-- a --> <!-- b -->` item: bullet text `item` with no trailing space, then a nested bullet `s1`
+- The `item <!-- a -->b<!-- c --> ` item: bullet text `item b` with no trailing space, then a nested bullet `s2`
+- The `<p>`: text `[ ]` with no trailing space; the `<h2>`: Heading 2 text `[x]` with no trailing space
+- The last list: an empty unchecked checkbox item (the marker still reads)
+- No empty bullet anywhere
+
+**Cleanup:** `delete_file` the doc
+
+**Result (2026-12-02) ✅ PASS** (Kit, PR #1726 @ 4f3f8e3e)
+Raw read: P1 `x` + Courier New `a ` (space kept). P2 `x` + `link ` linked to https://example.com. P3 `ab `. Loose item: one bullet, Courier New `a `. Item 1 `item`, nested `s1`. Item 2 `item b`, nested `s2`. `<p>` `[ ]`, Heading 2 `[x]`, no trailing space. Last list: `☐ ` checkbox item. No empty bullet. Docs trashed. (Outside this case, the same pass found that `- <!-- c -->x\n- y` adds an empty bullet after `x`, sent back in round 1.)
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Raw read:
+- P1: `x` + Courier New `a ` (the trailing space sits in the code run; its `\n` shares the run).
+- P2: `x` + `link ` linked to https://example.com.
+- P3: `ab `.
+- The loose item: one bullet, Courier New `a `.
+- `item` (no trailing space) with a nested `s1`; `item b` (no trailing space) with a nested `s2`.
+- `<p>` `[ ]` and H2 `[x]`, with no trailing space.
+- The last list: one empty unchecked checkbox item.
+- No empty bullet anywhere.
+
+### TC-DOC299: A comment before an item's text adds no empty bullet before or after it (PR #1726 QA round 1) ⚠️ destructive
+
+**Purpose:** a list item whose text follows an HTML comment or `<script>` block kept the source line breaks around them. The break before the comment and the one after it stayed at the front of the item's text, and once text followed the comment, the break before `</li>` stayed at its end. In a Doc, an item's "\n" is a paragraph break, so `- <!-- c -->x` drew an empty bullet on each side of `x`. Those breaks are now trimmed, and authored spaces stay.
+
+**Steps**
+1. `create_doc(title="TC-DOC299 markdown", folder_id={FOLDER_ID}, content_format="markdown", content=...)` with these groups, each after a plain label paragraph: C1 `- <!-- c -->x\n- y`; C2 `- <!-- c -->\n  item\n- z`; C3 `- <script>a()</script>\n  item\n- z`; C4 `- <!-- c -->\n  [ ] task`; C5 `- <!-- c -->\n  **bold**\n- z`; C6 `- <!-- c -->\n  <br>x\n- z`
+2. `create_doc(title="TC-DOC299 html", folder_id={FOLDER_ID}, content="<ul><li>a <!-- x --><code>b</code>\n</li></ul><h2><!-- c -->x\n</h2><p>after</p>")`
+3. `get_doc_structure(doc_id=<id>)` for each doc, and the raw `documents().get()` for the run styles
+
+**Checks**
+- C1: two bullets, `x` and `y`, with no empty bullet before, between or after them
+- C2 and C3: two bullets each, `item` and `z`, with no empty bullet before `item`
+- C4: one unchecked checkbox item whose text is `task`
+- C5: two bullets, `bold` (bold) and `z`, with no empty bullet before `bold` (an inline tag as the item's first content, PR #1726 QA round 2)
+- C6: two bullets, the first holding a line break then `x` (one `\v` before `x`, read as `\u000bx`) and the second `z`, with no empty bullet before the first (a `<br>` as the item's first content, PR #1726 QA round 3)
+- Step 2: one bullet whose text is `a ` then a Courier New run `b`, with no empty bullet after it; then a Heading 2 `x` and the paragraph `after`, with no empty paragraph between them
+
+**Cleanup:** `delete_file` both docs
+
+**Result (2026-12-02) ✅ PASS** (Kit, PR #1726 @ 0c842b66)
+Raw read, markdown doc: C1 bullets `x`, `y`. C2 bullets `item`, `z`. C3 bullets `item`, `z`. C4 one bullet `☐ task`. No empty bullet in C1–C4. HTML doc: one bullet `a ` + Courier New `b`, then Heading 2 `x`, then `after`, no empty paragraph between. Docs trashed. (An extra group outside this case, `- <!-- c -->\n  **bold**\n- z`, gave two empty bullets before `bold`: the leading trim misses a first run that opens with an inline tag. Sent back in round 2.)
+
+**Result (2026-12-02) ✅ PASS** (Kit, PR #1726 @ 99eab2d2)
+Raw read, markdown doc: C1 bullets `x`, `y`. C2 and C3 bullets `item`, `z`. C4 one bullet `☐ task`. C5 bullets `bold` (bold: true), `z`. C6 bullets `\u000bx`, `z`. No empty bullet in any group. HTML doc: one bullet `a ` + Courier New `b`, then Heading 2 `x`, then `after`, no empty paragraph between. Docs trashed.
+
+**Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard C on `jay`** — Raw read:
+- C1: bullets `x` and `y`.
+- C2 and C3: `item` and `z`.
+- C4: one unchecked checkbox item, `task`.
+- C5: `bold` (bold) and `z`.
+- C6: `\vx` and `z`.
+- No empty bullet in any group.
+- Step 2: bullet `a ` + Courier New `b`, then H2 `x`, then `after`, with no empty paragraph between them.
+
+### TC-DOC300: Source line breaks at a block's start or end add no empty paragraph or bullet (#1229) ⚠️ destructive
+
+**Purpose:** HTML with source line breaks just inside a block's tags, as pretty-printed HTML writes it, kept them as text. Each one reached the Docs API as a paragraph break, so `<p>\n  Hello\n</p>` added empty paragraphs around `Hello` and indented it with spaces, and `<li>a\n</li>` added an empty bullet. A `<pre>` likewise kept the line break right after its start tag as an empty first line of the code. Whitespace holding a line break at a block's start or end is now dropped, and so is that one line break after `<pre>`, as a browser renders both. An `&nbsp;`, the rest of a `<pre>`'s text, and tagless text keep theirs.
+
+**Steps**
+1. `create_doc(title="TC-DOC300", folder_id={FOLDER_ID}, content=...)` with this HTML (each `\n` a real newline): `<p>a\n</p><p>b</p><p>\n  Hello\n</p>\n<p>World</p><h1>\n  Title\n</h1><h2>\n  <a href="https://example.com">link</a>\n</h2><ul>\n  <li>\n    one\n  </li>\n  <li>[x]\n</li>\n  <li>[ ]\ntask</li>\n</ul><blockquote>\n  <p>\n    quoted\n  </p>\n</blockquote><p>before spacer</p><p>\n</p><p>\n&nbsp;x\n</p><pre>\n  code\n</pre><p>end</p>`
+2. `create_doc(title="TC-DOC300 bare", folder_id={FOLDER_ID}, content=...)` with `<p>x</p>\nline1\n\nline2\n` (tagless text after a tag, ending in a newline)
+3. `create_doc(title="TC-DOC300 round 1", folder_id={FOLDER_ID}, content=...)` with this HTML (each `\n` a newline, each `\r` a lone carriage return): `<xmp>\nxcode</xmp><table><tr><td><pre>\ncell code</pre></td></tr></table><p>\r  cr\r</p><p>x</p>\n  line1\n  line2` (PR #1799 QA round 1)
+4. `create_doc(title="TC-DOC300 round 2", folder_id={FOLDER_ID}, content=...)` with this HTML (each `\r` a lone carriage return), through a client that sends the lone CRs as written: `<p>a\rb</p><pre>c\rd</pre><p>x</p>\re\rf` (PR #1799 QA round 2)
+5. `create_doc(title="TC-DOC300 round 3", folder_id={FOLDER_ID}, content="<p>a&#13;b</p><pre>c&#13;d</pre><p>end</p>")` (each `&#13;` the literal character reference; PR #1799 QA round 3)
+6. `get_doc_structure(doc_id=<id>)` for all five docs, and the raw `documents().get()` for the link, the code blocks' font and the table cell
+
+**Checks**
+- Step 2's doc: paragraphs `x`, `line1`, an empty paragraph, `line2`, and nothing after `line2` but the closing empty paragraph every Doc keeps (the one after `end` in step 1's doc too): no empty paragraph before `line1` or added after `line2` (the blank line between them is the text's own)
+- Paragraphs `a`, `b`, `Hello`, `World` in that order, with no leading spaces and no empty paragraph between them
+- A Heading 1 `Title`, then a Heading 2 whose whole text is `link`, linked to `https://example.com`
+- Three bullets in one list: `one`, `[x]` (plain text, not a checkbox), and an unchecked checkbox item `task`, with no empty bullet among them
+- A quoted paragraph `quoted`, with no empty paragraph before or after it
+- After `before spacer`, exactly one empty paragraph, then a paragraph whose text is a no-break space then `x` (` x`)
+- A Courier New paragraph `  code` (two leading spaces kept, no empty line before it), then `end` as the last paragraph
+- No other empty paragraph or bullet anywhere in the doc
+- Step 3's doc: a Courier New paragraph that opens with a line break, `\u000bxcode` (`<xmp>` keeps the line break after it, as a browser does; only `<pre>` and `<listing>` drop it); a table whose cell text is Courier New `cell code` with no line break before it; a paragraph `cr` with no empty paragraph around it; then `x`, `  line1` and `  line2`, each line keeping its two leading spaces
+- Step 4's doc: a paragraph `a b` (the CR read as a soft break, a space, not `ab`); a Courier New paragraph `c\u000bd` (the code's own line break); `x`; then two paragraphs `e` and `f` (tagless text's line break is a paragraph break)
+- Step 5: `create_doc` succeeds (no `error`); the doc reads `a b`, a Courier New `c d`, then `end` (each `&#13;` a space, as a browser draws it, not dropped)
+
+**Cleanup:** `delete_file` all five docs
+
+**Result (2026-12-06) ✅ PASS — Sky, PR #1799 round 1 (`e09f57cb`).** `mcp-gee-sweet-sky` (OAuth), run folder in the Shared Drive, read raw with `documents().get()`. Step 2's doc: `x`, `line1`, an empty paragraph, `line2`, then only the Doc's own closing paragraph (the AST ends at `line2`). Step 1's doc: `a`, `b`, `Hello`, `World` with no leading spaces or empty paragraphs; `HEADING_1` `Title`; `HEADING_2` `link`, linked to `https://example.com`; one bulleted list `one`, `[x]`, `☐ task`; quoted `quoted`; `before spacer`, one empty paragraph, ` x`; Courier New `  code` with two leading spaces and no empty line before it; `end`, then only the Doc's closing paragraph. Run folder trashed.
+
+**Result (2026-12-06) ✅ PASS — Sky, PR #1799 round 2 (`7cde4891`).** `mcp-gee-sweet-sky` (OAuth), run folder in the Shared Drive, read raw with `documents().get()`. Steps 1 and 2 match round 1 exactly. Step 3's doc, created through a stdio session of the same server so the lone CRs arrive as written: Courier New `\u000bxcode`; then the empty paragraph the emitter always keeps before a table; a table whose one cell is Courier New `cell code` with no line break before it; `cr` with no empty paragraph around it; `x`, `  line1`, `  line2`, each with its two leading spaces; then only the Doc's closing paragraph. Separate probe, outside this case: a lone CR *inside* a block's text (`<p>a\rb</p>`) reached the Doc as `ab`. That was sent back in this round. Run folder trashed.
+
+**Result (2026-12-06) ✅ PASS — Sky, PR #1799 round 4 (`26111866`).** Same setup and reads as round 3. Steps 3 and 4 were created through a stdio session of the same server. Steps 1–4 match round 3 exactly. Step 5: `create_doc` succeeded with no `error`, giving `a b`, Courier New `c d`, `end`, then only the Doc's closing paragraph. Separate probe, outside this case: `<img alt="a&#13;b">` with an unreachable src wrote the fallback text `a b`. A link `href="https://example.com/a&#13;b"` was stored with the CR (`https://example.com/a\rb`). That's harmless, since a browser strips a CR from a URL when the link is followed. Run folder trashed.
+
+**Result (2026-12-06) ✅ PASS — Sky, PR #1799 round 3 (`599f905f`).** Same setup and reads as round 2. Steps 3 and 4 were created through a stdio session of the same server. Steps 1–3 match round 2 exactly. Step 4's doc: `a b`, Courier New `c\u000bd`, `x`, `e`, `f`, then only the Doc's closing paragraph. Separate probe, outside this case: a `&#13;` reference still reaches the Docs API as a CR. `<p>a&#13;b</p>` gave `ab` and `<pre>c&#13;d</pre>` gave `cd`. With both in one doc, plus a following `<p>end</p>`, `create_doc` failed with a 400 (`deleteParagraphBullets: Index 12 must be less than the end index`) and left an empty doc. That was sent back in this round. Run folder trashed.
+
+**Result (2026-12-06) ✅ PASS — ankylosaurus release pass, Aziz @ 8f78474e (release commit), a throwaway stdio server from its source, service account; `get_doc_structure` + raw `documents().get()` on the same source** — Main: `a`, `b`, `Hello`, `World` (no leading spaces, no empty paragraph between), HEADING_1 `Title`, HEADING_2 `link` linked to https://example.com, three bullets in one list `one`, `[x]` (text), `☐ task`, no empty bullet; `quoted` (quote border) with nothing empty around it; `before spacer`, one empty paragraph, ` x`; Courier New `  code` (two spaces, no empty line before), `end`, then only the closing paragraph. Bare: `x`, `line1`, empty, `line2`, closing paragraph. Round 1: Courier New `\vxcode`, a table whose cell is Courier New `cell code` (no break before; the empty paragraph before the table is the one Docs keeps before an inserted table), `cr`, `x`, `  line1`, `  line2`. Round 2: `a b`, Courier New `c\vd`, `x`, `e`, `f`. Round 3: no error; `a b`, Courier New `c d`, `end`. Docs trashed. (Run because #1229 added it; the case ID TC-DOC300 is also used by #1789's case in docs_style.md.)
+
+### TC-DOC301: Text in a leading inline tag with no block around it reaches the Doc with its style (#1795) ⚠️ destructive
+
+**Purpose:** HTML whose text starts inside an inline tag with no block around it lost that text: `<b>Note:</b> the rest` became a Doc reading ` the rest`, with no error. Bare text got an implicit paragraph, but text inside only an inline tag didn't. It now gets a paragraph of its own too, keeping the tag's style or link, and a `<hr>` inside such a tag is a rule. Text inside the tag reads as HTML (a source line break is a space); only tagless text keeps its lines, after a block too, whatever opened the paragraph before that block. An inline tag with no text adds nothing. Separately, a tag that draws nothing of its own (an empty `<span>`, an `<a id>` anchor) no longer adds an empty paragraph where a list item or the implicit paragraph resumes after a block. Round 1 (PR #1802): text inside a top-level inline tag reads as HTML (a source line break is a space, the edges' indentation goes), a top-level `<br>` and `<img>` open the paragraph too (the image's caption joins its line), a Google Docs export blank line (`<p>` holding an empty `<span>`) stays a blank line, a dropped rule leaves a line break, and an SVG `<desc>` or a `<select>`'s options never reach the Doc.
+
+**Playwright: required**
+
+**Steps**
+1. `create_doc(title="TC-DOC301 main", folder_id={FOLDER_ID}, content='<b>Note:</b> the rest<p>p1</p><a href="https://example.com">link</a> after<p>p2</p><span><i>styled</i></span><p>p3</p><span></span><span hidden>hidden</span><a id="anchor"></a><p>end</p>')` → `{MAIN}`
+2. `create_doc(title="TC-DOC301 rule", folder_id={FOLDER_ID}, content="<span><hr></span><p>after rule</p><b>Lead</b><p>p</p><span><hr></span><p>end</p>")` → `{RULE}`
+3. `create_doc(title="TC-DOC301 item", folder_id={FOLDER_ID}, content="<ul><li>a<ul><li>b</li></ul><span></span></li></ul><p>end</p>")` → `{ITEM}`
+4. `create_doc(title="TC-DOC301 html", folder_id={FOLDER_ID}, content='<b>\n  Note:\n</b>\nthe rest<p>a</p><p style="height:11pt"><span style="font-size:11pt"></span></p><p>b</p><span><br><br>x</span><p>c</p><b><img src="https://www.google.com/images/branding/googlelogo/1x/googlelogo_color_272x92dp.png" alt="logo"> caption</b><p>q<span><hr></span>r</p><svg><desc>icon desc</desc></svg><p>pick <select><option>A</option><option>B</option></select> now</p>')` (each `\n` a real line break in the string) → `{HTML}`
+5. Raw `documents().get()` for all four docs
+
+**Checks**
+- Steps 1–3 each return a `docId` with no `error`
+- `{MAIN}`: paragraphs `Note: the rest`, `p1`, `link after`, `p2`, `styled`, `p3`, `end`, in that order, then only the Doc's closing paragraph. `Note:` is bold and ` the rest` isn't. `link` links to `https://example.com` and ` after` has no link. `styled` is italic. No empty paragraph anywhere, and `hidden` appears nowhere
+- `{RULE}`: a rule (an empty paragraph with a bottom border), `after rule`, `Lead` (bold), `p`, a second rule, then `end`, with no other empty paragraph
+- `{ITEM}`: bullet `a` at level 0, bullet `b` at level 1, then `end`, with no empty paragraph between `b` and `end`
+- `{HTML}`: paragraphs `Note: the rest` (`Note: ` bold, one space, no line break or indentation), `a`, an empty paragraph, `b`, then `\v\vx` (two line breaks then `x`, one paragraph), `c`, then one paragraph holding the inline image followed by ` caption` (both bold), then `q\vr` (`q`, a line break, `r`, no rule), then `pick  now` (no empty paragraph for the `<svg>` between them), then only the closing paragraph. `icon desc`, `A` and `B` appear nowhere
+- 🔍 On screen in `{HTML}`: a blank line between `a` and `b`, two blank lines above `x`, the logo with `caption` beside it on the same line, `q` and `r` on separate lines
+- 🔍 On screen in `{MAIN}`: `Note:` shows bold, `link` shows as a link, `styled` italic, and no blank line sits between any two paragraphs
+
+**Cleanup:** `delete_file` all four docs
+
+**Result (2026-12-06) ✅ PASS — Sky, PR #1802 round 1 (`dfae6885`).** Live on `mcp-gee-sweet-sky` after `/mcp reconnect`, in the Shared Drive default folder. Steps 1–3 each returned a `docId` with no `error`. Raw `documents().get()`: `{MAIN}` reads `Note:` (bold) + ` the rest`, `p1`, `link` (linked to `https://example.com`) + ` after` (no link), `p2`, `styled` (italic), `p3`, `end`, then only the closing paragraph. No empty paragraph, and no `hidden`. `{RULE}` reads rule, `after rule`, `Lead` (bold), `p`, rule, `end`, closing paragraph. `{ITEM}` reads bullet `a` L0, bullet `b` L1, `end`, closing paragraph. On screen (`{MAIN}`, URL-verified, `.playwright-mcp/pr1802-tc-doc301-main.png`): `Note:` bold, `link` shown as a link, `styled` italic, no blank lines. The case passes, but the round was sent back for inputs it does not cover: pretty-printed inline-tag text, a Docs-export blank line `<p><span></span></p>`, and form controls/SVG `<desc>` (see the PR comment). Docs trashed.
+
+**Result (2026-12-06) ✅ PASS — Sky, PR #1802 round 2 (`554c633b`).** Live on `mcp-gee-sweet-sky` after `/mcp reconnect`, Shared Drive default folder. Steps 1–4 each returned a `docId` with no `error` (step 4 reported its image with no `error`). Raw `documents().get()`: `{MAIN}`, `{RULE}` and `{ITEM}` read exactly as in round 1. `{HTML}` reads `Note: ` (bold) + `the rest`, `a`, an empty paragraph, `b`, `\v\vx`, `c`, the inline image + ` caption` (both bold, one paragraph), `q\vr`, `pick  now`, then only the closing paragraph. No `icon desc`, `A` or `B`. On screen (URL-verified, `.playwright-mcp/pr1802-r2-tc-doc301-html.png`, `…-main.png`): a blank line between `a` and `b`, two blank lines above `x`, the logo with `caption` on its line, and `q` and `r` on separate lines. The `a`/`b` gap reads smaller than the `p1`/`p2` one because the emitter puts its 10pt paragraph gap only between two text paragraphs; the empty paragraph is a full 11pt line. `{MAIN}` looks as it did in round 1. Docs trashed.
+
+**Result (2026-12-06) ✅ PASS — Sky, PR #1802 round 4 (`e4b5a5cc`).** Live on `mcp-gee-sweet-sky` after `/mcp reconnect`, Shared Drive default folder. Steps 1–4 each returned a `docId` with no `error`. Raw `documents().get()`: `{MAIN}`, `{RULE}` and `{ITEM}` read exactly as in rounds 1–2. `{HTML}` reads as in round 2: `q\vr` is followed directly by `pick  now`, with no empty paragraph for the `<svg>`. On screen (URL-verified, `.playwright-mcp/pr1802-r4-tc-doc301-html.png`): as in round 2, with no blank line between `r` and `pick  now`. Docs trashed.
+
+**Result (2026-12-06) ✅ PASS — Sky, PR #1802 round 5 (`ac291930`).** Re-verification of the `<select>` fix: step 4 (`{HTML}`) re-run live after `/mcp reconnect`. Its raw read and on-screen view (URL-verified, `.playwright-mcp/pr1802-r5-tc-doc301-html.png`) match round 4 exactly. A separate live probe, `<b>x</b><p>p</p><select><option>A</option></select><p>q</p>`, read `x` (bold), `p`, `q`, with no empty paragraph. Steps 1–3 were not re-run: the fix only touches the `<select>` branch, which they never reach. Docs trashed.
+
+**Result (2026-12-06) ✅ PASS — ankylosaurus release pass, #1795 re-check by Aziz @ b5ce8528 (merged PR #1802), a throwaway stdio server from that commit's source, service account, run folder; raw `documents().get()` from a fresh interpreter on the same source; Playwright through `qa_browser_drive.py` (title-verified tab)** — Steps 1–4 each returned a `docId`, no `error`. `{MAIN}`: `Note:`[bold] ` the rest`, `p1`, `link`[→https://example.com] ` after` (no link), `p2`, `styled`[italic], `p3`, `end`, then only the closing paragraph; no empty paragraph, no `hidden`. `{RULE}`: an empty paragraph with a bottom border, `after rule`, `Lead`[bold], `p`, a second bordered empty paragraph, `end`, nothing else. `{ITEM}`: bullet `a` L0, bullet `b` L1, `end`, no empty paragraph between. `{HTML}`: `Note: `[bold] `the rest` (one space, no break or indent), `a`, an empty paragraph, `b`, `\v\vx`, `c`, the inline image[bold] + ` caption`[bold] in one paragraph, `q\vr` (no rule), `pick  now`, then the closing paragraph; no `icon desc`, `A` or `B`. 🔍 `{HTML}` on screen: blank line between `a` and `b`, two blank lines above `x`, the logo with `caption` beside it, `q` and `r` on separate lines. 🔍 `{MAIN}` on screen: `Note:` bold, `link` a link, `styled` italic, no blank line between paragraphs. Docs trashed.

@@ -12,13 +12,15 @@
 | `TOKEN_PATH` | Path to store the OAuth refresh token | `token.json` |
 | `OAUTH_CONSENT_TIMEOUT_SECONDS` | SSE only: how long the server waits for the browser consent when there's no usable OAuth token, before starting without Google access. See [Authentication](auth.md) | `300` |
 | `CREDENTIALS_CONFIG` | Base64-encoded credentials JSON (for containers) | — |
-| `ENABLED_TOOLS` | Comma-separated list of tool names to register, or `all` for every tool. See [Tool filtering](#tool-filtering) | all tools (an upcoming release loads a smaller set) |
+| `ENABLED_TOOLS` | Comma-separated tool names and [tool groups](#tool-groups) to register, e.g. `default,local-files`; `all` for every tool. See [Tool filtering](#tool-filtering) | chosen per client: every tool for Claude Code, the `default` group for any other client ([Default tool set per client](#default-tool-set-per-client)) |
+| `TOOL_SEARCH` | `auto`: when `ENABLED_TOOLS` hides any tool, also register `search_tools`, `run_read_tool` and `run_tool` so the model can find and run them. `off`: never register them. `--tool-search` on the CLI. See [Reaching hidden tools](#reaching-hidden-tools) | `auto` |
 | `LOCAL_FILE_ACCESS` | Which local files tools may read and write: `full`, `roots`, or `off`. See [Local file access](#local-file-access) | `full` under stdio, `off` under SSE and streamable HTTP |
 | `LOCAL_FILE_ROOTS` | With `LOCAL_FILE_ACCESS=roots`, the directories tools may use, separated by `:` (`;` on Windows), like `PATH` | — |
+| `LOCAL_FILE_ROOT` | With `LOCAL_FILE_ACCESS=roots`, one more directory tools may use, taken whole: not split on `:` or `;` and not stripped of spaces, so it can name any folder. The [bundle](client-setup.md#install-as-a-bundle)'s **Local file folder** sets it | — |
 | `CACHE_DB_PATH` | Path to the SQLite cache database (`:memory:` for none) | `mcp-gee-sweet/cache.db` in the user's cache directory (see [Caching](#caching)) |
 | `CACHE_TTL` | Cache time-to-live in seconds. Also adjustable at runtime via the `set_cache_ttl` tool, no restart needed | `1800` (30 min) |
-| `CACHE_VALIDATE_MODIFIED_TIME` | Validate sheet/doc cache hits against Drive's `modifiedTime` before serving them, catching edits from other sessions without waiting out the TTL. Costs one extra Drive API call per cache lookup | `true` |
-| `MAX_TOOL_RESPONSE_CHARS` | Safety cap on response size, in characters, for tools that can return large inline payloads (`get_sheet_data`, `get_multiple_sheet_data`, `get_multiple_spreadsheet_summary`, `find_in_spreadsheet`, `get_doc_content`, `find_in_doc`, `list_doc_comments`, `list_file_activity`, `export_file`, `sync_folder`, `list_all_events`, `list_calendar_acl`, `get_message`, `get_thread`). Defense-in-depth against MCP clients that don't degrade gracefully on an oversized tool response — see [decision-response-size-cap-reevaluation-519.md](decisions/decision-response-size-cap-reevaluation-519.md) for why the default was raised and what it does and doesn't protect against | `1000000` |
+| `CACHE_VALIDATE_MODIFIED_TIME` | Validate sheet/doc cache hits against Drive's `modifiedTime` before serving them, catching edits from other sessions without waiting out the TTL. Costs one extra Drive API call per cache lookup. `get_doc_as_markdown` checks the Docs API's `revisionId` instead, one extra Docs API call, since Drive's `modifiedTime` lags a Docs edit by minutes | `true` |
+| `MAX_TOOL_RESPONSE_CHARS` | Safety cap on response size, in characters, for tools that can return large inline payloads (`get_sheet_data`, `get_multiple_sheet_data`, `get_multiple_spreadsheet_summary`, `find_in_spreadsheet`, `get_doc_content`, `find_in_doc`, `list_file_comments`, `list_file_activity`, `export_file`, `sync_folder`, `list_all_events`, `list_calendar_acl`, `get_message`, `get_thread`). Defense-in-depth against MCP clients that don't degrade gracefully on an oversized tool response — see [decision-response-size-cap-reevaluation-519.md](decisions/decision-response-size-cap-reevaluation-519.md) for why the default was raised and what it does and doesn't protect against | `1000000` |
 | `LIST_ALL_EVENTS_MAX_CONCURRENCY` | Most calendars `list_all_events` queries at once, shared across every concurrent `list_all_events` call on the server, to stay under the Calendar API's per-user rate limit. Raise it for faster fan-out on accounts subscribed to many calendars; lower it for a stricter rate-limit posture. Values below 1 are treated as 1 | `20` |
 | `HTTP_TIMEOUT_SECONDS` | How long one socket operation of a Google API request (connecting, sending, or waiting for data) may block before the request fails. It applies per operation, not to the whole request: a long download or upload that keeps moving data never hits it. A read that times out is retried once on a new connection; a write isn't, and its error says it may still have been applied. Raise it if Google legitimately takes longer than this to start answering a request, such as a very large export or `batchUpdate`. An invalid or non-positive value logs a warning and uses the default; a value over one day (`86400`), `inf` included, logs a warning and uses one day. See [decision-http-socket-timeout.md](decisions/decision-http-socket-timeout.md) | `60` |
 | `GMAIL_SEND` | How `send_message`, `reply_to_message` and `send_draft` deliver mail: `confirm` or `direct`. An unrecognized value logs a warning and uses `confirm`. See [Gmail sending](#gmail-sending) | `confirm` |
@@ -79,72 +81,88 @@ Access logs are emitted at `INFO` level — they appear when `DEBUG_LEVEL` is `D
 
 <!-- Auto-generated by `scripts/gen_tool_docs.py` — do not edit by hand, your changes will be overwritten on the next commit. -->
 
-By default all 143 tools are registered. Use `ENABLED_TOOLS` (or `--include-tools` on the CLI) to restrict the server to exactly the tools you need. This reduces the AI's context window cost — each registered tool is a name the model must reason about on every call.
+By default the server chooses the tool set per client: a client that usually loads tools lazily, such as Claude Code, lists every tool, and any other client lists the `default` tool group, 37 of the 154 tools (see [Default tool set per client](#default-tool-set-per-client)). Use `ENABLED_TOOLS` (or `--include-tools` on the CLI) to choose the tools you need for every client: it takes tool names and group names, and the server registers their union. Fewer tools reduce the AI's context window cost for a client that loads every tool up front — each registered tool is a name the model must reason about on every call.
 
 ```bash
-# Environment variable
-ENABLED_TOOLS=get_sheet_data,update_cells,list_spreadsheets,list_sheets
+# Environment variable: the default set, plus the local-file tools
+ENABLED_TOOLS=default,local-files
 
-# CLI flag
-uv run mcp-gee-sweet --include-tools get_sheet_data,update_cells,list_spreadsheets
-```
-
-If neither is set, or the value is empty, all tools are registered. `ENABLED_TOOLS=all` (or `--include-tools all`) registers all tools too. Listed with tool names, `all` adds nothing: every tool is still registered.
-
-**Upcoming change:** an upcoming release loads a smaller default tool set when `ENABLED_TOOLS` is unset or empty. To keep every tool, set `ENABLED_TOOLS=all`. Until then, `mcp-gee-sweet` logs this as a warning at startup when neither names a tool. A server started directly with `uvicorn mcp_gee_sweet.server:app` doesn't log it.
-
-### Suggested subsets
-
-Some MCP clients cap how many tools they accept, and the full tool set is over every cap: VS Code with GitHub Copilot allows 128 tools per request, built-in tools included; Windsurf allows 100 across all servers; Cursor's cap depends on the model. On Windsurf and Cursor, pick one of these subsets. Each one is under 100 tools. In our November 2026 test, VS Code + Copilot looked tools up on demand and handled the full set, so use a subset there only if you see "Cannot have more than 128 tools per request". See [Clients with a tool limit](client-setup.md#clients-with-a-tool-limit) for each client's config.
-
-To combine two subsets, join their lists with a comma (a name listed twice is fine) and add up the counts to check you're still under your client's limit. Windsurf's 100 also counts every other server's tools.
-
-**Read-only Sheets** (7 tools):
-```
-get_sheet_data,get_sheet_formulas,get_multiple_sheet_data,get_multiple_spreadsheet_summary,find_in_spreadsheet,list_sheets,list_spreadsheets
+# CLI flag: every Docs tool, plus one Calendar tool
+uv run mcp-gee-sweet --include-tools docs,list_events
 ```
 
-**Sheets read + write** (14 tools):
+If neither is set, or the value is empty, the tool set is chosen per client. Set, even to `default` or `all`, it's the same list for every client. `ENABLED_TOOLS=all` (or `--include-tools all`) registers every tool. Listed with other entries, `all` still registers every tool. Entries are case-sensitive, and one that names no tool or group (`ALL`, a typo) is logged as a warning at startup and otherwise ignored. The startup log, the server's instructions to the client, and `server://auth-status` each say which tools loaded; with `ENABLED_TOOLS` unset, the instructions name no set, and the log records the set each client gets when it connects. `ENABLED_TOOLS` also decides which Google scopes the server asks for: with no Gmail tool selected, it never asks for mailbox access.
+
+A tool left out isn't lost. Unless `ENABLED_TOOLS` is `all` or `TOOL_SEARCH=off` is set, the server also registers `search_tools`, `run_read_tool` and `run_tool`, which find and run the tools it doesn't list; see [Reaching hidden tools](#reaching-hidden-tools). With `ENABLED_TOOLS` unset, only a client listing `default` lists them. So `ENABLED_TOOLS` decides what a client lists, not what the model can run: to keep the model away from local files, set `LOCAL_FILE_ACCESS=off` ([Local file access](#local-file-access)).
+
+### Tool groups
+
+| Group | Tools | What it holds |
+|---|---|---|
+| `default` | 37 | Everyday reading and writing across all five services. What an unset or empty `ENABLED_TOOLS` lists for a client that loads every tool up front |
+| `all` | 156 | Every tool, plus the deprecated alias of each recently renamed tool |
+| `sheets` | 47 | Every spreadsheet tool: data, sheets, formatting, charts, and creating, listing, searching, importing and sharing spreadsheets (which are in `drive` too) |
+| `drive` | 45 | Every Drive tool: files, sharing, comments, activity, upload, download, local sync, and creating, listing, searching, importing and sharing spreadsheets (also in `sheets`) |
+| `docs` | 34 | Every Docs tool |
+| `calendar` | 17 | Every Calendar tool |
+| `gmail` | 15 | Every Gmail tool |
+| `cache` | 3 | The cache controls: `get_cache_ttl`, `set_cache_ttl`, `refresh_cache` |
+| `local-files` | 9 | The tools that only work on files on the server's machine: local upload, download and sync, CSV import, a Doc written from a local Markdown or HTML file, and local images inserted into a Doc. Not registered when `LOCAL_FILE_ACCESS=off` |
+| `comments` | 7 | Comments on any Drive file (Docs, Sheets, Slides, ...): `list_file_comments`, `add_file_comment`, `reply_to_comment`, `get_file_comment`, `update_comment`, `delete_comment`, `resolve_doc_comment` |
+
+Each tool's groups are listed in [Tools](tools.md). A group never loads a deprecated alias: only `all`, or the old name itself, does.
+
+**What `default` holds:**
 ```
-get_sheet_data,get_sheet_formulas,get_multiple_sheet_data,get_multiple_spreadsheet_summary,find_in_spreadsheet,list_sheets,list_spreadsheets,update_cells,batch_update_cells,create_sheet,rename_sheet,add_rows,add_columns,import_csv_to_sheet
+get_sheet_data,find_in_spreadsheet,update_cells,batch_update,list_sheets,create_spreadsheet,list_files,search_files,get_file_metadata,create_folder,copy_file,rename_file,share_file,export_file,upload_file,create_doc,write_doc_content,get_doc_structure,find_in_doc,insert_doc_text,delete_doc_range,style_doc_range,get_doc_as_markdown,list_calendars,list_events,create_event,update_event,delete_event,find_free_slots,list_messages,get_thread,list_labels,send_message,create_draft,send_draft,reply_to_message,modify_labels
 ```
 
-**Docs essentials** (13 tools):
-```
-create_doc,create_doc_from_file,get_doc_content,get_doc_as_markdown,get_doc_structure,find_in_doc,write_doc_content,update_doc_from_file,insert_doc_text,insert_doc_table,delete_doc_range,style_doc_range,style_doc_table_cells
-```
+**What `default` leaves out.** It has no tool that only works on local files, so local upload, download and sync, CSV import, and the Markdown file tools (`upload_local_file`, `download_folder`, `sync_folder`, `import_csv_to_sheet`, `create_doc_from_file`, `update_doc_from_file`, ...) are listed only with `local-files` or their own names. It also leaves out most structural tools: Sheets formatting and charts, Docs tables and themes, file comments, calendar management, and Drive trash. Add a service group, or the tool names, for those.
 
-**Calendar only** (17 tools):
-```
-list_calendars,get_calendar,create_calendar,update_calendar,delete_calendar,add_calendar_to_list,remove_calendar_from_list,list_calendar_acl,add_calendar_acl,remove_calendar_acl,list_events,list_all_events,get_event,create_event,update_event,delete_event,find_free_slots
-```
+**Combining entries.** Join groups and names with a comma, e.g. `default,local-files` or `default,comments,insert_doc_table`; a tool named twice loads once. Some MCP clients cap how many tools they accept, and every group but `all` is under 100, the lowest cap a current client documents. `default` with the tool-search tools (40) is exactly the 40 older Cursor builds allowed, so there it leaves no room for another server's tools. A combination can go over a cap. Adding up the counts above gives an upper bound, since groups overlap and a tool in two loads once; Windsurf's cap also counts every other server's tools. See [Clients with a tool limit](client-setup.md#clients-with-a-tool-limit) for each client's setting.
 
-**Gmail only** (15 tools):
-```
-list_messages,get_message,list_threads,get_thread,list_labels,send_message,create_draft,send_draft,list_drafts,get_draft,update_draft,delete_draft,reply_to_message,modify_labels,trash_message
-```
+## Default tool set per client
 
-**All Sheets tools** (40 tools):
-```
-get_sheet_data,get_sheet_formulas,get_multiple_sheet_data,get_multiple_spreadsheet_summary,find_in_spreadsheet,clear_values,update_cells,batch_update_cells,batch_update,list_sheets,copy_sheet,duplicate_sheet,rename_sheet,create_sheet,add_rows,add_columns,delete_sheet,delete_rows,delete_columns,hide_rows,unhide_rows,hide_columns,unhide_columns,resize_rows,resize_columns,format_cells,update_borders,add_data_validation,get_data_validation,clear_data_validation,merge_cells,unmerge_cells,freeze,update_sheet_properties,sort_range,add_chart,create_spreadsheet,import_csv_to_sheet,list_spreadsheets,search_spreadsheets
-```
+With `ENABLED_TOOLS` unset (or empty), the server registers every tool and chooses what each connection lists from the client name the client sends (`clientInfo.name`):
 
-**All Drive tools** (34 tools):
-```
-list_folders,list_drives,list_files,search_files,get_file_metadata,create_folder,create_shortcut,copy_file,move_file,rename_file,star_file,unstar_file,list_shared_with_me,list_recent_files,get_storage_quota,delete_file,restore_file,empty_trash,export_file,list_revisions,export_revision,upload_file,upload_local_file,upload_local_folder,download_file,download_folder,sync_folder,share_spreadsheet,list_permissions,update_permission,remove_permission,transfer_ownership,share_file,list_file_activity
-```
+| Client | Lists |
+|---|---|
+| One that usually loads tools lazily: `claude-code` (Claude Code) | Every tool, as under `all`, without the deprecated aliases and without `search_tools`, `run_read_tool` and `run_tool`, which would have nothing to find |
+| Any other, and a client that sends no name | The `default` group, plus `search_tools`, `run_read_tool` and `run_tool` for the rest ([Reaching hidden tools](#reaching-hidden-tools)) |
 
-**All Docs tools** (34 tools):
-```
-create_doc,create_doc_from_file,get_doc_content,write_doc_content,update_doc_from_file,get_doc_structure,find_in_doc,insert_doc_text,delete_doc_range,insert_page_break,insert_softbreak_paragraph,insert_inline_image,insert_local_images,insert_doc_table,insert_table_row,delete_table_row,insert_table_column,merge_table_cells,delete_table_column,style_doc_range,style_doc_table_cells,create_paragraph_bullets,delete_paragraph_bullets,get_doc_theme,get_doc_named_styles,apply_theme,create_header,create_footer,list_doc_comments,add_doc_comment,resolve_doc_comment,create_named_range,create_bookmark,get_doc_as_markdown
-```
+A client that loads every tool schema up front (Cursor, VS Code, Windsurf, ChatGPT, Claude Desktop) pays for each one and may cap the count, so it gets the smaller set. A client that loads tools lazily pays for nothing it doesn't use, so the smaller set would only hide tools from it. The name is matched exactly, and the list means clients that *usually* load tools lazily: a Claude Code session with tool search turned off loads every schema up front, so set `ENABLED_TOOLS=default` there. Under the 2026-07-28 protocol `clientInfo` is optional, so a client that sends no name gets `default`.
 
-**Docs + Drive (combined example)** (68 tools):
-```
-create_doc,create_doc_from_file,get_doc_content,write_doc_content,update_doc_from_file,get_doc_structure,find_in_doc,insert_doc_text,delete_doc_range,insert_page_break,insert_softbreak_paragraph,insert_inline_image,insert_local_images,insert_doc_table,insert_table_row,delete_table_row,insert_table_column,merge_table_cells,delete_table_column,style_doc_range,style_doc_table_cells,create_paragraph_bullets,delete_paragraph_bullets,get_doc_theme,get_doc_named_styles,apply_theme,create_header,create_footer,list_doc_comments,add_doc_comment,resolve_doc_comment,create_named_range,create_bookmark,get_doc_as_markdown,list_folders,list_drives,list_files,search_files,get_file_metadata,create_folder,create_shortcut,copy_file,move_file,rename_file,star_file,unstar_file,list_shared_with_me,list_recent_files,get_storage_quota,delete_file,restore_file,empty_trash,export_file,list_revisions,export_revision,upload_file,upload_local_file,upload_local_folder,download_file,download_folder,sync_folder,share_spreadsheet,list_permissions,update_permission,remove_permission,transfer_ownership,share_file,list_file_activity
-```
+A tool outside a connection's list behaves for that connection as one that isn't registered: a call to it by name fails with the same unknown-tool error. Over HTTP each session gets its own list.
 
-See [Tools](tools.md) for the full list of tool names.
+The server's instructions to the client say the list depends on the client and on `ENABLED_TOOLS`, without a count, since the same line goes to every client. The startup log says the set is chosen per client, and the log records the set each client gets when it connects (at `initialize`, or the first request that names a 2026-07-28 client).
+
+**Opting out.** Set `ENABLED_TOOLS` to any value, `default` or `all` included, and every client gets that one list.
+
+## Reaching hidden tools
+
+A tool `ENABLED_TOOLS` leaves out isn't registered, so the client never lists it. With `ENABLED_TOOLS` unset, the tools outside `default` are registered but hidden from a client that lists `default` ([Default tool set per client](#default-tool-set-per-client)), and the same three tools reach them for that client. Whenever at least one tool is left out (every selection but `all`), the server registers three more, so the model can still reach the rest without a config change and a restart:
+
+| Tool | Annotations | What it does |
+|---|---|---|
+| `search_tools` | read-only | Finds tools the server doesn't list, by keyword, optionally within one [group](#tool-groups). Returns up to five, each with its description, input schema, annotations, availability, and which runner to call it through. |
+| `run_read_tool` | read-only | Runs a hidden tool that is itself read-only, and refuses any other. It also refuses `download_file` and `download_folder`: read-only to Google, but they write files on the server's machine. |
+| `run_tool` | destructive | Runs any hidden tool. A client that asks before a write asks before this one. |
+
+There are two runners because a tool carries one set of annotations. A client that allows only read-only tools can still use `search_tools` and `run_read_tool`, and a client's confirmation before a write still comes up for a hidden write, in front of `run_tool`. When `ENABLED_TOOLS` is set, the server's instructions to the client end with "Tools not listed here can be found with `search_tools`." when they're registered; unset, they say to use `search_tools` if it's available.
+
+A hidden tool run this way behaves as it would registered: the same argument validation (unknown arguments refused), the same result, and the same errors, including the [re-authorization link](auth.md) when a token refresh fails. The tool list itself is still fixed at startup.
+
+**Availability.** `ENABLED_TOOLS` also decides the scopes the server requests (#790), so a hidden tool isn't always one that can run. Each search result says which:
+
+| `availability` | Meaning |
+|---|---|
+| `ready` | The tool can run. |
+| `needs_reauthorization` | Its scope was requested, but the OAuth token wasn't authorized for it. The result carries the re-authorization instructions, and running it returns them as the tool's own error. |
+| `not_enabled` | Its scope was never requested: Gmail's, on a server with no Gmail tool selected. The result names the setting to add, and the runners refuse it before any Google call. |
+
+**What's never reachable.** The tools `LOCAL_FILE_ACCESS=off` leaves out are absent, not hidden: search never returns them and the runners refuse them. Deprecated tools and the old names of renamed tools aren't searched; searching an old name finds the tool that replaced it.
+
+**Turning it off.** With tool search on, `ENABLED_TOOLS` decides what the client lists, not what the model can run: `run_tool` reaches every hidden tool, writes and deletes included. To limit what the model can run as well, set `TOOL_SEARCH=off` (or `--tool-search off`), which keeps the tool list exactly what `ENABLED_TOOLS` selects. That limits every client only when `ENABLED_TOOLS` is set. Unset, every tool is registered: `TOOL_SEARCH=off` then limits a client listing `default` to `default`, but a client whose name is on the lazy-loading list (`claude-code`, whatever the client says its name is) still lists and can run every tool, writes and deletes included ([Default tool set per client](#default-tool-set-per-client)). To limit what every client can run, set `ENABLED_TOOLS` and `TOOL_SEARCH=off`. Case doesn't matter. Any other value is logged as a warning at startup and treated as `off`, as an invalid `LOCAL_FILE_ACCESS` is.
 
 ## HTTP transport authentication
 
@@ -191,14 +209,16 @@ Some tools read or write files on the machine the server runs on: uploads, downl
 | Mode | What tools may use |
 |---|---|
 | `full` | Any local path the server process can open |
-| `roots` | Only paths under a directory listed in `LOCAL_FILE_ROOTS`. Paths are resolved first, symlinks included, so a link inside a root that points outside it is refused |
+| `roots` | Only paths under a directory listed in `LOCAL_FILE_ROOTS` or named by `LOCAL_FILE_ROOT`. Paths are resolved first, symlinks included, so a link inside a root that points outside it is refused |
 | `off` | No local files |
 
 **Default:** `full` under stdio, where the caller is the person running the server, and `off` under SSE and streamable HTTP, where it may not be. A network-facing server that should use local files needs `LOCAL_FILE_ACCESS` set explicitly.
 
 **Always refused, in every mode:** the server's own credential, config, cache, and log files. That's `CREDENTIALS_PATH`, `TOKEN_PATH`, `SERVICE_ACCOUNT_PATH`, `GOOGLE_APPLICATION_CREDENTIALS`, gcloud's default ADC file, `src/mcp_gee_sweet/.env`, `CACHE_DB_PATH` (and its `-wal`/`-shm` files; with the default location, the whole `mcp-gee-sweet` cache directory), the pre-0.9.3 cache `/tmp/mcp_gee_sweet.db` (and its `-wal`/`-shm` files), `LOG_FILE`, and `ACCESS_LOG_FILE`. A file is matched by identity, so a hardlink or a differently cased path to one of them is refused too.
 
-**In `off` mode** these tools aren't registered, since they can only work on local files: `upload_local_file`, `upload_local_folder`, `download_file`, `download_folder`, `sync_folder`, `import_csv_to_sheet`, `create_doc_from_file`, `update_doc_from_file`, and `insert_local_images`. Tools with an optional local path stay registered and return an error if one is used. That covers `local_path` on large-result tools, Gmail's `attachments[].local_path` (`content_base64` still works), and local image paths in `create_doc`/`write_doc_content` content, which fail per image while the doc is still written.
+**`ENABLED_TOOLS` decides whether a client lists those tools, not whether the model can run them.** The ones that can only work on local files are the `local-files` [tool group](#tool-groups), which the `default` group leaves out; add it (`ENABLED_TOOLS=default,local-files`) or name the tools to list them. In `full` or `roots` mode, a local-file tool the client doesn't list can still be run through `run_tool` ([Reaching hidden tools](#reaching-hidden-tools)). To keep the model away from local files, use `off` mode (in the [bundle](client-setup.md#install-as-a-bundle), its **Local file access** setting); `TOOL_SEARCH=off` with `ENABLED_TOOLS` set also keeps out the tools it doesn't select.
+
+**In `off` mode** these tools aren't registered, even when `ENABLED_TOOLS` selects them, since they can only work on local files: `upload_local_file`, `upload_local_folder`, `download_file`, `download_folder`, `sync_folder`, `import_csv_to_sheet`, `create_doc_from_file`, `update_doc_from_file`, and `insert_local_images`. Tools with an optional local path stay registered and return an error if one is used. That covers `local_path` on large-result tools, Gmail's `attachments[].local_path` (`content_base64` still works), and local image paths in `create_doc`/`write_doc_content` content, which fail per image while the doc is still written.
 
 During a folder walk (`upload_local_folder`, `download_folder`, `sync_folder`), each file and subfolder is checked, not just the top directory. A refused entry is listed under `failed`, and the rest of the walk continues.
 
@@ -216,7 +236,7 @@ docker run --rm -p 127.0.0.1:8000:8000 \
   mcp-gee-sweet
 ```
 
-An invalid `LOCAL_FILE_ACCESS` value, `roots` mode without `LOCAL_FILE_ROOTS`, or a root that isn't an existing directory stops the server at startup, before it serves. `mcp-gee-sweet auth` still runs, so a root that isn't mounted yet doesn't block re-authorization. Design: [local-file-access-policy.md](design/local-file-access-policy.md).
+An invalid `LOCAL_FILE_ACCESS` value, `roots` mode with neither `LOCAL_FILE_ROOTS` nor `LOCAL_FILE_ROOT`, or a root that isn't an existing directory stops the server at startup, before it serves. `mcp-gee-sweet auth` still runs, so a root that isn't mounted yet doesn't block re-authorization. Design: [local-file-access-policy.md](design/local-file-access-policy.md).
 
 ## Caching
 
@@ -224,7 +244,7 @@ The server caches responses in a local SQLite database to reduce API calls and l
 
 - TTL-based expiry: controlled by `CACHE_TTL` (default 30 minutes); change it at runtime with the `set_cache_ttl` tool instead of restarting the server
 - Dirty invalidation: write operations mark the relevant cache entries stale immediately
-- Change-based invalidation: for sheet structure/data and doc content (the namespaces keyed by a single Drive file), a cache hit is checked against that file's live `modifiedTime` before being served — an edit from another session or tab invalidates the entry immediately instead of waiting out the TTL. Controlled by `CACHE_VALIDATE_MODIFIED_TIME` (default `true`); disable it if the extra Drive API call per lookup isn't worth the freshness guarantee for your usage pattern. Not applied to Drive folder listings (a folder's own `modifiedTime` doesn't change when its children do) or calendar metadata (no comparable field via the Calendar API)
+- Change-based invalidation: for sheet structure/data and doc content (the namespaces keyed by a single Drive file), a cache hit is checked against that file's live `modifiedTime` before being served — an edit from another session or tab invalidates the entry immediately instead of waiting out the TTL. `get_doc_as_markdown`'s entry is checked against the Doc's live `revisionId` from the Docs API instead, which changes as soon as the Doc is edited, where `modifiedTime` lags a Docs edit by minutes. Controlled by `CACHE_VALIDATE_MODIFIED_TIME` (default `true`); disable it if the extra Drive API call per lookup isn't worth the freshness guarantee for your usage pattern. Not applied to Drive folder listings (a folder's own `modifiedTime` doesn't change when its children do) or calendar metadata (no comparable field via the Calendar API)
 - Scoped flush: `refresh_cache` accepts a `spreadsheet_id`, `doc_id`, `folder_id`, or `calendar_id` to invalidate only that resource; omit all params to flush everything
 
 The DB lives in the user's own cache directory by default: `~/.cache/mcp-gee-sweet/cache.db` on Linux (or under an absolute `$XDG_CACHE_HOME`), `~/Library/Caches/mcp-gee-sweet/cache.db` on macOS, and `%LOCALAPPDATA%\mcp-gee-sweet\cache.db` on Windows. In the Docker image that's `/root/.cache/mcp-gee-sweet/cache.db`. Set `CACHE_DB_PATH` to use another file (an empty value counts as unset), for example one on a volume so the cache survives container restarts, or `:memory:` for no file at all.
@@ -245,11 +265,11 @@ By default (`GMAIL_SEND=confirm`) no email goes out on the agent's call alone:
 - If the client can't show a form, nothing is sent: `send_message` and `reply_to_message` return the held draft, and `send_draft` refuses.
 - A draft changed after the user confirmed it (for example by `update_draft`) isn't sent, since it's no longer what the user saw.
 
-Confirmation needs a client that connects with the 2025-11-25 `initialize` handshake and supports form elicitation. On a 2026-07-28 connection the server has no way to ask, so mail always stays a draft there (#1235).
+Confirmation needs a client that supports form elicitation, on either protocol version. On a 2025-11-25 connection the server asks mid-call. On a 2026-07-28 connection, which has no server-initiated requests, the call returns the form to the client, and the client asks the user and re-sends the same call with the answer; only that second round can send (#1235). Claude Code (2.1.317, checked 2026-11-02) connects on 2026-07-28 and shows the form this way. Under `claude -p` there's no one to ask, so Claude Code answers "cancel" and the email stays a draft.
 
-**Claude Code currently connects on 2026-07-28** (2.1.310, checked 2026-10-26). So under `confirm`, every send from Claude Code is held as a draft: `send_message` and `reply_to_message` return `sent: false`, and `send_draft` refuses. Send the drafts from Gmail's Drafts folder, or set `GMAIL_SEND=direct` to send at once.
+On a 2026-07-28 connection, the answer has to come back within 10 minutes and to the same server process: the form's state is sealed with a key held only by that process. A later answer, or one after a restart, fails the call with `Invalid or expired requestState` (the SDK's own text, before the tool runs), and the email stays an unsent draft in Gmail's Drafts folder. A multi-worker HTTP deployment has the same limit when the retry reaches another worker.
 
-**Claude Desktop holds sends too.** On the Chat tab, Claude Desktop 4.23118.0 with the bundle installed (checked 2026-11-07) never showed this server's confirmation form: `send_message` returned `reason: no_elicitation` and left the email as a draft. Claude Desktop's own permission prompt may appear first, showing To, Subject and Body. Allowing it only saves the draft; nothing is sent. Which protocol version Claude Desktop connects on hasn't been checked, so #1235 may not change this.
+**Claude Desktop holds sends.** On the Chat tab, Claude Desktop 4.23118.0 with the bundle installed (checked 2026-11-07) never showed this server's confirmation form: `send_message` returned `reason: no_elicitation` and left the email as a draft. Claude Desktop's own permission prompt may appear first, showing To, Subject and Body. Allowing it only saves the draft; nothing is sent. Which protocol version Claude Desktop connects on, and whether it declares form elicitation, hasn't been checked since #1235.
 
 Send the draft from Gmail's Drafts folder. On a stdio or SSE setup, you can instead set `GMAIL_SEND=direct` to send at once. The [bundle](client-setup.md#install-as-a-bundle) has no setting for it.
 

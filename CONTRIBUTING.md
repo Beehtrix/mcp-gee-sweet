@@ -144,6 +144,8 @@ Every new tool must have at least:
 
 See [Design Principles](https://khuisman.github.io/mcp-gee-sweet/latest/design/) for the tool inclusion criteria and composite tool rules.
 
+Renaming or removing a tool or one of its parameters goes through a one-release deprecation: see [Renaming or Removing a Tool](https://khuisman.github.io/mcp-gee-sweet/latest/design/#renaming-or-removing-a-tool) for the policy and the helpers that apply it.
+
 ---
 
 ## Development workflow
@@ -175,7 +177,8 @@ Active tasks, defects, product decisions, and QA gaps are tracked in [GitHub Iss
 | `ready-for-development` | Scoped, actionable, no blocking decisions needed — ready to build |
 | `next-release` | In the next feature release (in flight or first in the queue). Hotfixes don't count |
 | `backlog` | Tier 4 — nice to have, no assigned version |
-| `v0.7`, `v0.8`, `v0.8.1`, `v0.9`, `v1.0`, `v1.1+` | Release/version targets — see `docs/roadmap.md` |
+| `tier-3`, `tier-3.5` | Tier 3 (advanced) and Tier 3.5 (bigger-lift) — roadmap backlog, no assigned version |
+| Version labels: numbers such as `v0.9` or `v0.9.2`, and codenames such as `ankylosaurus` | The release a ticket shipped in, or the named version it's queued for — see `docs/roadmap.md` |
 
 `docs/roadmap.md` is an orientation doc — feature ideas, tier definitions, and historical context. Open an issue when a feature is scheduled to be built; tag it `ready-for-development` once it's unblocked.
 
@@ -195,6 +198,7 @@ For every PR:
 - One issue per PR (or one bug, for a bug fix without an issue) — keep scope matched to what the issue actually asks for.
 - Open a feature branch before pushing (`feat/`, `fix/`, `docs/` prefixes).
 - Target `develop`, not `main`. `main` only receives release merges; a PR opened against it will be asked to retarget and rebase onto `develop`.
+- Add a changelog fragment for anything a release note would mention: a file `changelog.d/<PR number>.<type>.md` holding the entry's text without its leading `- ` — the trailing issue reference included, exactly as the entry will read. Types: `breaking`, `feature`, `tool`, `change`, `deprecate`, `fix`, `security`, `docs`, `qa`, `infra`, each mapping to the `CHANGELOG.md` heading it feeds. Don't edit `CHANGELOG.md` itself — the release step compiles the fragments ([`scripts/compile_changelog.py`](scripts/compile_changelog.py)), so two PRs never write the same file (#1497). A change no release note would mention (a typo in a comment, a test-only refactor) needs no fragment.
 - Fill out the PR template: what changed and why, the issue it closes, and what testing confirms it. Testing bar by change type:
   - **Bug fix** — a unit test that reproduces the bug and confirms the fix. A live `docs/qa/tests/*.md` test case (see [QA operations](#qa-operations)) is welcome too if you have QA fixtures configured, but it's not required to merge — we'll add live QA coverage as a follow-up before the fix ships in a release.
   - **Refactor** — existing unit tests and QA test cases for the touched code still pass; note explicitly if behavior is unchanged.

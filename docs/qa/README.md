@@ -32,7 +32,8 @@ Prompt-driven integration tests for mcp-gee-sweet. Each test case is a natural l
 | [tests/drive_sharing.md](tests/drive_sharing.md) | Drive sharing & permissions | TC-D## |
 | [tests/drive_transfer.md](tests/drive_transfer.md) | Drive upload/download/sync/export/revisions | TC-D## |
 | [tests/drive_activity.md](tests/drive_activity.md) | Drive activity | TC-D## |
-| [tests/docs_content.md](tests/docs_content.md) | Docs content — `content.py` plus the catch-all for `editing.py`/`images.py`/`comments.py`/`named_ranges.py` and the markdown/HTML conversion pipeline (unlike the other 7 files, not a 1:1 submodule mapping — see the file's own Source line) | TC-DOC## (plus TC-D## carried over from `create_doc`/`get_doc_content`/`write_doc_content` cases originally numbered under `drive.md`) |
+| [tests/drive_comments.md](tests/drive_comments.md) | Comments on any Drive file | TC-D## (plus TC-DOC96–TC-DOC101, moved from `docs_content.md` with #663) |
+| [tests/docs_content.md](tests/docs_content.md) | Docs content — `content.py` plus the catch-all for `editing.py`/`images.py`/`named_ranges.py` and the markdown/HTML conversion pipeline (unlike the other 7 files, not a 1:1 submodule mapping — see the file's own Source line) | TC-DOC## (plus TC-D## carried over from `create_doc`/`get_doc_content`/`write_doc_content` cases originally numbered under `drive.md`) |
 | [tests/docs_tables.md](tests/docs_tables.md) | Docs tables | TC-DOC## |
 | [tests/docs_style.md](tests/docs_style.md) | Docs style & theming | TC-DOC## |
 | [tests/docs_layout.md](tests/docs_layout.md) | Docs layout (headers/footers) | TC-DOC## |
@@ -44,7 +45,7 @@ Prompt-driven integration tests for mcp-gee-sweet. Each test case is a natural l
 ## Notes
 
 - Tests marked **⚠️ destructive** mutate the fixture spreadsheet. Run these last within their section or reset fixtures afterward using the seed prompt in `setup.md`.
-- Tests marked **⚠️ requires-oauth** need OAuth or ADC auth — service accounts cannot create or copy files in Drive (no storage quota). These tests are automatically skipped with a warning when `QA_AUTH_METHOD=service_account` in `.env`.
+- Tests marked **⚠️ requires-oauth** need a user identity (OAuth, or ADC with user credentials). A service account has no My Drive storage, so it can create or copy files only in a Shared Drive. These tests are automatically skipped with a warning when `QA_AUTH_METHOD=service_account` in `.env`.
 - Tests marked **⚠️ local-filesystem** need file paths accessible to the MCP server process. A full conductor run skips them. A scoped lane pass can still run the ones that test server startup or a CLI subcommand (auth waterfall, stdio/SSE behavior, `mcp-gee-sweet auth`) by starting its own server process; see [`run.md`](run.md) §"Running server-startup and CLI cases in a scoped lane pass". A representative subset is instead covered by the opt-in `tests/integration/` pytest harness (`MCP_GEE_SWEET_LIVE_TESTS=1 uv run python -m pytest tests/integration/` — needs real Google credentials, see that package's `conftest.py`) — see [`decision-local-fs-test-harness.md`](../decisions/decision-local-fs-test-harness.md) for what it covers and what's still follow-up.
 - Tests marked **🔍 product decision** have no single correct answer — note what you observed and open an issue if the behavior seems wrong.
 - Cache hit tests (TC-R17, TC-S02, etc.) require checking server logs: `make logs` or `docker compose logs mcp-gee-sweet`.
