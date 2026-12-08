@@ -762,6 +762,7 @@ Queued after _ankylosaurus_ (maintainer, 2026-10-24): everyday things you reach 
 **Shipped from community PRs**
 
 - [x] Anchor docs: five wording nits from the review of community PR #1737. A review follow-up; a community PR closed it, so it ships in velociraptor (Kai, 2026-12-07) ([#1744](https://github.com/khuisman/mcp-gee-sweet/issues/1744)) (PR #1749)
+- [x] Windows: the degraded-start message and other path messages show a configured path with doubled backslashes; paths now print as written. A review follow-up; a community PR closed it, so it ships in velociraptor (Kai, 2026-12-07) ([#1747](https://github.com/khuisman/mcp-gee-sweet/issues/1747)) (PR #1748)
 
 ### troodon — HTML and Markdown fidelity _(queued, label [`troodon`](https://github.com/khuisman/mcp-gee-sweet/issues?q=is%3Aissue+label%3Atroodon); gets its number at the cut)_
 
