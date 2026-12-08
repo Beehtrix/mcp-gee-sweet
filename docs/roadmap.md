@@ -744,6 +744,7 @@ Queued after _ankylosaurus_ (maintainer, 2026-10-24): everyday things you reach 
 - [ ] CI: fail a fork PR that targets `main`, with a message to retarget it to `develop`. Folds into the CI tidy bundle (#897) ([#1152](https://github.com/khuisman/mcp-gee-sweet/issues/1152))
 - [ ] `docker-compose.yml` doesn't forward `ENABLED_TOOLS`, so a compose user can't widen the smaller default #1364 now loads. One PR with #1397 ([#1369](https://github.com/khuisman/mcp-gee-sweet/issues/1369))
 - [ ] MCP Bundle: offer a `GMAIL_SEND` setting; first decide whether `direct` belongs in a one-click install. One PR with #1369 ([#1397](https://github.com/khuisman/mcp-gee-sweet/issues/1397))
+- [ ] Show the remaining local paths as written, not as `repr` (`upload_local_file`, `upload_local_folder`, `insert_local_images`, `LOCAL_FILE_ROOT(S)` errors), so #1748's changelog fragment holds. `loud/narrow`, regression since v0.9.7 (the fragment's claim); joined the locked fill on the maintainer's OK, 2026-12-07 ([#1815](https://github.com/khuisman/mcp-gee-sweet/issues/1815))
 
 **Non-lane work (design, docs, live QA, contributors)**
 
