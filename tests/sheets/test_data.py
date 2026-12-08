@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from googleapiclient.errors import HttpError
 
-from mcp_gee_sweet.cache import SheetDataCache
+from mcp_gee_sweet.cache import SheetDataCache, SheetInfo, SheetStructureCache
 from mcp_gee_sweet.deprecation import tool_deprecation
 from mcp_gee_sweet.tools import response_limits
 from mcp_gee_sweet.tools.sheets import data as sheets_data_module
@@ -690,6 +690,97 @@ class TestGetMultipleSpreadsheetSummary:
         )
         assert values_get.return_value.execute.call_count == 2
         assert result[0]["sheets"][0]["first_rows"][-1] == ["row10"]
+
+    def _ctx_with_real_caches(self, tmp_path, sheet_count, head):
+        """Real structure and data caches; Drive's head revision answers `head`
+        (a dict), or raises it (an exception)."""
+        meta = {
+            "properties": {"title": "Big"},
+            "sheets": [
+                {"properties": {"title": f"S{i}", "sheetId": i}} for i in range(sheet_count)
+            ],
+        }
+        ctx = self._ctx(meta, [["H"], ["r"]])
+        lc = ctx.request_context.lifespan_context
+        db = str(tmp_path / "c.db")
+        lc.cache = SheetStructureCache(db_path=db, ttl=60, principal="test")
+        lc.sheet_data_cache = SheetDataCache(db_path=db, ttl=60, principal="test")
+        head_get = lc.drive_service.revisions.return_value.get
+        if isinstance(head, Exception):
+            head_get.return_value.execute.side_effect = head
+        else:
+            head_get.return_value.execute.return_value = head
+        return ctx, lc, head_get
+
+    async def test_current_entries_served_after_one_head_read(self, tmp_path):
+        """#1790: one head-revision read covers the structure and every sheet's
+        data; an unchanged head serves them all without a Sheets call."""
+        ctx, lc, head_get = self._ctx_with_real_caches(
+            tmp_path, 3, {"id": "4", "modifiedTime": "t"}
+        )
+        summary = _data_tools["get_multiple_spreadsheet_summary"]
+        await summary(spreadsheet_ids=["abc"], ctx=ctx)
+        spreadsheets = lc.sheets_service.spreadsheets.return_value
+        assert spreadsheets.values.return_value.get.return_value.execute.call_count == 3
+        result = await summary(spreadsheet_ids=["abc"], ctx=ctx)
+        assert head_get.return_value.execute.call_count == 2  # one per call
+        assert spreadsheets.get.return_value.execute.call_count == 1
+        assert spreadsheets.values.return_value.get.return_value.execute.call_count == 3
+        assert [s["headers"] for s in result[0]["sheets"]] == [["H"]] * 3
+
+    async def test_moved_head_refetches_structure_and_data(self, tmp_path):
+        ctx, lc, head_get = self._ctx_with_real_caches(
+            tmp_path, 2, {"id": "4", "modifiedTime": "t"}
+        )
+        summary = _data_tools["get_multiple_spreadsheet_summary"]
+        await summary(spreadsheet_ids=["abc"], ctx=ctx)
+        head_get.return_value.execute.return_value = {"id": "5", "modifiedTime": "t2"}
+        await summary(spreadsheet_ids=["abc"], ctx=ctx)
+        spreadsheets = lc.sheets_service.spreadsheets.return_value
+        assert spreadsheets.get.return_value.execute.call_count == 2
+        assert spreadsheets.values.return_value.get.return_value.execute.call_count == 4
+
+    @staticmethod
+    def _http_404():
+        resp = MagicMock()
+        resp.status = 404
+        return HttpError(resp=resp, content=b"{}")
+
+    async def test_viewer_is_served_by_modified_time(self, tmp_path):
+        """PR #1820 QA round 1: a viewer can't read the head revision (Drive
+        answers 404), so its lookups fall back to modifiedTime and keep the cache:
+        the second call makes no Sheets request."""
+        ctx, lc, _ = self._ctx_with_real_caches(tmp_path, 2, self._http_404())
+        files_get = lc.drive_service.files.return_value.get
+        files_get.return_value.execute.return_value = {"modifiedTime": "m1"}
+        summary = _data_tools["get_multiple_spreadsheet_summary"]
+        await summary(spreadsheet_ids=["abc"], ctx=ctx)
+        result = await summary(spreadsheet_ids=["abc"], ctx=ctx)
+        spreadsheets = lc.sheets_service.spreadsheets.return_value
+        assert spreadsheets.get.return_value.execute.call_count == 1
+        assert spreadsheets.values.return_value.get.return_value.execute.call_count == 2
+        assert files_get.return_value.execute.call_count == 2  # one per call
+        assert [s["headers"] for s in result[0]["sheets"]] == [["H"], ["H"]]
+
+    async def test_refused_check_reads_everything_live_and_stores_nothing(self, tmp_path):
+        """Both reads refused (no access, or the file is gone): every call reads the
+        structure and each sheet live, and none of it is stored (PR #1820 QA
+        round 1), so earlier entries are left as they were."""
+        ctx, lc, _ = self._ctx_with_real_caches(tmp_path, 2, self._http_404())
+        lc.drive_service.files.return_value.get.return_value.execute.side_effect = self._http_404()
+        lc.cache.store("abc", [SheetInfo("Old", 0)], title="Old", source_version="rev:1@t")
+        lc.sheet_data_cache.store("abc", 0, ["Old"], [], 5, source_version="rev:1@t")
+        summary = _data_tools["get_multiple_spreadsheet_summary"]
+        await summary(spreadsheet_ids=["abc"], ctx=ctx)
+        result = await summary(spreadsheet_ids=["abc"], ctx=ctx)
+        spreadsheets = lc.sheets_service.spreadsheets.return_value
+        assert spreadsheets.get.return_value.execute.call_count == 2
+        assert spreadsheets.values.return_value.get.return_value.execute.call_count == 4
+        assert result[0]["title"] == "Big"
+        assert [s["headers"] for s in result[0]["sheets"]] == [["H"], ["H"]]
+        assert lc.cache.get_title("abc", current_version="rev:1@t") == "Old"
+        old_data = lc.sheet_data_cache.get("abc", 0, 5, current_version="rev:1@t")
+        assert old_data is not None and old_data["headers"] == ["Old"]
 
     async def test_reports_progress_per_spreadsheet(self):
         """#355: extends #316/#319's per-item ctx.report_progress pattern to
