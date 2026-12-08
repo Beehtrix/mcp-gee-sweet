@@ -2473,6 +2473,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#tc-cal88-find_free_slots-compares-times-across-offsets-1791-destructive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TC-CAL88: find_free_slots compares times across offsets (#1791) ⚠️ destructive
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4313,6 +4324,29 @@ Run 2 (kai-sa) on SA-owned scratch calendars (TEST_CALENDAR_ID returns 404 to th
 <p><strong>Result (2026-12-05) ❌ FAIL — PR #1774 round 1 (Rio) @ 3793eedd, OAuth on <code>mcp-gee-sweet-rio</code></strong> — run with dates in 2026-12 instead of 2030. Steps 2–4 pass: the 11:00–11:30 window returned the 10:00–12:00 event, the 12:00–13:00 and 09:00–10:00 windows returned nothing, and <code>list_all_events</code> with <code>time_min</code> 11:59 returned it. Steps 5–6 pass: <code>description=""</code>/<code>location=""</code> read back <code>null</code> on the event and on the calendar, and the fixture description was restored. Step 7: the start stayed 10:00Z (<code>02:00-08:00</code>), so the docstring's "applied to the start and end" overstates what <code>timezone</code> does (the code only sets <code>timeZone</code>). Steps 8 and 9 fail: both return <code>HttpError 400 "Invalid start time."</code>, because the patch sends <code>date</code> without clearing the stored <code>dateTime</code>, or the reverse. Both events deleted.</p>
 <p><strong>Result (2026-12-05) ✅ PASS — PR #1774 round 2 (Rio) @ 5380256a, OAuth on <code>mcp-gee-sweet-rio</code></strong> — every step run as written, with the 2030 dates. Steps 2–4: the 11:00–11:30 window and <code>list_all_events</code> from 11:59 returned <code>{EVENT_A}</code>, and the 12:00–13:00 and 09:00–10:00 windows returned nothing. Steps 5–6: <code>""</code> cleared the event's description and location and the calendar's description (fixture description restored). Step 7: start stayed <code>02:00-08:00</code> (10:00Z), and a timed-to-timed move still works with <code>date: null</code> in the patch. Step 8: <code>{EVENT_A}</code> became all-day <code>2030-03-02</code>/<code>2030-03-03</code>, and a later all-day move to <code>2030-03-04</code> worked. Step 9: <code>{EVENT_B}</code> became timed <code>2030-03-02T10:00:00-08:00</code>–<code>11:00</code>, confirmed with <code>get_event</code>. Both events deleted.</p>
 <p><strong>Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard J on <code>mcp-gee-sweet-kai-oauth</code></strong> — every step as written with 2030 dates. Steps 2–4: the 11:00–11:30 window and <code>list_all_events</code> from 11:59 returned <code>{EVENT_A}</code>; the 12:00–13:00 and 09:00–10:00 windows returned nothing. Steps 5–6: <code>""</code> cleared the event's description and location (read back null) and the calendar's description (null; fixture description restored). Step 7: start stayed <code>02:00-08:00</code> (10:00Z). Step 8: <code>{EVENT_A}</code> became all-day <code>2030-03-02</code>/<code>2030-03-03</code>; step 9: <code>{EVENT_B}</code> became timed <code>2030-03-02T10:00:00-08:00</code>–<code>11:00</code>, both confirmed with <code>get_event</code>. Both events deleted.</p>
+<hr />
+<h3 id="tc-cal88-find_free_slots-compares-times-across-offsets-1791-destructive">TC-CAL88: <code>find_free_slots</code> compares times across offsets (#1791) ⚠️ destructive<a class="headerlink" href="#tc-cal88-find_free_slots-compares-times-across-offsets-1791-destructive" title="Permanent link">&para;</a></h3>
+<p><strong>Background:</strong> Google writes busy periods in the request's <code>timezone</code> (UTC by default), while the bounds keep the caller's offset. #1791 compared them as text, which dropped the free time after a busy period and mixed offsets in <code>free_slots</code>. The tool now compares them as instants and writes every free slot in <code>time_min</code>'s offset.</p>
+<p><strong>Prompt</strong></p>
+<blockquote>
+<p>(none: the steps below are tool calls)</p>
+</blockquote>
+<p><strong>Steps</strong>
+1. <code>create_event(calendar_id={CALENDAR_ID}, summary="TC-CAL88 busy", start="2030-04-01T14:00:00-07:00", end="2030-04-01T15:00:00-07:00")</code>. Record its <code>id</code> as <code>{EVENT_A}</code>
+2. <code>find_free_slots(calendar_ids=[{CALENDAR_ID}], time_min="2030-04-01T09:00:00-07:00", time_max="2030-04-01T17:00:00-07:00")</code> (default <code>timezone</code>)
+3. <code>find_free_slots(calendar_ids=[{CALENDAR_ID}], time_min="2030-04-01T09:00:00-07:00", time_max="2030-04-01T17:00:00-07:00", timezone="America/Los_Angeles")</code>
+4. <code>find_free_slots(calendar_ids=[{CALENDAR_ID}], time_min="2030-04-01t16:00:00z", time_max="2030-04-01T17:00:00-07:00")</code>
+5. <code>find_free_slots(calendar_ids=[{CALENDAR_ID}], time_min="2030-04-01T09:00:00", time_max="2030-04-01T17:00:00-07:00")</code>
+6. <code>find_free_slots(calendar_ids=[{CALENDAR_ID}], time_min="2030-04-01T09:00:00-07:00", time_max="2030-02-30T17:00:00-07:00")</code></p>
+<p><strong>Checks</strong>
+- Step 2: <code>busy[{CALENDAR_ID}]</code> is <code>21:00:00Z</code>–<code>22:00:00Z</code>, and <code>free_slots</code> is exactly <code>09:00:00-07:00</code>–<code>14:00:00-07:00</code> and <code>15:00:00-07:00</code>–<code>17:00:00-07:00</code>
+- Step 3: <code>busy</code> is in <code>-07:00</code>, and <code>free_slots</code> is the same two slots as step 2
+- Step 4: <code>free_slots</code> is exactly <code>2030-04-01T16:00:00Z</code>–<code>21:00:00Z</code> and <code>22:00:00Z</code>–<code>2030-04-02T00:00:00Z</code>, every value ending in <code>Z</code>
+- Step 5: returns <code>{"error"}</code> starting <code>time_min: not an RFC 3339 date-time</code> and naming RFC 3339 with an offset; no <code>busy</code> key
+- Step 6: returns exactly <code>{"error": "time_max: day is out of range for month: '2030-02-30T17:00:00-07:00'"}</code>, with no format hint; no <code>busy</code> key</p>
+<p><strong>Cleanup:</strong> <code>delete_event</code> for <code>{EVENT_A}</code>.</p>
+<p><strong>Result (2026-12-08) ✅ PASS — PR #1819 QA round 1 (Sky) @ 3febc604, <code>mcp-gee-sweet-sky</code> (OAuth)</strong> — every step as written. Step 2: busy <code>21:00:00Z</code>–<code>22:00:00Z</code>, free slots <code>09:00-07:00</code>–<code>14:00-07:00</code> and <code>15:00-07:00</code>–<code>17:00-07:00</code> (the 15:00–17:00 slot #1791 dropped is back). Step 3: busy <code>14:00-07:00</code>–<code>15:00-07:00</code>, same two slots. Step 4: <code>16:00Z</code>–<code>21:00Z</code> and <code>22:00Z</code>–<code>2030-04-02T00:00Z</code>, all ending <code>Z</code>. Step 5: <code>{"error": "not an RFC 3339 date-time: '2030-04-01T09:00:00'. Use RFC 3339 with an offset, ..."}</code>, no <code>busy</code>. Event deleted. Also run outside the steps: an impossible date in <code>time_max</code> (<code>2030-02-30T17:00:00-07:00</code>) returned <code>{"error": "day is out of range for month. Use RFC 3339 with an offset, ..."}</code>. That message names neither bound and tells the caller to add an offset they already gave (sent back in round 1).</p>
+<p><strong>Result (2026-12-08) ✅ PASS — PR #1819 QA round 2 (Sky) @ 10d14280, <code>mcp-gee-sweet-sky</code> (OAuth)</strong> — every step as written. Steps 2–4: the same busy periods and free slots as round 1. Step 5: <code>{"error": "time_min: not an RFC 3339 date-time: '2030-04-01T09:00:00'. Use RFC 3339 with an offset, ..."}</code>. Step 6: exactly <code>{"error": "time_max: day is out of range for month: '2030-02-30T17:00:00-07:00'"}</code>, with no format hint. Also run outside the steps: <code>time_min="2030-04-01T25:00:00-07:00"</code> returned <code>time_min: hour must be in 0..23: '…'</code>, and <code>time_max="…T17:00:00+24:00"</code> returned <code>time_max: offset must be a timedelta strictly between …: '…'</code>. Both name the bound and the value. Event deleted.</p>
 <hr />
 
 
