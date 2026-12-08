@@ -4,10 +4,9 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import Any, Literal
 
-from mcp.server.mcpserver import Context
 from mcp.types import ToolAnnotations
 
-from ...auth import execute_in_thread
+from ...auth import INJECTED, ToolContext, execute_in_thread
 from ...deprecation import deprecated_tool
 from .doc_to_ast import _infer_blockquote_depth, _list_level_indent_start
 from .emitter import (
@@ -1549,13 +1548,13 @@ def _nested_lists(run: list[dict]) -> list[list[dict]]:
 
 def register(tool):
     @tool(
-        annotations=ToolAnnotations(title="Style Document Range", destructiveHint=True),
+        annotations=ToolAnnotations(title="Style Document Range", destructive_hint=True),
         default=True,
     )
     async def style_doc_range(
         doc_id: str,
         ranges: list[dict],
-        ctx: Context = None,
+        ctx: ToolContext = INJECTED,
     ) -> dict[str, Any]:
         """
         Apply paragraph and/or text styles to one or more index ranges in a Google Doc.
@@ -1715,12 +1714,12 @@ def register(tool):
         logger.debug("style_doc_range: %d requests in doc %s", len(requests), doc_id)
         return {"docId": doc_id, "requests": len(requests)}
 
-    @tool(annotations=ToolAnnotations(title="Style Document Table Cells", destructiveHint=True))
+    @tool(annotations=ToolAnnotations(title="Style Document Table Cells", destructive_hint=True))
     async def style_doc_table_cells(
         doc_id: str,
         table_start_index: int,
         cells: list[dict],
-        ctx: Context = None,
+        ctx: ToolContext = INJECTED,
     ) -> dict[str, Any]:
         """
         Apply border, padding, and background styles to table cells in a Google Doc.
@@ -1864,11 +1863,11 @@ def register(tool):
     #   run right after a listed paragraph goes through the anchor wrap with a barrier.
     # - It gives a marker every style its paragraph's whole text shares, so each
     #   remade marker's own style is put back afterwards (_marker_restore_requests).
-    @tool(annotations=ToolAnnotations(title="Create Paragraph Bullets", destructiveHint=True))
+    @tool(annotations=ToolAnnotations(title="Create Paragraph Bullets", destructive_hint=True))
     async def create_paragraph_bullets(
         doc_id: str,
         ranges: list[dict],
-        ctx: Context = None,
+        ctx: ToolContext = INJECTED,
     ) -> dict[str, Any]:
         """
         Turn one or more paragraph ranges into a bulleted or numbered list, with
@@ -2081,10 +2080,10 @@ def register(tool):
                 else:
                     resolved_preset = next(
                         (
-                            p
+                            inferred
                             for u in run
                             if u["role"] == "item"
-                            and (p := infer_preset(u["existing_bullet"])) is not None
+                            and (inferred := infer_preset(u["existing_bullet"])) is not None
                         ),
                         "BULLET_DISC_CIRCLE_SQUARE",
                     )
@@ -2154,11 +2153,11 @@ def register(tool):
         logger.debug("create_paragraph_bullets: %d requests in doc %s", len(requests), doc_id)
         return {"docId": doc_id, "requests": len(requests)}
 
-    @tool(annotations=ToolAnnotations(title="Delete Paragraph Bullets", destructiveHint=True))
+    @tool(annotations=ToolAnnotations(title="Delete Paragraph Bullets", destructive_hint=True))
     async def delete_paragraph_bullets(
         doc_id: str,
         ranges: list[dict],
-        ctx: Context = None,
+        ctx: ToolContext = INJECTED,
     ) -> dict[str, Any]:
         """
         Remove bullets/numbering from one or more paragraph ranges; text and
@@ -2235,11 +2234,11 @@ def register(tool):
         logger.debug("delete_paragraph_bullets: %d requests in doc %s", len(requests), doc_id)
         return {"docId": doc_id, "requests": len(requests)}
 
-    @tool(annotations=ToolAnnotations(title="Get Document Theme", readOnlyHint=True))
+    @tool(annotations=ToolAnnotations(title="Get Document Theme", read_only_hint=True))
     async def get_doc_theme(
         doc_id: str,
         source: Literal["body", "named_styles", "both"] = "body",
-        ctx: Context = None,
+        ctx: ToolContext = INJECTED,
     ) -> dict[str, Any]:
         """
         Read a Google Doc's theme: from its actual paragraph styles (source="body",
@@ -2305,14 +2304,14 @@ def register(tool):
             return _read_named_styles(doc)
         return {"body": _read_body_styles(doc), "named_styles": _read_named_styles(doc)}
 
-    @tool(annotations=ToolAnnotations(title="Get Document Named Styles", readOnlyHint=True))
+    @tool(annotations=ToolAnnotations(title="Get Document Named Styles", read_only_hint=True))
     @deprecated_tool(
         use="`get_doc_theme` with `source='named_styles'`",
         removed_in="the next feature release",
     )
     async def get_doc_named_styles(
         doc_id: str,
-        ctx: Context = None,
+        ctx: ToolContext = INJECTED,
     ) -> dict[str, Any]:
         """
         Read a Google Doc's named style defaults and return them as a theme dict.
@@ -2349,12 +2348,12 @@ def register(tool):
             return {"error": str(e)}
         return _read_named_styles(doc)
 
-    @tool(annotations=ToolAnnotations(title="Apply Document Theme", destructiveHint=True))
+    @tool(annotations=ToolAnnotations(title="Apply Document Theme", destructive_hint=True))
     async def apply_theme(
         doc_id: str,
         theme: dict,
         overwrite: bool = False,
-        ctx: Context = None,
+        ctx: ToolContext = INJECTED,
     ) -> dict[str, Any]:
         """
         Apply a theme dict to a Google Doc by updating its named style definitions.

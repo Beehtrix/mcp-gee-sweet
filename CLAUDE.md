@@ -27,6 +27,11 @@ docker run --rm -p 8000:8000 \
 
 Tests live in `tests/` and can be run with `uv run pytest`.
 
+Type check (a CI gate: `src/` must have zero errors; `tests/` is exempt; rules in `docs/style-guide.md`, "Type checking — pyright"):
+```bash
+uv run pyright
+```
+
 ## Architecture
 
 Logic is split across `src/mcp_gee_sweet/`: `server.py` (MCP setup, tool decorator, resources), `auth.py` (lifespan, `SpreadsheetContext`), and `tools/` (domain-based layout).
@@ -192,6 +197,7 @@ Set `AUTH_METHOD` to pin a specific method with no fallback — removes ambiguit
 - The test process runs with `ENABLED_TOOLS=all` (`tests/conftest.py`, set before the package import), so suite-wide checks see every tool. Test the default or another selection in a fresh interpreter or through `tool_groups` directly. Team MCP servers set `ENABLED_TOOLS=all` too (`scripts/write_team_mcp_configs.sh`).
 
 **Async execution** (`execute_in_thread` + `thread_http`, in `http_transport.py`; full rationale in `docs/decisions/decision-async-tool-execution.md`, [History](docs/design/module-history.md#async-execution)):
+- A tool's injected `ctx` is `ctx: ToolContext = INJECTED`, and the template resource's is `ctx: ToolContext`, both from `auth.py`; mcp still finds it, since a parameterized `Context` is a subclass (#1652). The typing rules around it, `ToolAnnotations`' snake_case keywords included, are in `docs/style-guide.md`, "Type checking — pyright".
 - Every `@tool()` function must be `async def`, even one with no API calls: `_timed` awaits it, so a plain `def` raises `TypeError` (`test_server.py::TestAllToolsAreAsync` guards this).
 - Wrap every `.execute()` as `await execute_in_thread(chain.execute, service)`. Never write `asyncio.to_thread(chain.execute, http=thread_http(service))`: the kwarg is evaluated on the event-loop thread, so concurrent calls share one non-thread-safe `httplib2` transport.
 - A per-thread transport's pooled connection goes stale while the server idles (#1052). `thread_http` builds `_RefreshTrackingHttp` over `_StaleConnectionHttp`, whose `_conn_request` override tracks staleness per connection, because a busy transport can still hold an idle token-endpoint connection. It closes a connection idle longer than `_IDLE_RECONNECT_SECONDS` before reuse, by wall-clock time, since `time.monotonic()` stops during system sleep. It also closes one that fails with a `_CONNECTION_ERRORS` error, since httplib2 itself drops a connection only on a socket timeout. `_RefreshTrackingHttp` resends a read once (GET, HEAD, or a POST carrying `x-http-method-override: GET`, which googleapiclient sends for a URI over 2048 characters), and `_ResendingRefreshRequest` resends a token refresh once. Never resend a write: the server may have applied it before the connection died.
@@ -211,7 +217,7 @@ Set `AUTH_METHOD` to pin a specific method with no fallback — removes ambiguit
 
 **Sheets API `TextFormatRun.startIndex` is also UTF-16 code units.** `update_cells` (`tools/sheets/data.py`) accepts a rich-text cell as a list of `{"text", "hyperlink"}` runs; `_build_rich_text_cell` computes offsets with `_utf16_len` (`sheets/helpers.py`, delegating to `docs/indices.py`). A `data` array with only plain cells uses one `values().update()`. A mixed array writes plain cells by position via `values().batchUpdate()` and rich-text cells via a separate `batchUpdate`, so the two passes never touch each other's cells, and returns `{"values_update", "rich_text_update"}`. Never blank rich-text positions in the values write and rely on the second call to fill them: if it fails, the data is lost. [History](docs/design/module-history.md#sheets-api-textformatrunstartindex-is-also-utf-16-code-units).
 
-**MCP resources**: `server://auth-status` (active auth method and Drive capability limits) and `spreadsheet://{spreadsheet_id}/info` (sheet list and grid properties). mcp v2 has no `get_context()` and can't inject Context into a *static* resource. So the template resource `get_spreadsheet_info` takes `ctx: Context` like a tool, while the static `get_auth_status` reads the process-wide `auth.get_lifespan_context()` singleton. See `docs/decisions/decision-mcp-v2-resource-context-access.md`. [History](docs/design/module-history.md#mcp-resources).
+**MCP resources**: `server://auth-status` (active auth method and Drive capability limits) and `spreadsheet://{spreadsheet_id}/info` (sheet list and grid properties). mcp v2 has no `get_context()` and can't inject Context into a *static* resource. So the template resource `get_spreadsheet_info` takes `ctx: ToolContext` like a tool, while the static `get_auth_status` reads the process-wide `auth.get_lifespan_context()` singleton. See `docs/decisions/decision-mcp-v2-resource-context-access.md`. [History](docs/design/module-history.md#mcp-resources).
 
 **`batch_update` tool**: This is a passthrough to the Sheets `spreadsheets().batchUpdate()` endpoint and accepts raw request objects. It's the escape hatch for any operation not covered by the named tools (formatting, conditional formatting, dimension properties, etc.).
 
