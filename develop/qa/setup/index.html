@@ -1700,7 +1700,13 @@ to <code>.env</code>, and populate the fixture data. Skip to Step 3 when done.</
 Shared Drive it's a member of. Add the service account (<code>service_account.json</code> →
 <code>client_email</code>) to the <code>mcp-gee-sweet-shared</code> Shared Drive as <strong>Content manager</strong>, then
 either run <code>setup_fixtures</code> or create an empty spreadsheet, Google Doc, and large-content
-Doc in a folder inside that Shared Drive by hand. Continue to Step 2.</p>
+Doc in a folder inside that Shared Drive by hand.</p>
+<p>A Content manager can trash a Shared Drive file but not delete it permanently: Drive
+answers the service account's <code>files.delete</code> with a 404, as it does any unpermitted
+delete. A scratch script that creates files there as the service account cleans up with
+<code>files.update(body={"trashed": True}, supportsAllDrives=True)</code> (#1790's probe left a
+spreadsheet behind on a <code>delete</code>).</p>
+<p>Continue to Step 2.</p>
 <hr />
 <h2 id="step-2-add-ids-to-env">Step 2 — Add IDs to <code>.env</code><a class="headerlink" href="#step-2-add-ids-to-env" title="Permanent link">&para;</a></h2>
 <p>Add the following to your <code>.env</code> file (create it at the repo root if it doesn't exist):</p>
