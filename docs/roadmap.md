@@ -759,6 +759,10 @@ Queued after _ankylosaurus_ (maintainer, 2026-10-24): everyday things you reach 
 
 - [ ] The QA browser driver attaches to the whole browser on every command (about 39 s per command with 12 tabs): attach per tab instead. **On hold:** the maintainer is handling it separately (2026-12-07) ([#1793](https://github.com/khuisman/mcp-gee-sweet/issues/1793))
 
+**Shipped from community PRs**
+
+- [x] Anchor docs: five wording nits from the review of community PR #1737. A review follow-up; a community PR closed it, so it ships in velociraptor (Kai, 2026-12-07) ([#1744](https://github.com/khuisman/mcp-gee-sweet/issues/1744)) (PR #1749)
+
 ### troodon — HTML and Markdown fidelity _(queued, label [`troodon`](https://github.com/khuisman/mcp-gee-sweet/issues?q=is%3Aissue+label%3Atroodon); gets its number at the cut)_
 
 Queued after _velociraptor_ (maintainer, 2026-12-07): the HTML-input cluster headed by the HTML5 parser rewrite (#1329), and the Markdown export and import polish, moved out of velociraptor. The maintainer sets its feature set and locks its fill when it opens.
