@@ -11,7 +11,6 @@ import urllib.parse
 import uuid
 import webbrowser
 import wsgiref.simple_server
-import wsgiref.util
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass, field
@@ -526,19 +525,20 @@ main{{background:#161b22;border-color:#30363d}}}}
 
 
 # The success page the server's own callback serves (#1513): the tab that just
-# granted access is the first page a new user sees, so it names the server and
-# says what to do next — self-contained HTML, light and dark, whose visible
-# text stays a plain sentence so a client that shows the raw response still
-# reads correctly. The callback answers the browser before the token exchange
-# runs, so the page cannot claim the exchange's outcome: granular consent with
-# a scope unticked, a state mismatch, a token-endpoint or network failure, or
-# an unwritable TOKEN_PATH can all still fail after this page was shown, so it
-# says only that the authorization was received (#1564). The cancelled page
-# answers a callback that carries an error or no authorization code, so a
-# declined consent does not read as granted.
+# granted access is the first page a new user sees, so its visible text names
+# the server and says what to do next — self-contained HTML, light and dark.
+# The callback answers the browser before the token exchange runs, so the page
+# cannot claim the exchange's outcome: granular consent with a scope unticked,
+# a state mismatch, a token-endpoint or network failure, or an unwritable
+# TOKEN_PATH can all still fail after this page was shown, so it says only
+# that the authorization was received (#1564). The cancelled page answers a
+# callback that carries an error or no authorization code, so a declined
+# consent does not read as granted. Both titles share one form,
+# "mcp-gee-sweet: <heading>" (#1597).
 _CONSENT_SUCCESS_PAGE = _consent_page(
     "mcp-gee-sweet: authorization received",
     "Authorization received",
+    "mcp-gee-sweet received your authorization. "
     "You may close this window and go back to your MCP client.",
 )
 # google-auth-oauthlib's own callback server (_RedirectWSGIApp) answers every
@@ -551,10 +551,12 @@ _CONSENT_SUCCESS_PAGE = _consent_page(
 _CONSENT_SUCCESS_TEXT = (
     "You may close this window and go back to the terminal, where mcp-gee-sweet prints the result."
 )
+# Worded for every callback that reaches it (#1597): a declined consent, a
+# callback with no code, and one that carries a code and an error together.
 _CONSENT_CANCELLED_PAGE = _consent_page(
-    "mcp-gee-sweet consent not completed",
+    "mcp-gee-sweet: consent not completed",
     "Consent not completed",
-    "No authorization code arrived on this tab, so mcp-gee-sweet did not get "
+    "The consent was declined or didn't finish, so mcp-gee-sweet did not get "
     "access. You may close this window and retry the consent from your MCP client.",
 )
 # How often the callback server's wait checks the deadline and the stop flag.
@@ -566,25 +568,78 @@ class _CallbackApp:
     too, as it does with google-auth-oauthlib's own server (its state won't match)."""
 
     def __init__(self):
-        self.request_uri: str | None = None
+        # The first request's query string, "" when it had none; None until one arrives.
+        self.query: str | None = None
+        # Whether that request got the success page. The wait exchanges the code
+        # only then, so the page and the outcome always agree (#1597).
+        self.authorized = False
 
     def __call__(self, environ, start_response):
-        self.request_uri = wsgiref.util.request_uri(environ)
+        # Only the query is kept: the exchange's URL is built from the flow's own
+        # redirect_uri (_callback_response), so the request's Host header plays no
+        # part in it (#1597).
+        self.query = environ.get("QUERY_STRING", "")
         # A callback that carries an error (a declined consent) or no code at all
         # must not read as authorized: it gets the cancelled page (#1513 review).
-        # The uri is recorded either way, so a stray request still ends the wait.
-        # The page is picked from QUERY_STRING directly: urlsplit() of the full
-        # request uri raises ValueError on a malformed Host ("[x"), which
-        # wsgiref would answer with a 500 and a traceback (#1564).
-        params = urllib.parse.parse_qs(environ.get("QUERY_STRING", ""))
-        page = (
-            _CONSENT_SUCCESS_PAGE
-            if "code" in params and "error" not in params
-            else _CONSENT_CANCELLED_PAGE
-        )
+        # The query is recorded either way, so a stray request still ends the wait.
+        # keep_blank_values, so an empty `error=` still counts as an error and an
+        # empty `code=` as no code (#1597).
+        params = urllib.parse.parse_qs(self.query, keep_blank_values=True)
+        self.authorized = any(params.get("code", [])) and "error" not in params
+        page = _CONSENT_SUCCESS_PAGE if self.authorized else _CONSENT_CANCELLED_PAGE
         # text/html, so the styled page renders (#1513).
         start_response("200 OK", [("Content-type", "text/html; charset=utf-8")])
         return [page.encode()]
+
+
+class ConsentNotCompletedError(Exception):
+    """The consent callback got the cancelled page, so its code wasn't exchanged."""
+
+
+def _cancelled_callback_error(query: str) -> ConsentNotCompletedError:
+    """The error for a callback that got the cancelled page, raised instead of the
+    exchange (#1597). oauthlib parses the callback with blank values dropped, so
+    `?code=<code>&error=` would have been exchanged behind a page saying no access
+    was granted. The message names what the callback carried."""
+    params = dict(urllib.parse.parse_qsl(query, keep_blank_values=True))
+    if params.get("error"):
+        reason = f"error={params['error']}"
+    elif "error" in params:
+        reason = "an empty error parameter"
+    else:
+        reason = "no authorization code"
+    return ConsentNotCompletedError(
+        f"the consent was declined or didn't finish (the callback carried {reason})"
+    )
+
+
+def _callback_response(redirect_uri: str, query: str) -> str:
+    """The authorization response the token exchange reads: the flow's own
+    redirect_uri, as https (oauthlib rejects an http:// one; the library makes the
+    same swap for its localhost callback), plus the callback's query. Never built
+    from the request's Host header, which wsgiref's request_uri copies: a malformed
+    one ("[x") made fetch_token raise ValueError (Invalid IPv6 URL) after the
+    browser was told the authorization was received (#1597). The path is always
+    redirect_uri's: a callback server answers the first request whatever its path."""
+    redirect = redirect_uri.replace("http", "https", 1)
+    return f"{redirect}?{query}" if query else redirect
+
+
+class _ConsentFlow(InstalledAppFlow):
+    """InstalledAppFlow whose exchange ignores the callback's Host header (#1597).
+    `mcp-gee-sweet auth` runs google-auth-oauthlib's own callback server, which hands
+    fetch_token wsgiref's request_uri, built from the Host header; this rebuilds it
+    from redirect_uri and the query (_callback_response). The server's own callback
+    (_ConsentListener) builds the same URL itself, so this is a no-op there."""
+
+    def fetch_token(self, **kwargs):
+        response = kwargs.get("authorization_response")
+        if response is not None and self.redirect_uri:
+            # partition, never urlsplit: urlsplit raises on the malformed host.
+            kwargs["authorization_response"] = _callback_response(
+                str(self.redirect_uri), response.partition("?")[2]
+            )
+        return super().fetch_token(**kwargs)
 
 
 class _CallbackHandler(wsgiref.simple_server.WSGIRequestHandler):
@@ -637,7 +692,7 @@ class _ConsentListener:
         try:
             self.server.timeout = _CONSENT_POLL_SECONDS
             deadline = time.monotonic() + timeout_seconds
-            while self.app.request_uri is None:
+            while self.app.query is None:
                 if stop.is_set():
                     raise _ConsentStopped()
                 if time.monotonic() >= deadline:
@@ -645,10 +700,14 @@ class _ConsentListener:
                         "Timed out waiting for response from authorization server"
                     )
                 self.server.handle_request()
-            # oauthlib rejects an http:// redirect; the library makes the same swap for
-            # its localhost callback.
+            # The cancelled page told the browser no access was granted, so the
+            # code isn't exchanged, whatever oauthlib would make of the query (#1597).
+            if not self.app.authorized:
+                raise _cancelled_callback_error(self.app.query)
             self.flow.fetch_token(
-                authorization_response=self.app.request_uri.replace("http", "https", 1)
+                authorization_response=_callback_response(
+                    str(self.flow.redirect_uri), self.app.query
+                )
             )
         finally:
             self.server.server_close()
@@ -1168,7 +1227,7 @@ def _write_token(creds: Any) -> None:
 def _new_flow(scopes: list[str]) -> InstalledAppFlow:
     _check_client_secrets()
     _check_token_writable()
-    return InstalledAppFlow.from_client_secrets_file(CREDENTIALS_PATH, scopes)
+    return _ConsentFlow.from_client_secrets_file(CREDENTIALS_PATH, scopes)
 
 
 def run_consent_flow(scopes: list[str], **run_kwargs: Any) -> Credentials:
@@ -1181,7 +1240,8 @@ def run_consent_flow(scopes: list[str], **run_kwargs: Any) -> Credentials:
     # request as text/plain, so that path gets the plain sentence — the page
     # would show as raw HTML there. The server's own callback serves the
     # styled page instead (#1513, #1564). A caller's success_message still
-    # wins — the QA wrapper sets its own.
+    # wins; it must stay outcome-neutral too, since the library serves it for
+    # a declined consent as well (#1597).
     run_kwargs.setdefault("success_message", _CONSENT_SUCCESS_TEXT)
     creds = flow.run_local_server(port=0, **run_kwargs)
     _write_token(creds)
