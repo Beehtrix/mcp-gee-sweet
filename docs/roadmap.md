@@ -752,7 +752,7 @@ Queued after _ankylosaurus_ (maintainer, 2026-10-24): everyday things you reach 
 
 - [ ] `get_doc_as_markdown`: an empty item whose only content is a paragraph or heading re-imports as that item's text — `wrong/narrow, observed`, `decision-needed`; placed by the maintainer 2026-12-01. Joy decides first; kept in velociraptor as non-lane work (maintainer, 2026-12-07) ([#1658](https://github.com/khuisman/mcp-gee-sweet/issues/1658))
 - [ ] HTML: inline text with no block around it is silently dropped — `wrong/common`; #1391 follow-up, `decision-needed` (reverses #343's policy). Joy decides first; kept in velociraptor as non-lane work (maintainer, 2026-12-07) ([#1401](https://github.com/khuisman/mcp-gee-sweet/issues/1401))
-- [ ] Design: route Drive's Markdown import paths (EP-5 to EP-7) through our converter — Joy design; EP-5 to EP-7 stay on Drive's engine in v0.9.3; moved to velociraptor in ankylosaurus release QA ([#1113](https://github.com/khuisman/mcp-gee-sweet/issues/1113))
+- [x] Design: route Drive's Markdown import paths (EP-5 to EP-7) through our converter — Joy design; EP-5 to EP-7 stay on Drive's engine in v0.9.3; moved to velociraptor in ankylosaurus release QA ([#1113](https://github.com/khuisman/mcp-gee-sweet/issues/1113)) (PR #1826; implementation in troodon: #1829–#1832)
 - [ ] Drive's Markdown import: two list differences (TC-MD108 LX-05, LX-24) go in `docs/known-limitations.md`. Docs, Amy. Found in the v0.9.6 re-run ([#1444](https://github.com/khuisman/mcp-gee-sweet/issues/1444))
 - [ ] Docs: `upload_local_file` should say how to get a converted Doc's title without `.md`; after community PR #1361. Docs, Amy; can go ahead of #1412/#1463 ([#1411](https://github.com/khuisman/mcp-gee-sweet/issues/1411))
 - [ ] Live client checks for tool groups: VS Code, Cursor, Claude Code `all`, Codex tool search, ChatGPT's tool budget. From PR #1510's review ([#1515](https://github.com/khuisman/mcp-gee-sweet/issues/1515))
@@ -792,6 +792,13 @@ Queued after _velociraptor_ (maintainer, 2026-12-07): the HTML-input cluster hea
 - [ ] Markdown D1: also move a fence or paragraph indented beside a moved sub-list marker. Enhancement. Decided 2026-11-01: option A, content at the marker's original indent moves with it; add a test-plan entry ([#1243](https://github.com/khuisman/mcp-gee-sweet/issues/1243))
 - [ ] Markdown D2 table check, follow-ups from community PR #1624's review: a header row starting with NBSP, U+3000 or U+2000–U+200A gets no blank line under a list item; a `- ` delimiter cell is accepted; quote-path and U+001C–U+001E tests — `wrong/rare`, item 1 observed ([#1671](https://github.com/khuisman/mcp-gee-sweet/issues/1671))
 - [ ] An inline image whose one-off fetch fails isn't retried, so the same Markdown renders differently between runs ([#1428](https://github.com/khuisman/mcp-gee-sweet/issues/1428))
+
+**Converter routing for Markdown uploads** _(from #1113's design, `docs/design/md-upload-converter-routing.md`; placed in troodon by the maintainer 2026-12-09)_
+
+- [ ] A Docs write budget and one shared 429 pause for multi-Doc calls. Independent of #1830 ([#1829](https://github.com/khuisman/mcp-gee-sweet/issues/1829))
+- [ ] Delete uploaded images after the embed in folder-scoped converter calls. Independent of #1829 ([#1830](https://github.com/khuisman/mcp-gee-sweet/issues/1830))
+- [ ] Route `.md` conversions in `upload_local_file`/`upload_local_folder`/`sync_folder` through our converter. Needs #1829 and #1830 ([#1831](https://github.com/khuisman/mcp-gee-sweet/issues/1831))
+- [ ] QA: Markdown upload paths through our converter. Lands with or after #1831 ([#1832](https://github.com/khuisman/mcp-gee-sweet/issues/1832))
 
 ### Tier 3 — Advanced / occasionally needed _(label [`tier-3`](https://github.com/khuisman/mcp-gee-sweet/issues?q=is%3Aissue+label%3Atier-3); no assigned version)_
 
