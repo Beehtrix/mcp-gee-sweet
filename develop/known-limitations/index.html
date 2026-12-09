@@ -1601,7 +1601,7 @@ the lowercase retry runs for it too, so an uppercase one whose literal tokens na
 heading (<code>#Ελλάδα</code> resolves for an "Ελλάδα" heading) resolves as typed, and a mixed anchor
 like <code>#Café</code>, whose ASCII letters fuzzy-match some heading, already resolved through
 them — there the retry switches which heading it names only when its lowercased form
-exactly names a different heading. A typed decomposed <code>#Café</code> still resolves to nothing
+exactly names a different heading. A typed decomposed anchor (<code>#cafe</code> followed by U+0301) still resolves to nothing
 against a composed "Café" heading: neither the retry nor the paste spans the
 composed/decomposed divide, and a pasted anchor carries its own spelling against a
 heading spelled the other way, whichever case it arrives in. Paste the anchor decoded —
