@@ -751,7 +751,7 @@ Queued after _ankylosaurus_ (maintainer, 2026-10-24): everyday things you reach 
 
 **Non-lane work (design, docs, live QA, contributors)**
 
-- [ ] `get_doc_as_markdown`: an empty item whose only content is a paragraph or heading re-imports as that item's text — `wrong/narrow, observed`, `decision-needed`; placed by the maintainer 2026-12-01. Joy decides first; kept in velociraptor as non-lane work (maintainer, 2026-12-07) ([#1658](https://github.com/khuisman/mcp-gee-sweet/issues/1658))
+- [x] `get_doc_as_markdown`: an empty item whose only content is a paragraph or heading re-imports as that item's text — `wrong/narrow, observed`, `decision-needed`; placed by the maintainer 2026-12-01. Joy decides first; kept in velociraptor as non-lane work (maintainer, 2026-12-07) ([#1658](https://github.com/khuisman/mcp-gee-sweet/issues/1658)) (PR #1841)
 - [x] HTML: inline text with no block around it is silently dropped — `wrong/common`; #1391 follow-up, `decision-needed` (reverses #343's policy). Joy decides first; kept in velociraptor as non-lane work (maintainer, 2026-12-07) ([#1401](https://github.com/khuisman/mcp-gee-sweet/issues/1401)) (duplicate of #1795, PR #1802)
 - [x] Design: route Drive's Markdown import paths (EP-5 to EP-7) through our converter — Joy design; EP-5 to EP-7 stay on Drive's engine in v0.9.3; moved to velociraptor in ankylosaurus release QA ([#1113](https://github.com/khuisman/mcp-gee-sweet/issues/1113)) (PR #1826; implementation in troodon: #1829–#1832)
 - [ ] Drive's Markdown import: two list differences (TC-MD108 LX-05, LX-24) go in `docs/known-limitations.md`. Docs, Amy. Found in the v0.9.6 re-run ([#1444](https://github.com/khuisman/mcp-gee-sweet/issues/1444))
