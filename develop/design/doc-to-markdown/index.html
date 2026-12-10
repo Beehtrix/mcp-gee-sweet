@@ -1664,6 +1664,14 @@ best-effort — see below), and an opt-in comments section.</p>
   as <code>- ## Title</code>. Every other item's text now goes through <code>_escape_leading_block_marker</code>,
   since text after the marker starts the item's first block: <code>- # a</code> is a heading inside the
   item, and <code>- 1. a</code> a sublist.</li>
+<li><strong>An empty item whose first block is a paragraph or heading</strong> (#1658): written bare, <code>-</code> over
+  <code>p</code> is <code>- p</code> in CommonMark, so the block came back as the item's text. The item is written
+  <code>- &lt;p&gt;&lt;/p&gt;</code>, then a blank line. <code>html_parser</code> already takes an item's first <code>&lt;p&gt;</code> as its text
+  and the block after it as a block inside the item, so the import needed no change, and a
+  browser draws nothing for an empty <code>&lt;p&gt;</code>. An HTML comment (#1323's stand-in) doesn't work here:
+  a comment before the <code>&lt;p&gt;</code> leaves the <code>&lt;p&gt;</code> the item's text, as in a browser, and reading one
+  as empty text would misread other people's HTML. <code>&amp;nbsp;</code> draws a blank line. Only where a bare
+  marker misreads: code, quotes, rules and tables under an empty item stay as they were.</li>
 <li><strong>Tables</strong>: the first row is always rendered as the header row — GFM pipe-table syntax
   structurally requires exactly one header + separator row, and the Docs API has no per-row
   "is this the header" signal to read back (unlike the AST's own <code>is_header_row</code>, which only
