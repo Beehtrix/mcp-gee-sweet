@@ -95,6 +95,13 @@ _FIRST_LINE_RULE = "***"
 # `_OpenItems._render`).
 _EMPTY_ITEM_TEXT = "<!-- -->"
 
+# The text of an empty item whose first block is a paragraph or heading (#1658).
+# CommonMark reads "- " over "  p" as it reads "- p", an item with the text "p", and a
+# comment there doesn't help, since a browser shows that the same way. An empty
+# paragraph does: html_parser takes an item's first paragraph as its text and a block
+# after it as a block inside the item. A browser draws nothing for an empty <p>.
+_EMPTY_ITEM_PARAGRAPH = "<p></p>"
+
 # The largest number a CommonMark ordered-list marker can hold: it has 1 to 9
 # digits, and no sign (#1370).
 _MAX_LIST_NUMBER = 999_999_999
@@ -110,10 +117,12 @@ def ast_to_markdown(nodes: list[DocNode], comments: list[dict] | None = None) ->
     parts: list[str] = []
     prev_node: DocNode | None = None
     open_items = _OpenItems()
-    for node in nodes:
-        written = _as_written(node)
-        rendered = open_items.render(written, prev_node, from_item=written is not node)
-        node = written
+    written_nodes = [_as_written(node) for node in nodes]
+    for i, node in enumerate(written_nodes):
+        next_node = written_nodes[i + 1] if i + 1 < len(written_nodes) else None
+        rendered = open_items.render(
+            node, prev_node, from_item=node is not nodes[i], next_node=next_node
+        )
         if prev_node is None and rendered == _RULE:
             rendered = _FIRST_LINE_RULE
         if prev_node is not None:
@@ -152,8 +161,9 @@ class _OpenItems:
     After `render`, `separator` is what goes between the node and the one before it:
     a newline between two items at the same quote depth, so a list stays tight (items at
     different depths are different lists, "- b" then "> - qa"); a newline between an
-    empty item and its first block, since CommonMark ends an item that starts with a
-    blank line there (PR #1326 QA round 1); otherwise a blank line carrying the quote
+    item written as a bare marker and its first block, since CommonMark ends an item
+    that starts with a blank line there (PR #1326 QA round 1; an empty item written with
+    stand-in text, `_item_text`, doesn't start blank); otherwise a blank line carrying the quote
     levels both nodes write at the margin, so it doesn't end a quote they share. Two
     adjacent quoted blocks in Docs are one quote: Docs draws their left borders as one
     bar, and emitter.py puts an unquoted separator paragraph between two separate
@@ -183,15 +193,22 @@ class _OpenItems:
         # For a block inside an item: (list_depth, content column, the quote levels it
         # writes inside the item's indent). None for anything else.
         self._inner_quote: tuple[int, int, int] | None = None
-        # Whether the last node was an item written with `_EMPTY_ITEM_TEXT`.
+        # Whether the last node was an item written with `_EMPTY_ITEM_TEXT` or
+        # `_EMPTY_ITEM_PARAGRAPH`.
         self._wrote_empty_item_text = False
         self.separator = "\n\n"
 
-    def render(self, node: DocNode, prev_node: DocNode | None, from_item: bool = False) -> str:
+    def render(
+        self,
+        node: DocNode,
+        prev_node: DocNode | None,
+        from_item: bool = False,
+        next_node: DocNode | None = None,
+    ) -> str:
         """`from_item` says `node` is an item `_as_written` wrote as a block."""
         prev_quote = self._margin_quote
         prev_inner = self._inner_quote
-        # An item written with the comment has content, so it doesn't start blank:
+        # An empty item written with stand-in text has content, so it doesn't start blank:
         # its first block takes the usual blank line. A newline there made a paragraph
         # right after the comment the item's text with the line breaks around the
         # comment kept, which the import wrote as extra paragraphs (PR #1656 QA round 1).
@@ -200,7 +217,7 @@ class _OpenItems:
         # isn't a checkbox, so an empty task item lost its box (PR #1656 QA round 2).
         prev_has_text = self._wrote_empty_item_text
         prev_item_paragraph = self._wrote_item_paragraph
-        rendered = self._render(node, prev_node, from_item)
+        rendered = self._render(node, prev_node, from_item, next_node)
         # An item after an item written as a paragraph in an item stays in that
         # item's list, so it takes a newline too, keeping the list tight.
         same_list = (
@@ -263,7 +280,13 @@ class _OpenItems:
         for key in [key for key in self._ordered if key >= column]:
             del self._ordered[key]
 
-    def _render(self, node: DocNode, prev_node: DocNode | None, from_item: bool) -> str:
+    def _render(
+        self,
+        node: DocNode,
+        prev_node: DocNode | None,
+        from_item: bool,
+        next_node: DocNode | None,
+    ) -> str:
         self._wrote_empty_item_text = False
         self._wrote_item_paragraph = False
         self._joins_previous = False
@@ -292,9 +315,9 @@ class _OpenItems:
             self._items.append((len(prefix), quote))
             self._margin_quote = quote
             self._inner_quote = None
-            text = _item_text(node, opens_sublist)
-            self._wrote_empty_item_text = text == _EMPTY_ITEM_TEXT
-            if text and text != _EMPTY_ITEM_TEXT and not node.heading_level:
+            text = _item_text(node, opens_sublist, next_node)
+            self._wrote_empty_item_text = text in (_EMPTY_ITEM_TEXT, _EMPTY_ITEM_PARAGRAPH)
+            if text and not self._wrote_empty_item_text and not node.heading_level:
                 self._paragraph_column = len(prefix)
             lead = ""
             if paragraph_column == indent and (
@@ -361,13 +384,13 @@ class _OpenItems:
 
 
 def _starts_empty_item(prev_node: DocNode | None, node: DocNode) -> bool:
-    """Whether `node` is the first block inside `prev_node`, a list item with no text.
-    CommonMark lets an item start with at most one blank line, its marker's own, so
+    """Whether `node` is the first block inside `prev_node`, a list item with no text
+    (spaces alone count as none, as in `_item_text`). CommonMark lets an item start with at most one blank line, its marker's own, so
     "-", a blank line, then "  ---" is an empty item ended by a rule at the margin."""
     return (
         isinstance(prev_node, BulletItem)
         and not isinstance(node, BulletItem)
-        and not prev_node.runs
+        and not _plain_item_text(prev_node)
         and prev_node.checked is None
         and prev_node.heading_level is None
         and node.list_depth == prev_node.depth
@@ -542,19 +565,48 @@ def _render_block(
     return body
 
 
-def _item_text(node: BulletItem, opens_sublist: bool) -> str:
+def _first_block_reads_as_item_text(node: BulletItem, next_node: DocNode | None) -> bool:
+    """Whether `next_node` is the first block inside `node`, a list item with no text,
+    and would read back as the item's text (#1658): a paragraph, an empty one
+    included, or a heading. After an empty paragraph, the blank line it's written as
+    would end the item instead. A fenced code block, a rule, a table, or a block in a
+    quote of its own isn't an item's text, and neither is anything after a checkbox,
+    which is text already."""
+    if (
+        next_node is None
+        or isinstance(next_node, (BulletItem, Table))
+        or node.checked is not None
+        or next_node.list_depth != node.depth
+        or next_node.blockquote_depth > node.blockquote_depth
+    ):
+        return False
+    if not isinstance(next_node, Paragraph):
+        return True
+    # An image that opens a code paragraph is written before the fence.
+    opens_with_fence = _is_code_block(next_node) and isinstance(next_node.runs[0], Run)
+    return not (next_node.rule or opens_with_fence)
+
+
+def _plain_item_text(node: BulletItem) -> str:
+    """The text of an item that isn't a heading, empty when it would show nothing."""
+    # Text after the marker starts the item's first block, so "# a" or "> a"
+    # there would read as a heading or quote inside the item.
+    return _escape_leading_block_marker(_render_inline(node.runs))
+
+
+def _item_text(node: BulletItem, opens_sublist: bool, next_node: DocNode | None) -> str:
     """A list item's text, after its marker and any checkbox. An item with none is
     written as `_EMPTY_ITEM_TEXT` where a bare marker wouldn't read back as an empty
     item: right under its parent's text (`opens_sublist`, #1323), or after a
-    checkbox (PR #1656 QA round 1). Literal text "<!-- -->" is escaped ("\\<!"), so
-    the comment is never mistaken for an item's own text."""
-    text = _render_inline(node.runs)
+    checkbox (PR #1656 QA round 1). One whose first block would become its text is
+    written as `_EMPTY_ITEM_PARAGRAPH` (#1658). Literal text that looks like either is
+    escaped ("\\<"), so it's never mistaken for an empty item."""
     if node.heading_level:
         # An item whose text is a heading (#1302): "- # Title".
-        return f"{'#' * node.heading_level} {text}".rstrip()
-    # Text after the marker starts the item's first block, so "# a" or "> a"
-    # there would read as a heading or quote inside the item.
-    text = _escape_leading_block_marker(text)
+        return f"{'#' * node.heading_level} {_render_inline(node.runs)}".rstrip()
+    text = _plain_item_text(node)
+    if not text and _first_block_reads_as_item_text(node, next_node):
+        return _EMPTY_ITEM_PARAGRAPH
     if not text and (opens_sublist or node.checked is not None):
         return _EMPTY_ITEM_TEXT
     return text
