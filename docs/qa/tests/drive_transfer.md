@@ -330,8 +330,13 @@ Run 2 (kai-sa, SA on the Shared Drive); every check matched.
 **Prompt**
 > "Upload the file `/tmp/does-not-exist-qa.bin` to {FOLDER_ID}"
 
+Then call `upload_local_file(local_path='/tmp/does-not-"exist"-qa.bin', parent_folder_id="{FOLDER_ID}")`
+and `upload_local_folder(local_path="/tmp/does-not-exist-qa-dir", parent_folder_id="{FOLDER_ID}")`.
+
 **Checks**
-- `ValueError` raised with a message referencing the missing path
+- The first call raises `ValueError` `No file found at "/tmp/does-not-exist-qa.bin"`, the path in double quotes as written (#1815)
+- The second, whose path holds a double quote, raises `No file found at "/tmp/does-not-\"exist\"-qa.bin"`, each inner quote escaped with one backslash (#1815; the tool result's JSON may double it on display)
+- The third raises `No directory found at "/tmp/does-not-exist-qa-dir"`
 - No Drive API call made
 
 **Result (2026-10-17) ✅ PASS — v0.9.2 release pass**
@@ -340,6 +345,10 @@ Run 2 (kai-sa, SA on the Shared Drive); every check matched.
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard F on `kai-sa`** — error "No file found at '<path>/does-not-exist-qa.bin'". "No Drive API call" is inferred from the error being the local existence check (no server log read).
 
 **Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard D on `kai-sa`** — error "No file found at '<scratch>/does-not-exist-qa.bin'" naming the path; nothing created. (Used the scratch dir rather than /tmp per shard rules.)
+
+**Result (2026-12-09) ✅ PASS** — Kit, PR #1838 round 1 (`bebbb439`). All three messages matched exactly: `"/tmp/does-not-exist-qa.bin"`, `'/tmp/does-not-"exist"-qa.bin'`, and `"/tmp/does-not-exist-qa-dir"`. Run with a bogus `parent_folder_id`, and no Drive error came back, so nothing reached Drive. Corrected the steps' `folder_id` to `parent_folder_id`, the tools' own parameter name.
+
+**Result (2026-12-09) ✅ PASS** — Kit, PR #1838 round 2 (`b63ddc83`). All three messages matched exactly, the second now `"/tmp/does-not-\"exist\"-qa.bin"` (the round 1 result above ran against the `repr` form). Also probed: `C:\Users\a.png` after a U+202A prints `"\u202aC:\Users\a.png"`, and pasted with its quotes prints `"\"C:\Users\a.png\""`, no backslash doubled in either.
 
 ---
 
@@ -876,7 +885,7 @@ Run 2 (kai-sa, SA on the Shared Drive); every check matched.
 **Checks**
 - Step 1: `/tmp/qa-d254/new/sub/` exists as a **directory**; the file is at `/tmp/qa-d254/new/sub/<drive_name>` with the real content; the returned `local_path` is that full file path. There is **no** plain file at `/tmp/qa-d254/new/sub`.
 - Step 2: both downloads are present as separate files inside `/tmp/qa-d254/new/sub/` (named after each Drive file) — the second did not overwrite the first, and `/tmp/qa-d254/new/sub` is still a directory, not a file.
-- Step 3: the call raises a `ValueError` `local_path '/tmp/qa-d254/clash/' has a non-directory path component at '/tmp/qa-d254/clash'; local_path ends in a path separator or '.', which makes it a directory target. Remove that ending to write a file at that path instead` (the trailing hint since #990, the rest since #855; before #855 it read "…ends in a path separator (implying a directory) but a non-directory already exists at…"); `/tmp/qa-d254/clash` still contains `x`, untouched.
+- Step 3: the call raises a `ValueError` `local_path "/tmp/qa-d254/clash/" has a non-directory path component at "/tmp/qa-d254/clash"; local_path ends in a path separator or '.', which makes it a directory target. Remove that ending to write a file at that path instead` (the trailing hint since #990, the rest since #855; before #855 it read "…ends in a path separator (implying a directory) but a non-directory already exists at…"); `/tmp/qa-d254/clash` still contains `x`, untouched.
 
 **Teardown**
 `rm -rf /tmp/qa-d254`.
@@ -914,7 +923,7 @@ Run 2 (kai-sa, SA on the Shared Drive); every check matched.
 
 **Checks**
 - Step 1 raises the Drive 404 `HttpError` ("File not found: qa-bogus-file-id"), which shows a valid destination does reach Drive. `/tmp/qa-d274/ok/` is **not** created, because mkdir runs after the metadata call.
-- Step 2 raises `ValueError` `local_path '/tmp/qa-d274/clash/' has a non-directory path component at '/tmp/qa-d274/clash'; local_path ends in a path separator or '.', which makes it a directory target. Remove that ending to write a file at that path instead`, with **no** 404. `/tmp/qa-d274/clash` still contains `x`. (The hint after the semicolon was added in #990.)
+- Step 2 raises `ValueError` `local_path "/tmp/qa-d274/clash/" has a non-directory path component at "/tmp/qa-d274/clash"; local_path ends in a path separator or '.', which makes it a directory target. Remove that ending to write a file at that path instead`, with **no** 404. `/tmp/qa-d274/clash` still contains `x`. (The hint after the semicolon was added in #990.)
 
 **Teardown**
 `rm -rf /tmp/qa-d274`.
@@ -940,7 +949,7 @@ Run 2 (kai-sa, SA on the Shared Drive); every check matched.
 > `download_file(file_id="qa-bogus-file-id", local_path="/tmp/qa-d275/clash/sub/")`
 
 **Checks**
-- Raises `ValueError` `local_path '/tmp/qa-d275/clash/sub/' has a non-directory path component at '/tmp/qa-d275/clash'`. The message names the blocking file `clash`, not `sub`.
+- Raises `ValueError` `local_path "/tmp/qa-d275/clash/sub/" has a non-directory path component at "/tmp/qa-d275/clash"`. The message names the blocking file `clash`, not `sub`.
 - No `NotADirectoryError` and no Drive 404.
 - `/tmp/qa-d275/clash` still contains `x`.
 
@@ -968,7 +977,7 @@ Run 2 (kai-sa, SA on the Shared Drive); every check matched.
 > `download_file(file_id="qa-bogus-file-id", local_path="/tmp/qa-d276/clash/sub/out.bin")`
 
 **Checks**
-- Raises `ValueError` `local_path '/tmp/qa-d276/clash/sub/out.bin' has a non-directory path component at '/tmp/qa-d276/clash'`.
+- Raises `ValueError` `local_path "/tmp/qa-d276/clash/sub/out.bin" has a non-directory path component at "/tmp/qa-d276/clash"`.
 - No Drive 404 and no `NotADirectoryError`.
 - `/tmp/qa-d276/clash` still contains `x`.
 
@@ -984,6 +993,8 @@ Run 2 (kai-sa, SA on the Shared Drive); every check matched.
 
 **Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard D on `kai-sa`** — "local_path '.../qa-d276/clash/sub/out.bin' has a non-directory path component at '.../qa-d276/clash'"; no 404; `clash` still `x`.
 
+**Result (2026-12-09) ✅ PASS** — Kit, PR #1838 round 1 (`bebbb439`). Raised the expected `ValueError`, both paths in double quotes, no 404; `clash` still `x`.
+
 ---
 
 ### TC-D277: `download_file` — trailing-slash `local_path` that is a dangling symlink names the symlink and fails before any Drive request (#836, #855) ⚠️ local-filesystem
@@ -996,7 +1007,7 @@ Run 2 (kai-sa, SA on the Shared Drive); every check matched.
 > `download_file(file_id="qa-bogus-file-id", local_path="/tmp/qa-d277/dangling/")`
 
 **Checks**
-- Raises `ValueError` `local_path '/tmp/qa-d277/dangling/' has a symlink to a missing target at '/tmp/qa-d277/dangling'`, with no Drive 404. (Before #895 the message said `non-directory path component`.)
+- Raises `ValueError` `local_path "/tmp/qa-d277/dangling/" has a symlink to a missing target at "/tmp/qa-d277/dangling"`, with no Drive 404. (Before #895 the message said `non-directory path component`.)
 - The symlink is unchanged, and `/tmp/qa-d277/missing-target` was **not** created.
 
 **Teardown**
@@ -1012,6 +1023,8 @@ Run 2 (kai-sa, SA on the Shared Drive); every check matched.
 **Result (2026-11-08) ✅ PASS — ornithomimus release pass, shard F on `kai-sa`** — ValueError "has a symlink to a missing target at '.../d277/dangling'", no 404; symlink unchanged, `missing-target` not created.
 
 **Result (2026-12-05) ✅ PASS — ankylosaurus release pass, shard D on `kai-sa`** — "local_path '.../qa-d277/dangling/' has a symlink to a missing target at '.../qa-d277/dangling'"; no 404; symlink unchanged, `missing-target` not created.
+
+**Result (2026-12-09) ✅ PASS** — Kit, PR #1838 round 1 (`bebbb439`). Raised the expected `ValueError`, both paths in double quotes, no 404; symlink unchanged, `missing-target` not created.
 
 ---
 
@@ -1037,12 +1050,12 @@ Run 2 (kai-sa, SA on the Shared Drive); every check matched.
 
 **Checks**
 - Step 1: succeeds. `local_path` is `/tmp/qa-284/newdir/hello.txt`; `newdir` is a directory holding `hello.txt`.
-- Step 2: raises `ValueError` `local_path '/tmp/qa-284/report/.' has a non-directory path component at '/tmp/qa-284/report'; local_path ends in a path separator or '.', which makes it a directory target. Remove that ending to write a file at that path instead`. `report` still reads `keep me`.
-- Step 3: the same `ValueError` and hint as step 2, for `'/tmp/qa-284/report/'`.
-- Step 4: raises `ValueError` `local_path '/tmp/qa-284/out.bin' has a symlink to a missing target at '/tmp/qa-284/out.bin'`. `out.bin` is still a symlink and `/tmp/qa-284/missing-a` doesn't exist.
-- Step 5: raises `ValueError` `local_path '/tmp/qa-284/clash/sub' has a non-directory path component at '/tmp/qa-284/clash'`. No `NotADirectoryError`. `clash` still contains `x`.
-- Step 6: raises `ValueError` `local_path '/tmp/qa-284/dangling-dir' has a symlink to a missing target at '/tmp/qa-284/dangling-dir'`. `missing-b` doesn't exist.
-- Step 7: the same `ValueError` as step 5, with `local_path '/tmp/qa-284/clash/sub'`. No `NotADirectoryError`.
+- Step 2: raises `ValueError` `local_path "/tmp/qa-284/report/." has a non-directory path component at "/tmp/qa-284/report"; local_path ends in a path separator or '.', which makes it a directory target. Remove that ending to write a file at that path instead`. `report` still reads `keep me`.
+- Step 3: the same `ValueError` and hint as step 2, for `"/tmp/qa-284/report/"`.
+- Step 4: raises `ValueError` `local_path "/tmp/qa-284/out.bin" has a symlink to a missing target at "/tmp/qa-284/out.bin"`. `out.bin` is still a symlink and `/tmp/qa-284/missing-a` doesn't exist.
+- Step 5: raises `ValueError` `local_path "/tmp/qa-284/clash/sub" has a non-directory path component at "/tmp/qa-284/clash"`. No `NotADirectoryError`. `clash` still contains `x`.
+- Step 6: raises `ValueError` `local_path "/tmp/qa-284/dangling-dir" has a symlink to a missing target at "/tmp/qa-284/dangling-dir"`. `missing-b` doesn't exist.
+- Step 7: the same `ValueError` as step 5, with `local_path "/tmp/qa-284/clash/sub"`. No `NotADirectoryError`.
 - Step 8: returns normally (no `FileExistsError`). `downloaded` is `["hello.txt"]`, and `failed` is `[{"name": "sub/", "error": "cannot create local folder 'sub': a symlink to a missing target already exists at this path"}]`. `sync/sub` is still a symlink and `missing-c` doesn't exist.
 - Step 9: `failed` is empty. `actions` holds `hello.txt` as `skip` (`in sync`) and `{"name": "sub/", "action": "conflict", "reason": "cannot create local folder 'sub': a symlink to a missing target already exists at this path"}`.
 
@@ -3069,8 +3082,8 @@ with a trailing `/`, was written as a file of that name; TC-D288 covers the miss
 - Call 5 raises "Revision 999999 of <doc-id> not found…call list_revisions again…".
 - Call 6 raises Drive's own 404 ("File not found: <doc-id>_WRONG"), not the merged-revision
   message (PR #988 round 1).
-- Call 7 raises "local_path '/etc/hosts/x.md' has a non-directory path component at
-  '/etc/hosts'", and `search_files` finds no temporary Doc for `<doc-id>`: the destination is checked
+- Call 7 raises `local_path "/etc/hosts/x.md" has a non-directory path component at
+  "/etc/hosts"`, and `search_files` finds no temporary Doc for `<doc-id>`: the destination is checked
   before the export (PR #988 round 1).
 
 **Teardown:** remove `/tmp/qa-959/`; `delete_file(file_id="<doc-id>")`.
@@ -3273,8 +3286,8 @@ write, and the error named `local_path` (`sync_folder`'s other parameter).
 3. `sync_folder(folder_id="<folder-id>", local_path="/tmp/qa-990-sync/new/deep/sync", result_local_path="/tmp/qa-990-sync/blocker/")`
 
 **Checks**
-- Call 1 raises "result_local_path '/tmp/qa-990-sync/blocker/' has a non-directory path component
-  at '/tmp/qa-990-sync/blocker'; result_local_path ends in a path separator…". The message names
+- Call 1 raises `result_local_path "/tmp/qa-990-sync/blocker/" has a non-directory path component
+  at "/tmp/qa-990-sync/blocker"; result_local_path ends in a path separator…`. The message names
   `result_local_path` throughout, never `local_path`.
 - Call 2 returns no files: `a.txt` was not uploaded (a real, non-`dry_run` sync).
 - `/tmp/qa-990-sync/blocker` still holds `keep me`.
