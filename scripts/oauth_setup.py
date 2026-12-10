@@ -55,17 +55,17 @@ def main() -> None:
         run_consent_flow(
             SCOPES,
             open_browser=False,
-            authorization_prompt_message=(
+            prompt=(
                 "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
                 "OAUTH_URL: {url}\n"
                 "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
                 "Navigate to the URL above (browser or Playwright).\n"
                 "Waiting for callback…"
             ),
-            # No success_message: run_consent_flow's outcome-neutral sentence is
-            # served for every callback, a declined consent included, so it can't
-            # say authorization completed (#1597). This script prints the result.
         )
+    except KeyboardInterrupt:
+        print("\nCancelled.", file=sys.stderr)
+        sys.exit(130)
     except Exception as e:
         print(f"ERROR: {type(e).__name__}: {e}", file=sys.stderr)
         sys.exit(1)

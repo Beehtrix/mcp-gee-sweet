@@ -2,6 +2,7 @@
 
 import asyncio
 import base64
+import errno
 import json
 import os
 import socket
@@ -873,6 +874,13 @@ def _blocking_serve(release: threading.Event, result, started: threading.Event |
     return serve
 
 
+def _ipv4(redirect_uri: str) -> str:
+    """The callback's URL on 127.0.0.1. urllib tries ::1 first for "localhost", where
+    the server holds the port without listening, and macOS lets that attempt time out
+    instead of refusing it. A browser falls back on its own."""
+    return redirect_uri.replace("localhost", "127.0.0.1")
+
+
 class TestServeConsent:
     def _flow(self):
         flow = MagicMock()
@@ -905,8 +913,8 @@ class TestServeConsent:
         with patch.object(auth_module.webbrowser, "get", side_effect=webbrowser.Error("none")):
             thread, box = self._serve_in_thread(flow, 30, threading.Event())
             redirect = self._wait_for_redirect_uri(flow)
-            with urllib.request.urlopen(f"{redirect}?code=c&state=st", timeout=5) as resp:
-                assert resp.read() == auth_module._CONSENT_SUCCESS_PAGE.encode()
+            with urllib.request.urlopen(f"{_ipv4(redirect)}?code=c&state=st", timeout=5) as resp:
+                assert resp.read() == auth_module._SERVER_PAGES.success.encode()
             thread.join(5)
         assert box == {"result": flow.credentials}
         flow.fetch_token.assert_called_once_with(
@@ -931,9 +939,11 @@ class TestServeConsent:
         with patch.object(auth_module.webbrowser, "get", side_effect=webbrowser.Error("none")):
             thread, box = self._serve_in_thread(flow, 30, threading.Event())
             redirect = self._wait_for_redirect_uri(flow)
-            with urllib.request.urlopen(f"{redirect}?code=fake-code&state=st", timeout=5) as resp:
+            with urllib.request.urlopen(
+                f"{_ipv4(redirect)}?code=fake-code&state=st", timeout=5
+            ) as resp:
                 assert resp.headers["Content-Type"].startswith("text/html")
-                assert resp.read() == auth_module._CONSENT_SUCCESS_PAGE.encode()
+                assert resp.read() == auth_module._SERVER_PAGES.success.encode()
             thread.join(5)
         assert box == {"result": flow.credentials}
         flow.fetch_token.assert_called_once_with(
@@ -952,7 +962,7 @@ class TestServeConsent:
             "QUERY_STRING": "code=fake-code&state=st",
         }
         body = b"".join(app(environ, lambda status, headers: None))
-        assert body == auth_module._CONSENT_SUCCESS_PAGE.encode()
+        assert body == auth_module._SERVER_PAGES.success.encode()
 
     def test_a_cancelled_consent_does_not_read_as_authorized(self, monkeypatch):
         # #1513 review: the callback answers the browser before the token
@@ -964,12 +974,12 @@ class TestServeConsent:
             thread, box = self._serve_in_thread(flow, 30, threading.Event())
             redirect = self._wait_for_redirect_uri(flow)
             with urllib.request.urlopen(
-                f"{redirect}?error=access_denied&state=st", timeout=5
+                f"{_ipv4(redirect)}?error=access_denied&state=st", timeout=5
             ) as resp:
                 assert resp.headers["Content-Type"].startswith("text/html")
                 body = resp.read()
             thread.join(5)
-        assert body == auth_module._CONSENT_CANCELLED_PAGE.encode()
+        assert body == auth_module._SERVER_PAGES.cancelled.encode()
         assert b"mcp-gee-sweet is authorized" not in body
         assert isinstance(box.get("error"), auth_module.ConsentNotCompletedError)
         assert "error=access_denied" in str(box["error"])
@@ -991,10 +1001,10 @@ class TestServeConsent:
         with patch.object(auth_module.webbrowser, "get", side_effect=webbrowser.Error("none")):
             thread, box = self._serve_in_thread(flow, 30, threading.Event())
             redirect = self._wait_for_redirect_uri(flow)
-            with urllib.request.urlopen(f"{redirect}?{query}", timeout=5) as resp:
+            with urllib.request.urlopen(f"{_ipv4(redirect)}?{query}", timeout=5) as resp:
                 body = resp.read()
             thread.join(5)
-        assert body == auth_module._CONSENT_CANCELLED_PAGE.encode()
+        assert body == auth_module._SERVER_PAGES.cancelled.encode()
         assert isinstance(box.get("error"), auth_module.ConsentNotCompletedError)
         assert reason in str(box["error"])
         flow.fetch_token.assert_not_called()
@@ -1010,7 +1020,7 @@ class TestServeConsent:
         }
         body = b"".join(app(environ, lambda status, headers: None))
         assert app.query == "state=st"
-        assert body == auth_module._CONSENT_CANCELLED_PAGE.encode()
+        assert body == auth_module._SERVER_PAGES.cancelled.encode()
 
     @pytest.mark.parametrize(
         "query",
@@ -1032,7 +1042,7 @@ class TestServeConsent:
         }
         body = b"".join(app(environ, lambda status, headers: None))
         assert app.query == query
-        assert body == auth_module._CONSENT_CANCELLED_PAGE.encode()
+        assert body == auth_module._SERVER_PAGES.cancelled.encode()
 
     def test_a_malformed_host_plays_no_part_in_the_exchange(self, monkeypatch):
         # #1597: the exchange's URL came from wsgiref's request_uri, which copies
@@ -1052,79 +1062,11 @@ class TestServeConsent:
                     response += chunk
             thread.join(5)
         assert response.startswith(b"HTTP/1.0 200")
-        assert response.endswith(auth_module._CONSENT_SUCCESS_PAGE.encode())
+        assert response.endswith(auth_module._SERVER_PAGES.success.encode())
         assert box == {"result": flow.credentials}
         flow.fetch_token.assert_called_once_with(
             authorization_response=f"{redirect.replace('http', 'https', 1)}?code=fake-code&state=st"
         )
-
-    def test_the_auth_command_path_ignores_a_malformed_host_too(self):
-        # PR #1824 QA round 1: `mcp-gee-sweet auth` runs google-auth-oauthlib's own
-        # callback server (run_local_server), which hands fetch_token wsgiref's
-        # request_uri, copied from the Host header. _new_flow's _ConsentFlow
-        # rebuilds it from redirect_uri, so a "[x" Host still reaches the exchange.
-        flow = auth_module._ConsentFlow.from_client_config(
-            {
-                "installed": {
-                    "client_id": "id",
-                    "client_secret": "secret",
-                    "auth_uri": "https://accounts.example/auth",
-                    "token_uri": "https://accounts.example/token",
-                }
-            },
-            ["scope"],
-        )
-        box = {}
-
-        def run():
-            try:
-                box["result"] = flow.run_local_server(
-                    port=0, open_browser=False, timeout_seconds=10
-                )
-            except BaseException as e:
-                box["error"] = e
-
-        with (
-            patch.object(auth_module.InstalledAppFlow, "fetch_token") as fetch_token,
-            # The exchange is mocked, so there are no real credentials to read back.
-            patch.object(auth_module._ConsentFlow, "credentials", "creds"),
-        ):
-            thread = threading.Thread(target=run, daemon=True)
-            thread.start()
-            redirect = self._wait_for_redirect_uri(flow)
-            port = int(redirect.rstrip("/").rsplit(":", 1)[1])
-            with socket.create_connection(("127.0.0.1", port), timeout=5) as conn:
-                conn.sendall(b"GET /?code=fake-code&state=st HTTP/1.0\r\nHost: [x\r\n\r\n")
-                while conn.recv(65536):
-                    pass
-            thread.join(5)
-        assert box == {"result": "creds"}
-        assert fetch_token.call_args.kwargs["authorization_response"] == (
-            f"{redirect.replace('http', 'https', 1)}?code=fake-code&state=st"
-        )
-
-    def test_the_flow_rebuilds_the_response_from_redirect_uri(self):
-        flow = auth_module._ConsentFlow.from_client_config(
-            {
-                "installed": {
-                    "client_id": "id",
-                    "client_secret": "s",
-                    "auth_uri": "a",
-                    "token_uri": "t",
-                }
-            },
-            ["scope"],
-        )
-        flow.redirect_uri = "http://localhost:1234/"
-        with patch.object(auth_module.InstalledAppFlow, "fetch_token") as fetch_token:
-            flow.fetch_token(authorization_response="https://[x/?code=c&state=s")
-            flow.fetch_token(authorization_response="https://[x/")
-            flow.fetch_token(code="c")
-        assert [c.kwargs for c in fetch_token.call_args_list] == [
-            {"authorization_response": "https://localhost:1234/?code=c&state=s"},
-            {"authorization_response": "https://localhost:1234/"},
-            {"code": "c"},
-        ]
 
     def test_stop_ends_the_wait_and_closes_the_port(self, monkeypatch):
         monkeypatch.setattr(auth_module, "_CONSENT_POLL_SECONDS", 0.05)
@@ -1173,6 +1115,86 @@ class TestServeConsent:
         assert isinstance(box.get("error"), auth_module.WSGITimeoutError)
         assert "Traceback" not in capsys.readouterr().err
 
+    def test_the_server_wont_tell_the_user_about_a_missing_browser(self, monkeypatch, capsys):
+        # Only a terminal's user reads stderr; the server's log says it at debug.
+        with (
+            patch.object(auth_module.webbrowser, "get", side_effect=webbrowser.Error("none")),
+            pytest.raises(auth_module.WSGITimeoutError),
+        ):
+            auth_module._serve_consent(self._flow(), 0, threading.Event())
+        assert auth_module._NO_BROWSER_NOTICE not in capsys.readouterr().err
+
+
+def _ipv6_loopback_available() -> bool:
+    try:
+        with socket.socket(socket.AF_INET6, socket.SOCK_STREAM) as sock:
+            sock.bind(("::1", 0))
+        return True
+    except (AttributeError, OSError):
+        return False
+
+
+@pytest.mark.skipif(not _ipv6_loopback_available(), reason="no ::1 on this machine")
+class TestCallbackHoldsIPv6Loopback:
+    # PR #1839 QA round 1: the redirect URI says "localhost", so a process listening
+    # on ::1 at the callback's port could receive the authorization code.
+    def _listener(self):
+        flow = MagicMock()
+        flow.authorization_url.return_value = ("https://accounts.example/auth", "st")
+        return auth_module._ConsentListener(flow)
+
+    def test_nothing_else_can_bind_the_port_on_ipv6_until_it_closes(self):
+        listener = self._listener()
+        port = listener.server.server_port
+        try:
+            with (
+                socket.socket(socket.AF_INET6, socket.SOCK_STREAM) as sock,
+                pytest.raises(OSError),
+            ):
+                sock.bind(("::1", port))
+            # Not listening: a browser trying ::1 first falls back to 127.0.0.1.
+            assert not auth_module._CallbackServer._ipv6_listener_present(port)
+        finally:
+            listener.close()
+        with socket.socket(socket.AF_INET6, socket.SOCK_STREAM) as sock:
+            sock.bind(("::1", port))
+
+    def test_a_port_taken_on_ipv6_is_refused(self):
+        with socket.socket(socket.AF_INET6, socket.SOCK_STREAM) as taken:
+            taken.bind(("::1", 0))
+            taken.listen()
+            with pytest.raises(OSError, match="in use") as caught:
+                auth_module._CallbackServer(
+                    ("localhost", taken.getsockname()[1]), auth_module._CallbackHandler
+                ).server_close()
+        assert caught.value.errno == errno.EADDRINUSE
+
+    def test_the_listener_takes_another_port_then(self):
+        real, calls = auth_module._CallbackServer._reserve_ipv6_loopback, []
+
+        def reserve(server, port):
+            calls.append(port)
+            if len(calls) == 1:
+                raise OSError(errno.EADDRINUSE, "taken")
+            real(server, port)
+
+        with patch.object(auth_module._CallbackServer, "_reserve_ipv6_loopback", reserve):
+            listener = self._listener()
+        listener.close()
+        assert len(calls) == 2
+
+    def test_it_gives_up_after_a_few_ports(self):
+        with (
+            patch.object(
+                auth_module._CallbackServer,
+                "_reserve_ipv6_loopback",
+                side_effect=OSError(errno.EADDRINUSE, "taken"),
+            ) as reserve,
+            pytest.raises(OSError, match="taken"),
+        ):
+            self._listener()
+        assert reserve.call_count == auth_module._BIND_ATTEMPTS
+
 
 def _element_text(page: str, tag: str) -> str:
     """The text of the page's one <tag> element."""
@@ -1187,24 +1209,24 @@ def _visible_text(page: str) -> str:
 
 class TestConsentSuccessPage:
     def test_names_the_server_and_the_next_step(self):
-        visible = _visible_text(auth_module._CONSENT_SUCCESS_PAGE)
+        visible = _visible_text(auth_module._SERVER_PAGES.success)
         # #1564: the callback answers before the token exchange runs, so the
         # page reports the authorization, not the exchange's outcome.
         # #1597: the server is named in the visible text, not only the <title>.
         assert "mcp-gee-sweet" in visible
-        assert _element_text(auth_module._CONSENT_SUCCESS_PAGE, "h1") == "Authorization received"
+        assert _element_text(auth_module._SERVER_PAGES.success, "h1") == "Authorization received"
         assert "mcp-gee-sweet is authorized" not in visible
         assert "You may close this window and go back to your MCP client." in visible
 
     def test_both_titles_take_one_form(self):
         # #1597: "mcp-gee-sweet: authorization received" vs "mcp-gee-sweet consent
         # not completed" were punctuated differently.
-        for page in (auth_module._CONSENT_SUCCESS_PAGE, auth_module._CONSENT_CANCELLED_PAGE):
+        for page in (*auth_module._SERVER_PAGES, *auth_module._TERMINAL_PAGES):
             heading = _element_text(page, "h1")
             assert _element_text(page, "title") == f"mcp-gee-sweet: {heading.lower()}"
 
     def test_self_contained_and_light_and_dark(self):
-        page = auth_module._CONSENT_SUCCESS_PAGE
+        page = auth_module._SERVER_PAGES.success
         assert "prefers-color-scheme:dark" in page
         # No external assets: the page carries its own style and fetches nothing.
         assert "http" not in page
@@ -1212,7 +1234,7 @@ class TestConsentSuccessPage:
         assert "href=" not in page
 
     def test_the_cancelled_page_is_self_contained_and_reads_as_unfinished(self):
-        page = auth_module._CONSENT_CANCELLED_PAGE
+        page = auth_module._SERVER_PAGES.cancelled
         assert "Consent not completed" in page
         visible = _visible_text(page)
         assert "mcp-gee-sweet" in visible
@@ -1225,6 +1247,16 @@ class TestConsentSuccessPage:
         assert "http" not in page
         assert "src=" not in page
         assert "href=" not in page
+
+    def test_the_terminal_pages_never_mention_an_mcp_client(self):
+        # #1642: `mcp-gee-sweet auth` is run from a terminal.
+        success, cancelled = (_visible_text(p) for p in auth_module._TERMINAL_PAGES)
+        assert success == (
+            "Authorization received mcp-gee-sweet received your authorization. You may close "
+            "this window and go back to the terminal, where mcp-gee-sweet prints the result."
+        )
+        assert "run the command again from your terminal" in cancelled
+        assert "MCP client" not in success + cancelled
 
 
 class TestConsentOffEventLoop:
@@ -1777,37 +1809,132 @@ class TestRunConsentFlow:
         monkeypatch.setattr(auth_module, "CREDENTIALS_PATH", str(creds_path))
         return token_path
 
-    def test_passes_a_plain_sentence_as_the_library_success_message(self, monkeypatch, tmp_path):
-        # #1513 review: google-auth-oauthlib's _RedirectWSGIApp answers every
-        # request as text/plain, so the terminal flow must not pass the HTML
-        # page — the browser would show its raw source.
-        token_path = self._writable_paths(monkeypatch, tmp_path)
-        fresh = MagicMock()
-        fresh.to_json.return_value = json.dumps({"token": "new"})
-        mock_flow = MagicMock()
-        mock_flow.run_local_server.return_value = fresh
-        with patch(
-            "mcp_gee_sweet.auth.InstalledAppFlow.from_client_secrets_file", return_value=mock_flow
-        ):
-            assert auth_module.run_consent_flow(["scope"], open_browser=False) is fresh
-        assert (
-            mock_flow.run_local_server.call_args.kwargs["success_message"]
-            is auth_module._CONSENT_SUCCESS_TEXT
-        )
-        assert "<" not in auth_module._CONSENT_SUCCESS_TEXT
-        assert json.loads(token_path.read_text())["token"] == "new"
+    def _flow(self):
+        flow = MagicMock()
+        flow.authorization_url.return_value = ("https://accounts.example/auth?x=1", "st")
+        flow.credentials.to_json.return_value = json.dumps({"token": "new"})
+        return flow
 
-    def test_a_caller_success_message_wins(self, monkeypatch, tmp_path):
-        # A caller may still pass its own; the QA wrapper (scripts/oauth_setup.py)
-        # no longer does, since the library serves it for a declined consent too (#1597).
-        self._writable_paths(monkeypatch, tmp_path)
-        mock_flow = MagicMock()
-        mock_flow.run_local_server.return_value.to_json.return_value = "{}"
-        with patch(
-            "mcp_gee_sweet.auth.InstalledAppFlow.from_client_secrets_file", return_value=mock_flow
+    def _run(self, monkeypatch, tmp_path, flow, query, **kwargs):
+        """Run the flow on a thread, answer its callback with `query`, and return the
+        response's content type and body, the flow's outcome, the token path and the
+        patched webbrowser.get."""
+        token_path = self._writable_paths(monkeypatch, tmp_path)
+        monkeypatch.setattr(auth_module, "_CONSENT_POLL_SECONDS", 0.05)
+        box = {}
+
+        def run():
+            try:
+                box["result"] = auth_module.run_consent_flow(["scope"], **kwargs)
+            except BaseException as e:
+                box["error"] = e
+
+        with (
+            patch(
+                "mcp_gee_sweet.auth.InstalledAppFlow.from_client_secrets_file", return_value=flow
+            ),
+            patch.object(auth_module.webbrowser, "get") as browser,
         ):
-            auth_module.run_consent_flow(["scope"], open_browser=False, success_message="QA page")
-        assert mock_flow.run_local_server.call_args.kwargs["success_message"] == "QA page"
+            thread = threading.Thread(target=run, daemon=True)
+            thread.start()
+            deadline = time.monotonic() + 5
+            while not isinstance(flow.redirect_uri, str):
+                assert time.monotonic() < deadline, f"callback server never started: {box}"
+                time.sleep(0.01)
+            request = urllib.request.Request(f"{_ipv4(flow.redirect_uri)}?{query}")
+            # A malformed Host plays no part in the exchange here either (#1597).
+            request.add_header("Host", "[x")
+            with urllib.request.urlopen(request, timeout=5) as resp:
+                content_type, body = resp.headers["Content-Type"], resp.read().decode()
+            thread.join(5)
+        assert not thread.is_alive()
+        return content_type, body, box, token_path, browser
+
+    def test_an_approved_consent_gets_the_styled_page(self, monkeypatch, tmp_path, capsys):
+        flow = self._flow()
+        content_type, body, box, token_path, browser = self._run(
+            monkeypatch, tmp_path, flow, "code=c&state=st"
+        )
+        assert content_type.startswith("text/html")
+        assert body == auth_module._TERMINAL_PAGES.success
+        assert box == {"result": flow.credentials}
+        redirect = flow.redirect_uri.replace("http", "https", 1)
+        flow.fetch_token.assert_called_once_with(
+            authorization_response=f"{redirect}?code=c&state=st"
+        )
+        assert json.loads(token_path.read_text())["token"] == "new"
+        if os.name != "nt":  # Windows keeps no POSIX mode bits
+            assert token_path.stat().st_mode & 0o777 == 0o600
+        browser.return_value.open.assert_called_once()
+        assert browser.return_value.open.call_args.args == ("https://accounts.example/auth?x=1",)
+        out, err = capsys.readouterr()
+        assert out == (
+            "Please visit this URL to authorize this application: "
+            "https://accounts.example/auth?x=1\n"
+        )
+        assert err == ""
+
+    @pytest.mark.parametrize(
+        "query", ["error=access_denied&state=st", "code=c&error=&state=st", "state=st"]
+    )
+    def test_a_declined_consent_gets_the_cancelled_page(self, monkeypatch, tmp_path, query):
+        flow = self._flow()
+        content_type, body, box, token_path, _ = self._run(monkeypatch, tmp_path, flow, query)
+        assert content_type.startswith("text/html")
+        assert body == auth_module._TERMINAL_PAGES.cancelled
+        assert isinstance(box.get("error"), auth_module.ConsentNotCompletedError)
+        flow.fetch_token.assert_not_called()
+        assert not token_path.exists()
+
+    def test_open_browser_false_and_a_callers_prompt(self, monkeypatch, tmp_path, capsys):
+        # scripts/oauth_setup.py's call.
+        *_, browser = self._run(
+            monkeypatch,
+            tmp_path,
+            self._flow(),
+            "code=c&state=st",
+            open_browser=False,
+            prompt="OAUTH_URL: {url}",
+        )
+        browser.assert_not_called()
+        assert capsys.readouterr().out == "OAUTH_URL: https://accounts.example/auth?x=1\n"
+
+    @pytest.mark.parametrize(
+        "browser",
+        [
+            {"side_effect": webbrowser.Error("none")},
+            {"return_value": MagicMock(open=MagicMock(return_value=False))},
+        ],
+    )
+    def test_no_browser_still_prints_the_url_and_waits(
+        self, monkeypatch, tmp_path, capsys, browser
+    ):
+        self._writable_paths(monkeypatch, tmp_path)
+        real_wait = auth_module._ConsentListener.wait
+        timeouts = []
+
+        def wait(listener, timeout_seconds, stop):
+            timeouts.append(timeout_seconds)
+            return real_wait(listener, timeout_seconds, stop)
+
+        monkeypatch.setattr(auth_module._ConsentListener, "wait", wait)
+        with (
+            patch(
+                "mcp_gee_sweet.auth.InstalledAppFlow.from_client_secrets_file",
+                return_value=self._flow(),
+            ),
+            patch.object(auth_module.webbrowser, "get", **browser),
+            # Below wait(), so its cleanup closes the server.
+            patch.object(
+                auth_module._CallbackServer, "handle_request", side_effect=KeyboardInterrupt
+            ),
+            pytest.raises(KeyboardInterrupt),
+        ):
+            auth_module.run_consent_flow(["scope"])
+        assert timeouts == [float("inf")]
+        out, err = capsys.readouterr()
+        assert "https://accounts.example/auth?x=1" in out
+        assert err.strip() == auth_module._NO_BROWSER_NOTICE
 
 
 class TestRunAuthCommand:
@@ -1821,18 +1948,23 @@ class TestRunAuthCommand:
         monkeypatch.setattr(auth_module, "_gmail_enabled", False)
         fresh = MagicMock()
         fresh.to_json.return_value = json.dumps({"token": "new"})
-        mock_flow = MagicMock()
-        mock_flow.run_local_server.return_value = fresh
-        with patch(
-            "mcp_gee_sweet.auth.InstalledAppFlow.from_client_secrets_file", return_value=mock_flow
-        ) as m:
+        with (
+            patch("mcp_gee_sweet.auth.InstalledAppFlow.from_client_secrets_file") as m,
+            patch("mcp_gee_sweet.auth._serve_consent", return_value=fresh) as serve,
+        ):
             assert auth_module.run_auth_command(open_browser=False) == 0
         m.assert_called_once_with(str(creds_path), auth_module.BASE_SCOPES)
-        assert mock_flow.run_local_server.call_args.kwargs["open_browser"] is False
+        assert serve.call_args.kwargs["open_browser"] is False
+        assert serve.call_args.kwargs["terminal"] is True
         assert json.loads(token_path.read_text())["token"] == "new"
         if os.name != "nt":  # Windows keeps no POSIX mode bits
             assert token_path.stat().st_mode & 0o777 == 0o600
         assert str(token_path) in capsys.readouterr().out
+
+    def test_ctrl_c_prints_cancelled_not_a_traceback(self, capsys):
+        with patch.object(auth_module, "run_consent_flow", side_effect=KeyboardInterrupt):
+            assert auth_module.run_auth_command() == 130
+        assert capsys.readouterr().err == "\nCancelled.\n"
 
     def test_missing_client_secrets_exits_nonzero(self, monkeypatch, tmp_path, capsys):
         monkeypatch.setattr(auth_module, "TOKEN_PATH", str(tmp_path / "token.json"))

@@ -384,6 +384,9 @@ class TestUserConsent:
 
     async def _callback(self, redirect=None):
         redirect = redirect or self.flow.redirect_uri
+        # 127.0.0.1: the server holds ::1 without listening, where macOS lets urllib's
+        # first attempt time out instead of refusing it.
+        redirect = redirect.replace("localhost", "127.0.0.1")
 
         def hit():
             with urllib.request.urlopen(f"{redirect}?code=c&state=st", timeout=5) as resp:
@@ -403,7 +406,7 @@ class TestUserConsent:
         attempt = await auth_module.start_user_consent()
         session = SimpleNamespace(send_elicit_complete=AsyncMock())
         attempt.notify_on_completion(session)
-        assert await self._callback() == auth_module._CONSENT_SUCCESS_PAGE.encode()
+        assert await self._callback() == auth_module._SERVER_PAGES.success.encode()
         await asyncio.wait_for(asyncio.shield(attempt.future), 5)
         await self._until(lambda: session.send_elicit_complete.await_count == 1)
         session.send_elicit_complete.assert_awaited_once_with(attempt.elicitation_id)
@@ -494,7 +497,7 @@ class TestUserConsent:
         second.notify_on_completion(second_session)
         done, other = (first, second) if completed == "replaced" else (second, first)
         redirect = first_redirect if completed == "replaced" else second_redirect
-        assert await self._callback(redirect) == auth_module._CONSENT_SUCCESS_PAGE.encode()
+        assert await self._callback(redirect) == auth_module._SERVER_PAGES.success.encode()
         await asyncio.wait_for(asyncio.shield(done.future), 5)
         await self._until(
             lambda: (
